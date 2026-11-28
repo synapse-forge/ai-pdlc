@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ai-pdlc:schemas:document-metadata:0.2.0",
+  "title": "AI_PDLC Document Metadata 0.2.0",
+  "description": "Shared metadata schema; semantics and validation scope are defined in document_metadata.contract.yaml.",
+  "$comment": "Draft shared component. This private identifier is resolved locally. Enable format checking for calendar dates. Reuse this schema under a document's meta property via $ref.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["product", "artifact", "title", "version", "status", "updated_at", "description", "template"],
+  "properties": {
+    "product": {"$ref": "#/$defs/nonblankString"},
+    "artifact": {
+      "type": "string",
+      "not": {"pattern": "\\s"},
+      "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$",
+      "description": "Stable snake_case document identifier within product."
+    },
+    "title": {"$ref": "#/$defs/nonblankString"},
+    "version": {
+      "type": "string",
+      "not": {"pattern": "\\s"},
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+      "description": "Document MAJOR.REVISION, independent of template.version."
+    },
+    "status": {"enum": ["draft", "active", "deprecated", "archived"]},
+    "updated_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "format": "date"
+    },
+    "description": {"$ref": "#/$defs/nonblankString"},
+    "template": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "not": {"pattern": "\\s"},
+          "pattern": "^[a-z][a-z0-9_]*(?:\\.[a-z][a-z0-9_]*)+$"
+        },
+        "version": {
+          "type": "string",
+          "not": {"pattern": "\\s"},
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-((?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$",
+          "description": "An exact SemVer release, not a range or moving alias."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "nonblankString": {
+      "type": "string",
+      "pattern": "\\S",
+      "not": {"pattern": "\\{\\{[^{}]*\\}\\}"}
+    }
+  }
+}

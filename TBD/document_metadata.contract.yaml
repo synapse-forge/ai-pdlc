@@ -1,0 +1,128 @@
+meta:
+  product: AI_PDLC
+  artifact: document_metadata_contract
+  title: Shared Document Metadata Contract
+  version: "1.0"
+  status: draft
+  updated_at: "2026-11-11"
+  description: >-
+    Defines the shared metadata component required by every document template.
+  template:
+    id: ai_pdlc.document_metadata
+    version: "0.2.0"
+
+contract:
+  id: ai_pdlc.document_metadata
+  version: "0.2.0"
+  kind: shared_metadata_component
+  scope: metadata_only
+  schema: document_metadata.schema.json
+  template: document_metadata.template.yaml
+  example: document_metadata.example.yaml
+  validator: validate_document_metadata.py
+  tests: test_document_metadata.py
+
+structural_rules: The referenced schema alone defines required fields, types, syntax, and allowed values.
+
+fields:
+  product:
+    meaning: Project, product, or reusable library that owns the document.
+    rule: Use one consistent owner name; this library uses AI_PDLC.
+  artifact:
+    meaning: Stable document identifier within its owning product, not a document type.
+    rule: Preserve it across file moves and renames; never reuse it for another document.
+  title:
+    meaning: Human-readable document title, independent of its stable identity.
+  version:
+    meaning: Document revision, independent of the template release.
+  status:
+    meaning: Document lifecycle state, not approval or implementation evidence.
+    meanings:
+      draft: Under preparation or review.
+      active: Designated as current within its scope.
+      deprecated: Retained for traceability but discouraged for new use.
+      archived: Historical material outside current documentation.
+  updated_at:
+    meaning: Date of the coherent change represented by the document revision.
+    rule: Use the actual change date in the agreed project timezone.
+  description:
+    meaning: Concise purpose and authoritative scope; detailed content belongs in the body.
+  template.id:
+    meaning: Identifier of the document template contract claimed by this document.
+    rule: Use a registered template; never invent its identity to pass a metadata check.
+  template.version:
+    meaning: Exact release of that document template, which fixes its metadata dependency.
+
+integration:
+  requirement: Every templated project document must carry metadata.
+  composition: >-
+    Each concrete document schema requires its top-level meta property and uses
+    $ref to the $id of this schema to validate that property. Register the schema
+    locally by its $id and enable date format checking. This component validates
+    the metadata object, not the document envelope or body.
+  dependency: >-
+    A concrete template pins this component's exact release. Documents reference
+    their concrete template through meta.template; do not add metadata_version
+    or schema_version when that template already fixes those dependencies.
+  bootstrap: >-
+    This contract and its metadata-only example reference the component itself.
+    This does not imply that their bodies have a validated document template.
+  native_artifacts: >-
+    Original files and native technical formats use a linked registry record or
+    an explicit format adapter instead of an injected meta block. Such adapters
+    are outside this component; a successful metadata check does not verify the link.
+
+serialization:
+  yaml: >-
+    UTF-8, one complete YAML 1.2 document, meta as the first top-level key.
+    Use safe parsing; reject duplicate keys and unsupported tags. Resolve supported
+    tags, anchors, aliases, and merges before checking metadata. Metadata must have
+    JSON-compatible values and string keys; quote dates and versions.
+  json: A top-level meta object; reject duplicate keys and non-finite numbers.
+  markdown: >-
+    YAML front matter between opening and closing --- lines at the start of the
+    file. Put metadata fields directly in front matter, without a meta wrapper;
+    apply the YAML parsing profile. The Markdown body is outside this check.
+
+authoring:
+  - Use English field names, identifiers, instructions, and technical descriptions.
+  - Replace every double-brace placeholder; these expressions are reserved in metadata.
+  - Start new documents at version "1.0" and status draft unless explicitly decided otherwise.
+  - Keep type-specific content and provenance records in the body or registry, not in meta.
+  - Preserve source metadata during authorized brownfield migration; record missing mappings rather than inventing values.
+
+versioning:
+  document: >-
+    Increment REVISION once per coherent saved change and update updated_at.
+    An explicitly designated new major baseline increments MAJOR and resets
+    REVISION. Reads, validation runs, and unchanged saves do not increment it.
+    Repository revisions or retained snapshots identify exact content.
+  template: >-
+    Version schema, semantics, authoring rules, and dependencies together.
+    Define producer and consumer compatibility before classifying a change.
+    Published releases are immutable. Change a document's template.version only
+    after migration and checks; a new template release does not migrate documents.
+
+validation:
+  checks: >-
+    Parse and extract metadata, run the schema with calendar-date checking, and
+    reject duplicate (product, artifact) pairs among the supplied files.
+    Emit read-only JSON diagnostics; paths in diagnostics are relative to metadata.
+  limits: >-
+    Does not resolve template releases, validate bodies or provenance, compare
+    revision history, check actual change dates, or establish approval, correctness,
+    or readiness for implementation. Native file adapters are not implemented.
+  runtime:
+    python: ">=3.10"
+    packages:
+      - jsonschema==4.26.0
+      - ruamel.yaml==0.18.16
+  commands:
+    working_directory: Directory containing this contract.
+    setup: Install runtime.packages in an isolated Python environment.
+    validate: python -B validate_document_metadata.py document_metadata.contract.yaml document_metadata.example.yaml
+    test: python -B -m unittest discover -s . -p test_document_metadata.py -v
+  exit_codes:
+    "0": All selected metadata objects passed the implemented checks.
+    "1": At least one selected document failed a check.
+    "2": Dependency, schema setup, or command-line usage error.

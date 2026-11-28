@@ -1,0 +1,14 @@
+meta:
+  product: ExampleProject
+  artifact: example_metadata_yaml
+  title: YAML Metadata Example
+  version: "1.0"
+  status: draft
+  updated_at: "2026-11-11"
+  description: >-
+    Demonstrates the shared metadata component in a fictional document.
+  template:
+    id: ai_pdlc.document_metadata
+    version: "0.2.0"
+
+body: Example content outside metadata validation.
