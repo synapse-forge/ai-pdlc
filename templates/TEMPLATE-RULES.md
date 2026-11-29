@@ -65,9 +65,9 @@ Template list intentionally is not full, versions are initial.
 
 | Artifact type | Family | Format | Canonical path(s) | Version | Digest |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Project config | context_and_rationale | `.md` | `<project>-aipdlc/project.md` | 0.1.0 | — |
+| Project config | context_and_rationale | `.yaml` | `<project>-aipdlc/project.yaml` | 0.1.0 | — |
 | Release / rollback record | catalog | `.yaml` | `workspace/releases/release-records/*`, `rollback-records/*` | 0.1.0 | — |
-| Architecture decision record | context_and_rationale | `.yaml` | `projection/decisions/ADR-NNNN.md` | 0.1.0 | — |
+| Architecture decision record | context_and_rationale | `.md` | `projection/decisions/ADR-NNNN.md` | 0.1.0 | — |
 | Work-item report | context_and_rationale | `.yaml` | `workspace/work-items/WI-NNN-<slug>/report.yaml` | 0.1.0 | — |
 | Artifact inventory | catalog | `.yaml` | `projection/artifacts.yaml` | 0.1.0 | — |
 | Specification index | catalog | `.md` | `projection/specifications/index.md` | 0.1.0 | — |

@@ -1,3 +1,7 @@
+---
+version: 0.1.0
+---
+
 # Working File Layout
 
 This document is the authoritative layout of the per-project
