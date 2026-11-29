@@ -20,15 +20,6 @@
 
 The framework maintains a library of specialized and universal templates sharing common metadata, IDs, and typed references. Each usable template defines its purpose, ownership boundaries, fixed structure and schema, required and conditionally required content, optional content, references, and readiness checks. Families provide reusable structures but do not replace these contracts. Detailed templates and schemas remain to be developed.
 
-| Family | Purpose and application |
-| --- | --- |
-| Scenario | Structures participants, conditions, ordered steps, branches, and outcomes. Use Cases and User Journeys use distinct templates because they describe different perspectives. |
-| Catalog | Structures records with stable IDs and references, including the specialized types below, personas, and source processing records. |
-| Scoped Specification | Owns one coherent area of business policies, calculations, functional or quality requirements, and constraints not assigned to another template's responsibility. |
-| Guide / Overview | Structures purpose, scope, explanatory sections, and references. Covers Project Context, strategies, content guidelines, and authoring instructions; references canonical system requirements rather than redefining them. |
-
-Propose a specialized template only for a confirmed consumer operation or check that existing contracts cannot support without losing required meaning or structure. Record the consumer, required operation or check, existing contract limitation, and minimum necessary change; prefer suitable established formats. A document's name or number of instances is not sufficient justification. Missing source information is a content gap, not a reason to create a new template.
-
 ### Templates and formats
 
 | Type | Template or format | Responsibility and relationships |
