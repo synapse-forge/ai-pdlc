@@ -5,10 +5,10 @@
 
 ## Families
 
-- **Narrative Record** — A document centered on explaining context, intent, reasoning, or a decision, with supporting evidence and explicit uncertainty where relevant.
-- **Record Catalog** — A collection of independently identifiable records of the same concrete type, such as business rules, glossary terms, or notification definitions.
-- **Scenario** — A description of behavior through an ordered or conditional progression of actions, interactions, and outcomes within a defined context.
-- **Declarative Specification** — A machine-readable definition of structures, interfaces, values, or constraints whose meaning is governed by a specific specification or contract.
+- **Scenario** — Structures participants, conditions, ordered steps, branches, and outcomes.
+- **Catalog** — A collection of independently identifiable records of one type with stable IDs and typed references.
+- **Scoped Specification** — Definition of business policies, calculations, functional or quality requirements, constraints, structures, interfaces.
+- **Context & Rationale** — Explains purpose, scope, intent, and reasoning through overviews, guidelines, strategies, decisions, and research notes, with evidence and explicit uncertainty; references canonical definitions rather than redefining them.
 
 ## Package
 
@@ -45,10 +45,10 @@ A template package lives at `templates/<artifact-type>/`:
 
 ## Per-family validation
 
-- record_catalog: field schema + unique IDs + resolved references.
-- declarative_specification: native spec validation + spec/version pinning + parser round-trip.
+- catalog: field schema + unique IDs + resolved references.
+- scoped_specification: required blocks + stable IDs + resolvable references + verification methods.
 - scenario: step/reference integrity + acceptance-criteria-to-spec pin + executable acceptance criteria.
-- narrative_record: front-matter conformance + required/allowed sections + forbidden markers + status enum.
+- context_and_rationale: front-matter conformance + required/allowed sections + forbidden markers + status enum.
 
 ## Depth by risk class
 
@@ -65,9 +65,9 @@ Template list intentionally is not full, versions are initial.
 
 | Artifact type | Family | Format | Canonical path(s) | Version | Digest |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Project config | declarative_specification | `.md` | `<project>-aipdlc/project.md` | 0.1.0 | — |
-| Release / rollback record | record_catalog | `.yaml` | `workspace/releases/release-records/*`, `rollback-records/*` | 0.1.0 | — |
-| Architecture decision record | narrative_record | `.yaml` | `projection/decisions/ADR-NNNN.md` | 0.1.0 | — |
-| Work-item report | narrative_record | `.yaml` | `workspace/work-items/WI-NNN-<slug>/report.yaml` | 0.1.0 | — |
-| Artifact inventory | record_catalog | `.yaml` | `projection/artifacts.yaml` | 0.1.0 | — |
-| Specification index | record_catalog | `.md` | `projection/specifications/index.md` | 0.1.0 | — |
+| Project config | context_and_rationale | `.md` | `<project>-aipdlc/project.md` | 0.1.0 | — |
+| Release / rollback record | catalog | `.yaml` | `workspace/releases/release-records/*`, `rollback-records/*` | 0.1.0 | — |
+| Architecture decision record | context_and_rationale | `.yaml` | `projection/decisions/ADR-NNNN.md` | 0.1.0 | — |
+| Work-item report | context_and_rationale | `.yaml` | `workspace/work-items/WI-NNN-<slug>/report.yaml` | 0.1.0 | — |
+| Artifact inventory | catalog | `.yaml` | `projection/artifacts.yaml` | 0.1.0 | — |
+| Specification index | catalog | `.md` | `projection/specifications/index.md` | 0.1.0 | — |
