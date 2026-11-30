@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ai-pdlc:templates:use-case:0.3.0",
+  "title": "Use Case 0.3.0",
+  "$comment": "YAML must produce JSON-compatible data with unique mapping keys and no aliases or custom tags. Enable format assertions. L4 follows ../../documentation_ideas.md#semantic-review-l4 for every projection, even without check signals. Compare sources and flows both ways; preserve evidence status. Review conflicting guards, applicable errors, cancellation, retries, boundaries, state combinations, concurrency and recovery; verify observable outcomes and shared-rule links from affected elements. Record proposed behavior and representation limits as evidence-linked questions in the existing work item for Human Gate; never invent missing behavior.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["header", "use_case"],
+  "properties": {"header": {"$ref": "#/$defs/header"}, "use_case": {"$ref": "#/$defs/use_case"}},
+  "allOf": [
+    {
+      "if": {"properties": {"header": {"properties": {"status": {"const": "approved"}}}}},
+      "then": {"properties": {"header": {"properties": {"approver": {"$ref": "#/$defs/text"}}}}}
+    }
+  ],
+  "$defs": {
+    "text": {"type": "string", "minLength": 1, "pattern": "\\S"},
+    "unknown_text": {"type": ["string", "null"], "minLength": 1, "pattern": "\\S"},
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9._:-]*$",
+      "not": {"const": "system"},
+      "description": "Stable, case-sensitive local ID; never use array position as identity. system is reserved."
+    },
+    "revision": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "description": "Exact revision or content digest; L3 resolves it against an immutable artifact version."
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "relation", "artifact_id", "revision"],
+      "properties": {
+        "from": {"$ref": "#/$defs/id"},
+        "relation": {"enum": ["derived_from", "constrained_by", "uses", "invokes"]},
+        "artifact_id": {"$ref": "#/$defs/id"},
+        "revision": {"$ref": "#/$defs/revision"},
+        "element_id": {"$ref": "#/$defs/id"}
+      },
+      "description": "from is a local element. derived_from: source evidence or higher-level goal; constrained_by: canonical rule or constraint; uses: term, actor, model, data, interface or message; invokes: another Use Case. Omit element_id only for a whole-artifact link. L3 resolves and checks target types. Stories, criteria, tests, design and code link back to these IDs; reverse links are derived, not copied here. Source fragments resolve through the source processing map."
+    },
+    "header": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_type",
+        "artifact_id",
+        "schema_ref",
+        "template_version",
+        "status",
+        "revision",
+        "updated_at",
+        "producer",
+        "author",
+        "approver",
+        "traceability"
+      ],
+      "properties": {
+        "artifact_type": {"const": "use_case"},
+        "artifact_id": {"$ref": "#/$defs/id"},
+        "schema_ref": {"const": "urn:ai-pdlc:templates:use-case:0.3.0"},
+        "template_version": {"const": "0.3.0"},
+        "status": {"enum": ["draft", "approved", "deprecated"]},
+        "revision": {"$ref": "#/$defs/revision"},
+        "updated_at": {"type": "string", "format": "date"},
+        "producer": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "Generating agent, tool, or manual process."
+        },
+        "author": {"type": "string", "minLength": 1, "pattern": "\\S", "description": "Party responsible for the content."},
+        "approver": {"anyOf": [{"$ref": "#/$defs/text"}, {"type": "null"}]},
+        "traceability": {"type": "array", "items": {"$ref": "#/$defs/link"}}
+      },
+      "description": "revision versions this projection; template_version selects the package, including schema and checks. status is document review state, not task readiness. The work item records approval scope and revision; unresolved issues in its dependency scope block implementation."
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "role"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/unknown_text"},
+        "role": {"enum": ["primary", "supporting", null]}
+      },
+      "description": "An external person or system. The system being specified is identified by scope, not by an actor record."
+    },
+    "statement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "text"],
+      "properties": {"id": {"$ref": "#/$defs/id"}, "text": {"$ref": "#/$defs/unknown_text"}}
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "actor", "action"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "actor": {"type": ["string", "null"], "pattern": "^[A-Za-z][A-Za-z0-9._:-]*$"},
+        "action": {"$ref": "#/$defs/unknown_text"}
+      },
+      "description": "One observable action or response; actor is an external actor ID or system. Name exchanged information. Link applicable shared rules from this step via header.traceability rather than copying their definitions."
+    },
+    "main_flow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "steps", "postconditions"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "steps": {"type": ["array", "null"], "items": {"$ref": "#/$defs/step"}, "minItems": 1},
+        "postconditions": {"type": ["array", "null"], "items": {"$ref": "#/$defs/id"}, "minItems": 1, "uniqueItems": true}
+      },
+      "description": "Ordered basic success flow; one step is sufficient when supported by the source. Array order defines execution; on completion, every referenced postcondition holds. Do not silently convert concurrent source behavior into sequential steps."
+    },
+    "alternative_flow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "branches_from", "condition", "steps", "ending"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "branches_from": {"type": ["array", "null"], "items": {"$ref": "#/$defs/id"}, "minItems": 1, "uniqueItems": true},
+        "condition": {"$ref": "#/$defs/unknown_text"},
+        "steps": {"type": ["array", "null"], "items": {"$ref": "#/$defs/step"}},
+        "ending": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "resumes_at": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+                "postconditions": {"type": ["array", "null"], "items": {"$ref": "#/$defs/id"}, "minItems": 1, "uniqueItems": true}
+              },
+              "oneOf": [
+                {"required": ["resumes_at"], "not": {"required": ["postconditions"]}},
+                {"required": ["postconditions"], "not": {"required": ["resumes_at"]}}
+              ]
+            },
+            {"type": "null"}
+          ]
+        }
+      },
+      "description": "Alternative or error flow. condition specifies when the branch applies relative to each named step. Steps run in order; [] means no extra action. ending either executes resumes_at inclusively or finishes with every listed postcondition. All attachment steps share that ending; differing continuations require separate alternatives. null ending means its mode is unknown. Loops are allowed; no implicit return."
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "element_id", "question"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "element_id": {"$ref": "#/$defs/id"},
+        "field": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$",
+          "description": "Optional property path within the element, such as ending.resumes_at; never array indices."
+        },
+        "question": {"$ref": "#/$defs/text"}
+      },
+      "description": "Unresolved question, not executable behavior. Target a stable element ID, or artifact_id for the use_case root. A null value requires a question targeting its owning element and field. Other questions may target a whole element. Task readiness evaluates affected dependencies; there is no blanket blocking flag."
+    },
+    "use_case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "scope",
+        "actors",
+        "trigger",
+        "preconditions",
+        "main_flow",
+        "alternative_flows",
+        "postconditions",
+        "open_issues"
+      ],
+      "properties": {
+        "title": {"$ref": "#/$defs/text"},
+        "goal": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "Optional clarification when the goal-oriented title is insufficient."
+        },
+        "scope": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "System boundary being specified; link its canonical project context when available."
+        },
+        "actors": {"type": ["array", "null"], "items": {"$ref": "#/$defs/actor"}, "minItems": 1},
+        "trigger": {"anyOf": [{"$ref": "#/$defs/statement"}, {"type": "null"}]},
+        "preconditions": {"type": ["array", "null"], "items": {"$ref": "#/$defs/statement"}},
+        "main_flow": {"anyOf": [{"$ref": "#/$defs/main_flow"}, {"type": "null"}]},
+        "alternative_flows": {"type": ["array", "null"], "items": {"$ref": "#/$defs/alternative_flow"}, "description": "[] means no alternatives recorded and triggers review of applicability; null means explicitly unknown and requires a question. Even a nonempty list requires L4 coverage review."},
+        "postconditions": {"type": ["array", "null"], "items": {"$ref": "#/$defs/statement"}, "minItems": 1},
+        "open_issues": {"type": "array", "items": {"$ref": "#/$defs/issue"}}
+      },
+      "description": "One interaction goal. Preconditions hold before the trigger; postconditions describe resulting states, not Story acceptance criteria. null means unknown and requires an issue. Empty collections record no items; they do not prove completeness. A schema-valid draft is not implementation-ready."
+    }
+  }
+}

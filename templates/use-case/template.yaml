@@ -1,0 +1,58 @@
+header:
+  artifact_type: '{{use_case}}'
+  artifact_id: '{{artifact_id}}'
+  schema_ref: '{{urn:ai-pdlc:templates:use-case:0.3.0}}'
+  template_version: '{{0.3.0}}'
+  status: '{{draft_or_approved_or_deprecated}}'
+  revision: '{{projection_revision}}'
+  updated_at: '{{YYYY-MM-DD}}'
+  producer: '{{producer}}'
+  author: '{{author}}'
+  approver: '{{approver_or_null}}'
+  traceability:
+  - from: '{{local_element_id}}'
+    relation: '{{relation}}'
+    artifact_id: '{{target_artifact_id}}'
+    revision: '{{target_revision}}'
+    element_id: '{{target_element_id}}'
+use_case:
+  title: '{{goal_oriented_title}}'
+  goal: '{{optional_goal_clarification}}'
+  scope: '{{system_boundary}}'
+  actors:
+  - id: '{{actor_id}}'
+    name: '{{external_actor}}'
+    role: '{{primary_or_supporting}}'
+  trigger:
+    id: '{{trigger_id}}'
+    text: '{{initiating_event}}'
+  preconditions:
+  - id: '{{precondition_id}}'
+    text: '{{initial_state}}'
+  main_flow:
+    id: '{{main_flow_id}}'
+    steps:
+    - id: '{{step_id}}'
+      actor: '{{actor_id_or_system}}'
+      action: '{{observable_action}}'
+    postconditions:
+    - '{{postcondition_id}}'
+  alternative_flows:
+  - id: '{{alternative_flow_id}}'
+    branches_from:
+    - '{{step_id}}'
+    condition: '{{branch_condition}}'
+    steps:
+    - id: '{{alternative_step_id}}'
+      actor: '{{actor_id_or_system}}'
+      action: '{{alternative_action}}'
+    ending:
+      resumes_at: '{{step_to_execute_next}}'
+  postconditions:
+  - id: '{{postcondition_id}}'
+    text: '{{resulting_state}}'
+  open_issues:
+  - id: '{{issue_id}}'
+    element_id: '{{affected_element_id}}'
+    field: '{{affected_field}}'
+    question: '{{unresolved_question}}'

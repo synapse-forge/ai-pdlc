@@ -16,13 +16,13 @@ A template package lives at `templates/<artifact-type>/`:
 
 - `template.yaml` | `template.md` — seed instance; the only file copied into a project.
 - `schema.json` — contract (required).
-- `checks.yaml` — semantic rules beyond schema (optional).
+- `checks.yaml` — deterministic rules beyond schema (optional).
 - `examples/` — valid and invalid specimens with expected errors (optional).
 
 ## Schema
 
 - Schemas are JSON Schema, dialect `$schema: https://json-schema.org/draft/2020-12/schema`.
-- `schema.json` is the single source of truth for validation.
+- `schema.json` is the single source of truth for structural validation.
 - set `additionalProperties: false`.
 
 ## Template
@@ -30,25 +30,33 @@ A template package lives at `templates/<artifact-type>/`:
 - The template self-describes via a header. Every field is an explicit placeholder; never free prose that survives into the artifact.
 - Every artifact shares a minimal envelope header before its family-specific body.
 - Envelope header: identity (`artifact_type`, `artifact_id`), template link (`schema_ref`, `template_version`), state (`status`, `revision`, `updated_at`), provenance (`producer`, `author`, `approver`), traceability pins.
+- `revision` versions the projection; `template_version` identifies the package version, including schema and checks.
+- Update `revision` when the projection changes; migrating to another package version also updates `template_version` and `schema_ref`.
 - `author` != `approver`.
-- Every cross-reference is a version pin; no unversioned input reference.
+- Every cross-document reference pins the target revision; local IDs inherit the containing projection's revision.
 
 ## Checks
 
-`checks.yaml` expresses semantic rules declaratively, may contain: unique IDs, resolved references, consistent class/severity/risk, valid version pins.
+`checks.yaml` declares deterministic rules beyond the schema, such as ID uniqueness, reference resolution, class/severity/risk consistency against explicit policies, and version-pin validity, where applicable.
+
+Template authors define checks; agents generating documents run them unchanged. Each check has an ID, a short description, and explicit parameters. The shared validator rejects unsupported checks and invalid parameters. Test new or changed checks on valid and invalid examples; publish changes in a new package version.
 
 ## Validation
 
-- Levels: L0 syntax, L1 schema, L2 semantic, L3 traceability.
-- L0-L2 ship with the template. L3 is cross-artifact and lives in tooling/trace-catalog.
-- Validation is a deterministic precondition, never a human gate.
+- Levels: L0 syntax, L1 schema, L2 deterministic consistency checks, L3 cross-artifact traceability, L4 semantic review.
+- L0-L2 ship with the template. L3 lives in tooling/trace-catalog. L4 follows [Documentation Ideas](../documentation_ideas.md#semantic-review-l4), with template-specific review criteria defined in advance.
+- L0-L3 are deterministic preconditions. L4 provides review evidence; neither replaces required human gates.
 
 ## Per-family validation
 
 - catalog: field schema + unique IDs + resolved references.
 - scoped_specification: required blocks + stable IDs + resolvable references + verification methods.
-- scenario: step/reference integrity + acceptance-criteria-to-spec pin + executable acceptance criteria.
+- scenario: step/reference integrity.
 - context_and_rationale: front-matter conformance + required/allowed sections + forbidden markers + status enum.
+
+For Use Case, define applicable checks for ID uniqueness within the declared scope, internal reference targets and types, branch attachment and return consistency, reachability, and undeclared flow dead ends. Loops and waits are not errors by themselves. Unknown flow details remain explicit gaps.
+
+Acceptance Criteria belong to the User Story template. Each criterion has a stable ID and references the canonical requirements it verifies. Gherkin scenarios reference the corresponding criterion IDs.
 
 ## Depth by risk class
 

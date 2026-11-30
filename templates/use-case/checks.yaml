@@ -1,0 +1,111 @@
+format: ai-pdlc-checks/0.3
+schema_ref: urn:ai-pdlc:templates:use-case:0.3.0
+execution:
+  order: Run L0 parsing and L1 schema validation first; stop on failure.
+  selectors: Only $.field and [*] segments; wildcard visits array items in order. Missing optional fields select nothing; null anywhere along a path marks the selected collection incomplete.
+  results: Report check ID, status and affected element IDs. Precedence is error > incomplete > review > pass; retain all findings. review requests L4 assessment, not invented behavior or automatic rejection. Unknown required operands never pass.
+  configuration: Reject unknown operations, parameters, selectors, or collection names before checking documents.
+  scope: These checks are L2. L3 must resolve pinned external targets and their types; unavailable dependencies are incomplete.
+operations:
+  unique: "values: collection name; all selected non-null scalar IDs must differ."
+  different: "left, right: scalar selectors; unequal when both known. Null right means no approval; the schema determines whether this is allowed."
+  references: "values, targets: collection names; each value must occur in targets or optional allow literals. Resolved values pass despite unrelated unknown targets. Unknown values or unresolved values with incomplete targets are incomplete; other unresolved values are errors."
+  unique_links: "records: selector; reject duplicate tuples (from, relation, artifact_id, revision, element_id), treating omitted element_id as null."
+  documented_unknowns: "root, root_id, issues: selectors. Recursively index objects by id; bind the root to root_id. Issue element_id must exist and optional field is a resolvable dotted property path within that element, without array indices. Each null requires an issue for its nearest owning ID and relative field path. Any null or open issue makes this check incomplete."
+  reachable_groups: >-
+    root, groups: object selectors; identifier, members, attachments, returns: relative paths.
+    Each known member has one owner. Attachments give edges from the member's owner to the attached group;
+    returns give edges to the target member's owner. Unknown links permit possible edges only where membership allows;
+    an unresolved ID can belong only to a group with unknown members. Starting at root, groups unreachable even
+    through possible edges are errors. Otherwise unknown operands make the result incomplete. Reachable cycles are allowed.
+  review_if_empty: "select: array selector; a known empty array returns review, a nonempty array passes, and null is incomplete. Passing this check does not establish coverage."
+collections:
+  local_ids:
+    - $.header.artifact_id
+    - $.use_case.actors[*].id
+    - $.use_case.trigger.id
+    - $.use_case.preconditions[*].id
+    - $.use_case.main_flow.id
+    - $.use_case.main_flow.steps[*].id
+    - $.use_case.alternative_flows[*].id
+    - $.use_case.alternative_flows[*].steps[*].id
+    - $.use_case.postconditions[*].id
+    - $.use_case.open_issues[*].id
+  actor_ids:
+    - $.use_case.actors[*].id
+  step_ids:
+    - $.use_case.main_flow.steps[*].id
+    - $.use_case.alternative_flows[*].steps[*].id
+  performers:
+    - $.use_case.main_flow.steps[*].actor
+    - $.use_case.alternative_flows[*].steps[*].actor
+  branch_steps:
+    - $.use_case.alternative_flows[*].branches_from[*]
+  return_steps:
+    - $.use_case.alternative_flows[*].ending.resumes_at
+  postcondition_ids:
+    - $.use_case.postconditions[*].id
+  flow_postconditions:
+    - $.use_case.main_flow.postconditions[*]
+    - $.use_case.alternative_flows[*].ending.postconditions[*]
+  link_sources:
+    - $.header.traceability[*].from
+checks:
+  - id: UC-ID-UNIQUE
+    description: Keep every local element uniquely addressable across all element types.
+    operation: unique
+    values: local_ids
+  - id: UC-REVIEWER
+    description: Prevent the content author from also being its approver.
+    operation: different
+    left: $.header.author
+    right: $.header.approver
+  - id: UC-PERFORMER
+    description: Each step names the specified system or an existing external actor.
+    operation: references
+    values: performers
+    targets: actor_ids
+    allow: [system]
+  - id: UC-BRANCH
+    description: Attach each alternative to existing steps, including steps in other alternatives.
+    operation: references
+    values: branch_steps
+    targets: step_ids
+  - id: UC-RETURN
+    description: Resume at an existing step; the target step is executed next.
+    operation: references
+    values: return_steps
+    targets: step_ids
+  - id: UC-POSTCONDITION
+    description: Each terminating flow names existing resulting-state definitions.
+    operation: references
+    values: flow_postconditions
+    targets: postcondition_ids
+  - id: UC-LINK-SOURCE
+    description: Every outgoing trace starts at this document or an existing local element.
+    operation: references
+    values: link_sources
+    targets: local_ids
+  - id: UC-LINK-UNIQUE
+    description: Store each typed version-pinned relationship only once.
+    operation: unique_links
+    records: $.header.traceability[*]
+  - id: UC-OPEN-ISSUES
+    description: Keep unknowns explicit and questions attached to stable elements, not array positions.
+    operation: documented_unknowns
+    root: $.use_case
+    root_id: $.header.artifact_id
+    issues: $.use_case.open_issues[*]
+  - id: UC-FLOW-REACHABILITY
+    description: Detect alternatives disconnected from the main flow without storing a separate execution graph.
+    operation: reachable_groups
+    root: $.use_case.main_flow
+    groups: $.use_case.alternative_flows[*]
+    identifier: id
+    members: steps[*].id
+    attachments: branches_from[*]
+    returns: ending.resumes_at
+  - id: UC-ALTERNATIVES-REVIEW
+    description: No alternatives are recorded; review whether error or other paths apply before approving the affected work.
+    operation: review_if_empty
+    select: $.use_case.alternative_flows

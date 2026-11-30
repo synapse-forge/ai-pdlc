@@ -1,0 +1,46 @@
+# Synthetic example; approval names and external references are not project evidence.
+# L1 valid; L2 reports incomplete questions and review for unrecorded alternatives.
+header:
+  artifact_type: use_case
+  artifact_id: UC-REQUEST
+  schema_ref: urn:ai-pdlc:templates:use-case:0.3.0
+  template_version: 0.3.0
+  status: draft
+  revision: '2'
+  updated_at: '2026-12-01'
+  producer: synthetic-example
+  author: example-author
+  approver: null
+  traceability: []
+use_case:
+  title: Acknowledge a service request
+  scope: Request service
+  actors:
+  - id: ACT-REQUESTER
+    name: Requester
+    role: primary
+  trigger:
+    id: TR-REQUEST
+    text: A request is submitted.
+  preconditions: null
+  main_flow:
+    id: FLOW-MAIN
+    steps:
+    - id: STEP-ACKNOWLEDGE
+      actor: system
+      action: Display confirmation that the request was received.
+    postconditions:
+    - POST-ACKNOWLEDGED
+  alternative_flows: []
+  postconditions:
+  - id: POST-ACKNOWLEDGED
+    text: The requester sees confirmation of receipt.
+  open_issues:
+  - id: Q-PRECONDITIONS
+    element_id: UC-REQUEST
+    field: preconditions
+    question: What initial state is required?
+  - id: Q-ALTERNATIVE_FLOWS
+    element_id: UC-REQUEST
+    field: alternative_flows
+    question: Must failures or repeated submissions be handled, and what should the requester observe?

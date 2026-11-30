@@ -1,0 +1,85 @@
+# Synthetic example; approval names and external references are not project evidence.
+# L0-L2 pass; external references require L3 and behavior requires L4 review.
+header:
+  artifact_type: use_case
+  artifact_id: UC-EXPORT
+  schema_ref: urn:ai-pdlc:templates:use-case:0.3.0
+  template_version: 0.3.0
+  status: approved
+  revision: '2'
+  updated_at: '2026-12-01'
+  producer: synthetic-example
+  author: example-author
+  approver: example-reviewer
+  traceability:
+  - from: FLOW-EXPORT
+    relation: derived_from
+    artifact_id: SOURCE-EXPORT
+    revision: '3'
+    element_id: FRAGMENT-EXPORT
+  - from: STEP-AUTHORIZE
+    relation: constrained_by
+    artifact_id: SPEC-ACCESS
+    revision: '2'
+    element_id: RULE-EXPORT
+  - from: STEP-EXPORT
+    relation: uses
+    artifact_id: API-REPORTS
+    revision: '4'
+    element_id: OP-EXPORT
+  - from: STEP-EXPORT
+    relation: uses
+    artifact_id: DATA-REPORT
+    revision: '1'
+    element_id: REPORT
+  - from: STEP-DENIED
+    relation: uses
+    artifact_id: MESSAGES
+    revision: '2'
+    element_id: MSG-DENIED
+use_case:
+  title: Export a report
+  scope: Reporting service
+  actors:
+  - id: ACT-REQUESTER
+    name: Report requester
+    role: primary
+  trigger:
+    id: TR-EXPORT
+    text: The requester asks to export a report.
+  preconditions: []
+  main_flow:
+    id: FLOW-EXPORT
+    steps:
+    - id: STEP-SELECT
+      actor: ACT-REQUESTER
+      action: Select the report identifier and export format.
+    - id: STEP-AUTHORIZE
+      actor: system
+      action: Evaluate the linked export authorization rule.
+    - id: STEP-EXPORT
+      actor: system
+      action: Generate the export using the linked interface and data definitions.
+    - id: STEP-DELIVER
+      actor: system
+      action: Return the download reference.
+    postconditions:
+    - POST-EXPORT
+  alternative_flows:
+  - id: FLOW-DENIED
+    branches_from:
+    - STEP-AUTHORIZE
+    condition: The authorization rule denies export.
+    steps:
+    - id: STEP-DENIED
+      actor: system
+      action: Inform the requester that export is denied.
+    ending:
+      postconditions:
+      - POST-DENIED
+  postconditions:
+  - id: POST-EXPORT
+    text: The authorized export is available to the requester.
+  - id: POST-DENIED
+    text: No export is generated or disclosed.
+  open_issues: []

@@ -9,9 +9,9 @@
 - **Modifiability:** Version documents, retain change history, and assess impact on linked artifacts. Preserve IDs across revisions and update affected definitions and references together.
 - **Traceability:** Connect source fragments, requirements, scenario elements, stories and their acceptance criteria, tests, and implementation through stable IDs and typed relationships. Reference individual elements where needed. Store each relationship once; add links only for distinct traceability needs.
 - **Verifiability:** Give each requirement an expected outcome and a verification method: test, analysis, inspection, or demonstration. Document validation does not prove correct implementation; test links alone prove neither coverage nor successful execution.
-- **Derived views:** Generate reverse links, dependency graphs, and plan visualizations from canonical data. Build views on demand or save them; saved views must match source versions and must not be edited manually or become competing definitions.
+- **Derived views:** Generate ontologies, reverse links, dependency graphs, and plan visualizations from canonical data. Build views on demand or save them; saved views must match source versions and must not be edited manually or become competing definitions.
 - **Template compliance:** Every new or migrated document uses a predefined template and schema. Prefer established formats where suitable and validate against their native contracts.
-- **Validation and review:** Schemas check required fields, types, and allowed structures; additional validators check ID uniqueness and references. People review meaning and ambiguities: structural validity does not prove semantic correctness or completeness.
+- **Validation and review:** Schemas check required fields, types, and allowed structures; additional validators check ID uniqueness and references. Independent reviewers assess meaning and ambiguities: structural validity does not prove semantic correctness or completeness.
 - **Agent context:** Supply only task-relevant documents, dependencies, and shared constraints at identified versions.
 
 ## Document types
@@ -76,6 +76,12 @@ Consolidate relevant context from sources, not whole documents. Reference detail
 
 ## Working mechanisms
 
+### Controlled agent changes
+
+- Write only files allowed by the task and framework rules, using permitted paths and templates. Check these limits before writing and when accepting results.
+- Report validation failures, contradictions and gaps through the existing work-item report's approved structure, with evidence and affected IDs. Reference questions in the document's designated fields instead of duplicating them.
+- If a reporting structure is missing or these limits need extending, notify the user and obtain a decision through the existing Human Gate. Do not invent extra files, fields or procedures.
+
 ### Source intake and refinement
 
 Accept documents, messages, and recordings as source evidence in their original formats; target-template requirements do not apply to original inputs. Preserve source versions and context, and link transcripts to recordings.
@@ -92,7 +98,25 @@ Maintain one source processing map using the approved Catalog template: source v
 1. **Select:** Use a matching approved specialized template; otherwise project the content through an approved universal template. Assess potential specialization separately for framework development; it does not block a valid universal projection. Agents must not invent fields or treat arbitrary text as a substitute for required structured data. Record any representation limitations and their effect on downstream use.
 2. **Separate responsibilities:** Split mixed source content into the appropriate document types. For example, place an interaction flow in a Use Case and its separately defined business rules in a linked scoped specification. Reuse existing canonical owners instead of creating duplicate definitions.
 3. **Preserve coverage:** Use the source processing map to trace converted content to conforming target artifacts, allowing one-to-many and many-to-one mappings. Preserve meaning, evidence status, and unresolved questions; do not silently discard content or turn ideas and obsolete statements into current requirements. Retain visual assets and sample domain data as referenced evidence; a new kind of application data does not by itself require a framework template.
-4. **Verify:** Check target artifacts against their schemas or native formats, validate typed references and required cross-document rules, and review source coverage. Missing mappings or loss of meaning prevent declaring conversion complete. Assess downstream readiness separately.
+4. **Verify:** Check target artifacts against their schemas or native formats, validate typed references and required cross-document rules, and perform [L4 semantic review](#semantic-review-l4). Missing mappings or loss of meaning prevent declaring conversion complete. Assess downstream readiness separately.
+
+### Semantic review (L4)
+
+Review documentation independently of its producer before downstream use, against an explicit scope, target phase, and input versions. Apply these subjects according to document type:
+
+- **Fidelity and source coverage:** Preserve source meaning, conditions, exceptions, and evidence status without unsupported additions.
+- **Purpose, scope, and value:** Check alignment with agreed goals, project boundaries, and document responsibility. Proactively assess proposed ideas for expected benefit, complexity, risks, and simpler alternatives. Recommend adoption, revision, deferral, or rejection with evidence and explicit uncertainty; missing evidence alone does not justify rejection.
+- **Clarity:** Identify ambiguous actors, conditions, terms, and values that permit conflicting interpretations.
+- **Consistency and ownership:** Identify contradictions and competing definitions within and across documents.
+- **Sufficiency:** Check required behavior and dependencies for the next task, including applicable corner cases: boundaries, state combinations, cancellation, retries, concurrency, failures, and recovery.
+- **Verifiability:** Require observable outcomes and an objective verification method for requirements.
+- **Feasibility:** Check compatibility with known constraints; record unproven assumptions that require investigation.
+
+Compare selected source fragments and projected elements in both directions. Use a current ontology to retrieve related canonical fragments, then assess the applicable subjects. Record evidence-linked findings, reviewed scope and versions, and unreviewed areas in the existing work item. Treat proposed scenarios as questions until approved through the existing Human Gate. Recheck corrections and affected dependencies; changes invalidate affected review conclusions.
+
+Recommendations are separate from validation failures and do not authorize discarding source content. The user makes the final decision. If it differs from the recommendation, record the decision and any stated rationale, then proceed subject to existing validation and approval requirements.
+
+Ontology entries must link to document elements at identified versions and retain cross-type relationships. Mark stale or incomplete coverage explicitly. Use the ontology to select context; source comparison is required even without suspicious signals, and retrieval may extend beyond recorded links to investigate gaps. Review conclusions apply only to the recorded scope and criteria and do not prove completeness.
 
 ### Draft validity and implementation readiness
 

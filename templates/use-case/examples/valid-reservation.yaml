@@ -1,0 +1,84 @@
+# Synthetic example; approval names and external references are not project evidence.
+# L0-L2 pass; external references require L3 and behavior requires L4 review.
+header:
+  artifact_type: use_case
+  artifact_id: UC-RESERVE
+  schema_ref: urn:ai-pdlc:templates:use-case:0.3.0
+  template_version: 0.3.0
+  status: approved
+  revision: '2'
+  updated_at: '2026-12-01'
+  producer: synthetic-example
+  author: example-author
+  approver: example-reviewer
+  traceability:
+  - from: STEP-CHECK
+    relation: constrained_by
+    artifact_id: SPEC-RESERVATIONS
+    revision: '1'
+    element_id: RULE-AVAILABILITY
+use_case:
+  title: Reserve an available item
+  scope: Reservation service
+  actors:
+  - id: ACT-CUSTOMER
+    name: Customer
+    role: primary
+  trigger:
+    id: TR-REQUEST
+    text: The customer requests an item reservation.
+  preconditions: []
+  main_flow:
+    id: FLOW-MAIN
+    steps:
+    - id: STEP-REQUEST
+      actor: ACT-CUSTOMER
+      action: Submit the item identifier and quantity.
+    - id: STEP-CHECK
+      actor: system
+      action: Evaluate the linked availability rule and offer the reservation.
+    - id: STEP-CONFIRM
+      actor: ACT-CUSTOMER
+      action: Confirm the offered reservation.
+    - id: STEP-SAVE
+      actor: system
+      action: Save the reservation and return its reference.
+    postconditions:
+    - POST-RESERVED
+  alternative_flows:
+  - id: FLOW-RETRY
+    branches_from:
+    - STEP-CHECK
+    condition: The requested quantity is unavailable.
+    steps:
+    - id: STEP-UNAVAILABLE
+      actor: system
+      action: Report unavailability and request a revised quantity.
+    ending:
+      resumes_at: STEP-REQUEST
+  - id: FLOW-CANCEL
+    branches_from:
+    - STEP-CONFIRM
+    - STEP-UNAVAILABLE
+    condition: The customer cancels the request.
+    steps: []
+    ending:
+      postconditions:
+      - POST-NONE
+  - id: FLOW-FAILURE
+    branches_from:
+    - STEP-SAVE
+    condition: Saving the reservation fails.
+    steps:
+    - id: STEP-ERROR
+      actor: system
+      action: Report that the reservation was not saved.
+    ending:
+      postconditions:
+      - POST-NONE
+  postconditions:
+  - id: POST-RESERVED
+    text: The reservation exists and the customer has its reference.
+  - id: POST-NONE
+    text: No reservation was created by this request.
+  open_issues: []
