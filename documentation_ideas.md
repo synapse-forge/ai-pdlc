@@ -4,15 +4,17 @@
 
 - **Clear purpose:** Give each document a distinct purpose and keep it understandable to agents and reviewers.
 - **Canonical ownership:** Documents may describe different perspectives of the same event. Each requirement, rule, or behavior definition has one authoritative owner; other documents reference it.
+- **Canonical storage:** Keep approved requirements, specifications, and ADRs in versioned project files. `projection/` is a rebuildable view; `workspace/` preserves change proposals, approvals, and verification results. A projection must not be the only copy of an approved definition or decision; rebuilding must preserve these records and their IDs.
+- **Observed and intended behavior:** Distinguish observed behavior, approved requirements, and proposed changes. Record sources, versions, approval status where applicable, and whether the information is current. Agreement between code and tests does not establish a correct business requirement.
 - **Completeness:** Provide requirements and dependencies for the agreed task scope. Mark missing information as gaps; agents must not fill them with guesses.
 - **Consistency:** Keep terminology, constraints, and behavior consistent. Flag contradictions for human resolution before implementing affected behavior.
 - **Modifiability:** Version documents, retain change history, and assess impact on linked artifacts. Preserve IDs across revisions and update affected definitions and references together.
 - **Traceability:** Connect source fragments, requirements, scenario elements, stories and their acceptance criteria, tests, and implementation through stable IDs and typed relationships. Reference individual elements where needed. Store each relationship once; add links only for distinct traceability needs.
 - **Verifiability:** Give each requirement an expected outcome and a verification method: test, analysis, inspection, or demonstration. Document validation does not prove correct implementation; test links alone prove neither coverage nor successful execution.
-- **Derived views:** Generate ontologies, reverse links, dependency graphs, and plan visualizations from canonical data. Build views on demand or save them; saved views must match source versions and must not be edited manually or become competing definitions.
+- **Derived views:** Generate ontologies, reverse links, graphs, and plan views from canonical data; do not edit them manually or create competing definitions. Record source versions; source or template changes make affected views and reviews stale. Refresh affected areas and investigate newly discovered dependencies; unchanged areas need no routine reconstruction.
 - **Template compliance:** Every new or migrated document uses a predefined template and schema. Prefer established formats where suitable and validate against their native contracts.
-- **Validation and review:** Schemas check required fields, types, and allowed structures; additional validators check ID uniqueness and references. Independent reviewers assess meaning and ambiguities: structural validity does not prove semantic correctness or completeness.
-- **Agent context:** Supply only task-relevant documents, dependencies, and shared constraints at identified versions.
+- **Validation and review:** Use schemas for structure, validators for cross-element rules, and independent review for meaning. Structural validity does not prove semantic correctness or completeness.
+- **Agent context:** Assign bounded work areas and supply task-relevant sources, dependencies, and shared constraints at identified versions. Retrieve source fragments as needed; summaries do not replace evidence. Reconcile shared definitions before accepting parallel results.
 
 ## Document types
 
@@ -56,10 +58,18 @@ Define one reusable template and schema with the following structure:
 - Common metadata.
 - Area of responsibility and boundaries.
 - Requirements and rules with stable IDs.
-- Typed blocks where applicable: conditions and consequences, parameters, formulas, and decision tables.
+- Typed blocks where applicable: conditions and consequences, parameters, formulas, and references to decision tables.
 - References to related definitions and verification methods.
 
 Use only applicable blocks. Different subject areas do not require separate templates when the approved blocks preserve their meaning.
+
+Use a shared optional FEEL block for business calculations in Scoped Specifications and Metrics. Keep each calculation at one canonical owner and reference it elsewhere; FEEL is not mandatory for unsupported specialized mathematics.
+
+Validate structure and inputs with JSON Schema, and expressions and approved examples with an existing FEEL engine. Pin the supported FEEL version and engine version in the template package; define rounding where relevant.
+
+Represent decision tables in native DMN `.dmn` files, referenced by file and decision ID from a Scoped Specification. Treat them as companion files under its `revision`; do not duplicate their rules in YAML.
+
+Use a predefined DMN template and checks, official XSDs, and an existing DMN validator, available locally with pinned versions. Checks cover model and expression validity, hit-policy violations, applicable gap/overlap analysis, and approved input/output examples. Unsupported checks remain explicitly unverified. Extend Template Rules to allow native templates and schemas before implementing DMN support.
 
 ### Project Context
 
@@ -76,6 +86,13 @@ Consolidate relevant context from sources, not whole documents. Reference detail
 
 ## Working mechanisms
 
+### Version control
+
+- Use Git for documents and code, locally or on an internal server. No external hosting service is required.
+- Give each agent task its own branch and working copy. Commit related document and code changes together.
+- Pin verification results and approvals to exact commit IDs. Update the approved baseline only after required checks and Human Gates; a commit alone is not approval.
+- Keep document `revision` and `template_version` separate. Git records repository history and snapshots.
+
 ### Controlled agent changes
 
 - Write only files allowed by the task and framework rules, using permitted paths and templates. Check these limits before writing and when accepting results.
@@ -84,25 +101,64 @@ Consolidate relevant context from sources, not whole documents. Reference detail
 
 ### Source intake and refinement
 
-Accept documents, messages, and recordings as source evidence in their original formats; target-template requirements do not apply to original inputs. Preserve source versions and context, and link transcripts to recordings.
+Accept documents, source code, messages, and recordings as source evidence in their original formats; target-template requirements do not apply to original inputs. Preserve source versions and context, and link transcripts to recordings.
 
-Maintain one source processing map using the approved Catalog template: source version and fragment → target element, open question, deferred decision, or justified exclusion. Account for all inputs, including partially processed documents. Store references and processing outcomes rather than copies of source text or requirements. Reuse provenance records; a separate file is not required, and additional views are generated.
+Start with an inventory of supplied sources and versions. Distinguish inventory, semantic analysis, and behavioral verification; record unexamined, unavailable, or unsupported evidence. Refine projections and relationships as analysis progresses.
+
+Maintain one source processing map using the approved Catalog template: source version and fragment → target element, open question, deferred decision, or justified exclusion. Account for all inputs and partially processed content. Store mappings and outcomes, not copies; reuse provenance records rather than requiring a separate file.
 
 - **Known owner:** Place information in the appropriate draft and record gaps beside the affected elements. Link new evidence to existing definitions; raise contradictions instead of creating competing requirements.
 - **Unknown owner:** Keep a classification question linked to the source fragment until responsibility is resolved; do not create a specification merely to store a statement.
 - **Deferred decision:** Record the reason and the condition for revisiting it.
-- **Progressive refinement:** Assess relevance against the current Project Context. Capture detailed requirements when their purpose and ownership are understood, without waiting for every project document to be complete.
+- **Progressive refinement:** Use Project Context to assess relevance. Capture detailed requirements when purpose and ownership are understood, without waiting for all documentation to be complete.
+
+### Starting conditions and analysis scope
+
+Apply greenfield/brownfield classification per work area: code and documentation are independent conditions. Inaccessible or unexamined evidence is unknown, not absent. All combinations use the same template library, IDs, validation levels, and Human Gates.
+
+| Code | Documentation | Initial work |
+| --- | --- | --- |
+| Absent | Absent | Elicit and agree on goals, scope, constraints, and requirements. |
+| Absent | Present | Reconcile source requirements, confirm current intent, identify gaps, and create projections. |
+| Present | Present | Compare documented and implemented behavior; resolve discrepancies. |
+| Present | Absent | Recover observed behavior and clarify business intent with the owner. |
+
+Without implementation, review requirements for consistency and readiness; implementation verification becomes possible as code is built.
+
+Choose analysis depth by the planned change, uncertainty, dependencies, and consequences of failure. Size or platform alone does not determine it.
+
+| Work boundary | Analysis approach |
+| --- | --- |
+| Small project or application | Analyze the agreed delivery scope as a whole when practical. |
+| Large new system | Establish shared goals, boundaries, constraints, and an architectural outline; detail capabilities incrementally. |
+| Large existing system | Map available components, interfaces, data, and dependencies; recover selected capabilities and relevant dependencies in detail. |
+| Module of an existing system | Analyze the module and relevant host-system contracts, consumers, shared data, and policies, including when the module itself is new. |
+
+New and existing mobile or web applications follow their code/documentation condition; platform constraints determine applicable content, not a separate workflow.
+
+- **Boundaries:** Record analysis and permitted change boundaries in Project Context and the current work item. Dependencies may broaden analysis within permitted access; they do not authorize changes elsewhere.
+- **Expansion:** Extend analysis when shared data, unknown consumers, conflicting evidence, or failed checks reveal material dependencies. Missing graph links do not establish isolation.
+- **Progress:** A large system needs a broad map with explicit unknowns and verified detail for selected work. Complete reconstruction is not a prerequisite for its first change; apply the readiness criteria below.
 
 ### Template selection and source conversion
 
 1. **Select:** Use a matching approved specialized template; otherwise project the content through an approved universal template. Assess potential specialization separately for framework development; it does not block a valid universal projection. Agents must not invent fields or treat arbitrary text as a substitute for required structured data. Record any representation limitations and their effect on downstream use.
 2. **Separate responsibilities:** Split mixed source content into the appropriate document types. For example, place an interaction flow in a Use Case and its separately defined business rules in a linked scoped specification. Reuse existing canonical owners instead of creating duplicate definitions.
-3. **Preserve coverage:** Use the source processing map to trace converted content to conforming target artifacts, allowing one-to-many and many-to-one mappings. Preserve meaning, evidence status, and unresolved questions; do not silently discard content or turn ideas and obsolete statements into current requirements. Retain visual assets and sample domain data as referenced evidence; a new kind of application data does not by itself require a framework template.
+3. **Preserve coverage:** Allow one-to-many and many-to-one source mappings. Preserve meaning, evidence status, and unresolved questions; do not discard content silently or turn ideas and obsolete statements into current requirements. Keep visual assets and sample domain data as referenced evidence, without requiring a framework template for each application data type.
 4. **Verify:** Check target artifacts against their schemas or native formats, validate typed references and required cross-document rules, and perform [L4 semantic review](#semantic-review-l4). Missing mappings or loss of meaning prevent declaring conversion complete. Assess downstream readiness separately.
+
+### Artifact relationships
+
+- Use Sphinx-Needs through a template-aware adapter for the artifact graph. Represent artifacts and their addressable elements as separate nodes, including elements within one file.
+- Extract code dependencies with language-aware analyzers and available runtime evidence; link this technical index to artifact references. Sphinx-Needs does not replace code analysis. Mark unresolved dynamic or configuration-dependent links.
+- Give source fragments without IDs persistent technical IDs linked to their source version and location; leave original inputs unchanged.
+- Distinguish confirmed relationships from inferred candidates. Candidate links guide retrieval and review; they do not establish coverage or authorize changes.
+- Define an approved representation for per-link evidence, review status, and optional confidence. Ordinary Sphinx-Needs links do not provide these attributes; agent confidence is not a calibrated probability.
+- Confirm candidate relationships through existing review and Human Gate rules.
 
 ### Semantic review (L4)
 
-Review documentation independently of its producer before downstream use, against an explicit scope, target phase, and input versions. Apply these subjects according to document type:
+Review documentation independently of its producer before relying on it as an approved baseline, against an explicit scope, target phase, and input versions. Apply these subjects according to document type:
 
 - **Fidelity and source coverage:** Preserve source meaning, conditions, exceptions, and evidence status without unsupported additions.
 - **Purpose, scope, and value:** Check alignment with agreed goals, project boundaries, and document responsibility. Proactively assess proposed ideas for expected benefit, complexity, risks, and simpler alternatives. Recommend adoption, revision, deferral, or rejection with evidence and explicit uncertainty; missing evidence alone does not justify rejection.
@@ -112,7 +168,7 @@ Review documentation independently of its producer before downstream use, agains
 - **Verifiability:** Require observable outcomes and an objective verification method for requirements.
 - **Feasibility:** Check compatibility with known constraints; record unproven assumptions that require investigation.
 
-Compare selected source fragments and projected elements in both directions. Use a current ontology to retrieve related canonical fragments, then assess the applicable subjects. Record evidence-linked findings, reviewed scope and versions, and unreviewed areas in the existing work item. Treat proposed scenarios as questions until approved through the existing Human Gate. Recheck corrections and affected dependencies; changes invalidate affected review conclusions.
+Compare selected source fragments and projected elements in both directions. Use a current ontology to retrieve related canonical fragments, then assess the applicable subjects. Record evidence-linked findings, reviewed scope and versions, and unreviewed areas in the existing work item. Treat proposed scenarios as questions until approved through the existing Human Gate. Recheck corrections and affected dependencies.
 
 Recommendations are separate from validation failures and do not authorize discarding source content. The user makes the final decision. If it differs from the recommendation, record the decision and any stated rationale, then proceed subject to existing validation and approval requirements.
 
@@ -123,13 +179,15 @@ Ontology entries must link to document elements at identified versions and retai
 Define two independent minimums:
 
 - **Project minimum:** Specify the template types and content needed for the target phase and agreed scope, including conditional applicability. A project may use any applicable subset satisfying this minimum, including all types; unused templates require no empty documents. Input volume does not determine sufficiency.
-- **Document minimum:** A document is sufficiently filled when its required and applicable conditionally required content satisfies the template's checks. Optional content may remain absent. Readiness for the intended downstream use also requires valid references, consistent dependencies, required approvals, and no blocking gaps.
+- **Document minimum:** Required and applicable conditionally required content must satisfy the template's checks. Optional content may remain absent.
 
 Schemas must allow drafts to represent explicit gaps without fabricated values. Passing structural validation does not imply that either minimum is satisfied or that the document is approved and ready for use.
 
 Track source accounting, conversion, approval, and implementation readiness separately. A question or deferral records outstanding work; it does not by itself establish that the associated content has been converted. Complete source accounting does not prove that all necessary system requirements have been identified.
 
-Implement a work slice only when its applicable requirements are approved and verifiable, its dependencies are consistent, and blocking gaps are resolved. Gaps outside that dependency scope do not block unrelated work.
+Readiness follows the agreed target-phase minimum. Before implementation, require approved and verifiable requirements for the work slice, valid references, consistent and checked material dependencies, defined verification, recorded approvals, and resolved blocking gaps. For existing systems, also establish the baseline described in [Task verification](#task-verification).
+
+Stop deepening analysis once the target-phase conditions are met; record its boundary and remaining uncertainties in the current work item. Unresolved impact blocks dependent implementation, not investigation or unrelated work. Exhausting time or context budgets requires revising the scope or continuing investigation, not declaring readiness.
 
 ### Canonical ownership and document boundaries
 
@@ -152,7 +210,9 @@ Pause only work that depends on the unresolved decision. Silence is not approval
 
 ### Task verification
 
-- Use Gherkin for behavioral checks and additional verification methods where needed, such as load tests for performance requirements.
+- Before changing an existing system, verify projected behavior within the agreed scope against versioned code, configuration, tests, and, where possible, execution. Establish regression checks for affected behavior; record discrepancies and unverified claims.
+- For features, verify new behavior and relevant regressions; for refactoring, preserve agreed external behavior; for fixes, reproduce the defect where possible, verify its correction, and check related scenarios.
+- Use Gherkin for behavioral checks; add applicable verification for performance, compatibility, data migration, and recovery or rollback.
 - Record verification results against the requirements, User Story, code, and test versions used. Close a story only when all its Acceptance Criteria are verified, required regression checks pass, and implementation and specification changes have been reviewed for consistency.
 
 ## Coverage still to define
