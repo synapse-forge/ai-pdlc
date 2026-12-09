@@ -1,6 +1,10 @@
 header:
   artifact_type: '{{use_case}}'
   artifact_id: '{{artifact_id}}'
+  family: '{{scenario}}'
+  product: '{{product}}'
+  title: '{{title}}'
+  description: '{{description}}'
   schema_ref: '{{urn:ai-pdlc:templates:use-case:0.3.0}}'
   template_version: '{{0.3.0}}'
   status: '{{draft_or_approved_or_deprecated}}'

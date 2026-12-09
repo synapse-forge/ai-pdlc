@@ -3,6 +3,10 @@
 header:
   artifact_type: use_case
   artifact_id: UC-REQUEST
+  family: scenario
+  product: Example Product
+  title: Acknowledge a service request
+  description: System interaction that acknowledges a submitted service request.
   schema_ref: urn:ai-pdlc:templates:use-case:0.3.0
   template_version: 0.3.0
   status: draft

@@ -1,8 +1,12 @@
 # Synthetic example; approval names and external references are not project evidence.
-# L0-L2 pass; external references require L3 and behavior requires L4 review.
+# L0-L2 pass; external references require L3 and behavior requires human review.
 header:
   artifact_type: use_case
   artifact_id: UC-RESERVE
+  family: scenario
+  product: Example Product
+  title: Reserve an available item
+  description: Reserve an item when availability is confirmed.
   schema_ref: urn:ai-pdlc:templates:use-case:0.3.0
   template_version: 0.3.0
   status: approved

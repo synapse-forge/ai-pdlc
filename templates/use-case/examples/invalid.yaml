@@ -1,0 +1,399 @@
+# Invalid specimens for Use Case 0.3.0. One YAML document per `---` separator.
+# Each document fails one primary rule; secondary findings may co-occur.
+# L3 external-reference resolution is out of scope for these synthetic specimens.
+
+---
+# INVALID-1 · L1 schema — actors[*].id must not be the reserved value "system".
+header:
+  artifact_type: use_case
+  artifact_id: UC-BAD1
+  family: scenario
+  product: Example Product
+  title: Reserved actor id
+  description: Actor id must not be system.
+  schema_ref: urn:ai-pdlc:templates:use-case:0.3.0
+  template_version: 0.3.0
+  status: draft
+  revision: '1'
+  updated_at: '2026-12-01'
+  producer: synthetic-example
+  author: example-author
+  approver: null
+  traceability: []
+use_case:
+  title: Reserved actor id
+  scope: Example
+  actors:
+  - id: system
+    name: Reserved
+    role: primary
+  trigger:
+    id: TR-1
+    text: Something happens.
+  preconditions: []
+  main_flow:
+    id: FLOW-MAIN
+    steps:
+    - id: STEP-1
+      actor: system
+      action: Do something.
+    postconditions:
+    - POST-1
+  alternative_flows: []
+  postconditions:
+  - id: POST-1
+    text: Done.
+  open_issues: []
+
+---
+# INVALID-2 · L1 schema — status approved requires a non-null approver.
+header:
+  artifact_type: use_case
+  artifact_id: UC-BAD2
+  family: scenario
+  product: Example Product
+  title: Approved without approver
+  description: Approved must name an approver.
+  schema_ref: urn:ai-pdlc:templates:use-case:0.3.0
+  template_version: 0.3.0
+  status: approved
+  revision: '1'
+  updated_at: '2026-12-01'
+  producer: synthetic-example
+  author: example-author
+  approver: null
+  traceability: []
+use_case:
+  title: Approved without approver
+  scope: Example
+  actors:
+  - id: ACT-1
+    name: User
+    role: primary
+  trigger:
+    id: TR-1
+    text: Something happens.
+  preconditions: []
+  main_flow:
+    id: FLOW-MAIN
+    steps:
+    - id: STEP-1
+      actor: system
+      action: Do something.
+    postconditions:
+    - POST-1
+  alternative_flows: []
+  postconditions:
+  - id: POST-1
+    text: Done.
+  open_issues: []
+
+---
+# INVALID-3 · L1 schema — unknown field "unexpected" is not allowed.
+header:
+  artifact_type: use_case
+  artifact_id: UC-BAD3
+  family: scenario
+  product: Example Product
+  title: Unknown field
+  description: Additional properties are rejected.
+  schema_ref: urn:ai-pdlc:templates:use-case:0.3.0
+  template_version: 0.3.0
+  status: draft
+  revision: '1'
+  updated_at: '2026-12-01'
+  producer: synthetic-example
+  author: example-author
+  approver: null
+  traceability: []
+use_case:
+  title: Unknown field
+  scope: Example
+  unexpected: true
+  actors:
+  - id: ACT-1
+    name: User
+    role: primary
+  trigger:
+    id: TR-1
+    text: Something happens.
+  preconditions: []
+  main_flow:
+    id: FLOW-MAIN
+    steps:
+    - id: STEP-1
+      actor: system
+      action: Do something.
+    postconditions:
+    - POST-1
+  alternative_flows: []
+  postconditions:
+  - id: POST-1
+    text: Done.
+  open_issues: []
+
+---
+# INVALID-4 · L1 schema — an alternative ending may not set both resumes_at and postconditions.
+header:
+  artifact_type: use_case
+  artifact_id: UC-BAD4
+  family: scenario
+  product: Example Product
+  title: Ambiguous ending
+  description: Ending must resume or finish, not both.
+  schema_ref: urn:ai-pdlc:templates:use-case:0.3.0
+  template_version: 0.3.0
+  status: draft
+  revision: '1'
+  updated_at: '2026-12-01'
+  producer: synthetic-example
+  author: example-author
+  approver: null
+  traceability: []
+use_case:
+  title: Ambiguous ending
+  scope: Example
+  actors:
+  - id: ACT-1
+    name: User
+    role: primary
+  trigger:
+    id: TR-1
+    text: Something happens.
+  preconditions: []
+  main_flow:
+    id: FLOW-MAIN
+    steps:
+    - id: STEP-1
+      actor: system
+      action: Do something.
+    postconditions:
+    - POST-1
+  alternative_flows:
+  - id: ALT-1
+    branches_from:
+    - STEP-1
+    condition: An error occurs.
+    steps: []
+    ending:
+      resumes_at: STEP-1
+      postconditions:
+      - POST-1
+  postconditions:
+  - id: POST-1
+    text: Done.
+  open_issues: []
+
+---
+# INVALID-5 · L2 UC-ID-UNIQUE — artifact_id and actor id collide in local_ids.
+header:
+  artifact_type: use_case
+  artifact_id: UC-DUP
+  family: scenario
+  product: Example Product
+  title: Duplicate id
+  description: Local ids must stay unique.
+  schema_ref: urn:ai-pdlc:templates:use-case:0.3.0
+  template_version: 0.3.0
+  status: draft
+  revision: '1'
+  updated_at: '2026-12-01'
+  producer: synthetic-example
+  author: example-author
+  approver: null
+  traceability: []
+use_case:
+  title: Duplicate id
+  scope: Example
+  actors:
+  - id: UC-DUP
+    name: User
+    role: primary
+  trigger:
+    id: TR-1
+    text: Something happens.
+  preconditions: []
+  main_flow:
+    id: FLOW-MAIN
+    steps:
+    - id: STEP-1
+      actor: system
+      action: Do something.
+    postconditions:
+    - POST-1
+  alternative_flows: []
+  postconditions:
+  - id: POST-1
+    text: Done.
+  open_issues: []
+---
+# INVALID-6 · L2 UC-REVIEWER — author and approver must differ.
+header:
+  artifact_type: use_case
+  artifact_id: UC-BAD6
+  family: scenario
+  product: Example Product
+  title: Self-approved
+  description: Author must not approve own work.
+  schema_ref: urn:ai-pdlc:templates:use-case:0.3.0
+  template_version: 0.3.0
+  status: approved
+  revision: '1'
+  updated_at: '2026-12-01'
+  producer: synthetic-example
+  author: same-person
+  approver: same-person
+  traceability: []
+use_case:
+  title: Self-approved
+  scope: Example
+  actors:
+  - id: ACT-1
+    name: User
+    role: primary
+  trigger:
+    id: TR-1
+    text: Something happens.
+  preconditions: []
+  main_flow:
+    id: FLOW-MAIN
+    steps:
+    - id: STEP-1
+      actor: system
+      action: Do something.
+    postconditions:
+    - POST-1
+  alternative_flows: []
+  postconditions:
+  - id: POST-1
+    text: Done.
+  open_issues: []
+
+---
+# INVALID-7 · L2 UC-PERFORMER — step actor must be an existing actor or system.
+header:
+  artifact_type: use_case
+  artifact_id: UC-BAD7
+  family: scenario
+  product: Example Product
+  title: Unknown performer
+  description: Steps name known actors.
+  schema_ref: urn:ai-pdlc:templates:use-case:0.3.0
+  template_version: 0.3.0
+  status: draft
+  revision: '1'
+  updated_at: '2026-12-01'
+  producer: synthetic-example
+  author: example-author
+  approver: null
+  traceability: []
+use_case:
+  title: Unknown performer
+  scope: Example
+  actors:
+  - id: ACT-1
+    name: User
+    role: primary
+  trigger:
+    id: TR-1
+    text: Something happens.
+  preconditions: []
+  main_flow:
+    id: FLOW-MAIN
+    steps:
+    - id: STEP-1
+      actor: ACT-MISSING
+      action: Do something.
+    postconditions:
+    - POST-1
+  alternative_flows: []
+  postconditions:
+  - id: POST-1
+    text: Done.
+  open_issues: []
+
+---
+# INVALID-8 · L2 UC-POSTCONDITION — a flow must name an existing postcondition.
+header:
+  artifact_type: use_case
+  artifact_id: UC-BAD8
+  family: scenario
+  product: Example Product
+  title: Unknown postcondition
+  description: Flows name existing postconditions.
+  schema_ref: urn:ai-pdlc:templates:use-case:0.3.0
+  template_version: 0.3.0
+  status: draft
+  revision: '1'
+  updated_at: '2026-12-01'
+  producer: synthetic-example
+  author: example-author
+  approver: null
+  traceability: []
+use_case:
+  title: Unknown postcondition
+  scope: Example
+  actors:
+  - id: ACT-1
+    name: User
+    role: primary
+  trigger:
+    id: TR-1
+    text: Something happens.
+  preconditions: []
+  main_flow:
+    id: FLOW-MAIN
+    steps:
+    - id: STEP-1
+      actor: system
+      action: Do something.
+    postconditions:
+    - POST-MISSING
+  alternative_flows: []
+  postconditions:
+  - id: POST-1
+    text: Done.
+  open_issues: []
+
+---
+# INVALID-9 · L2 UC-OPEN-ISSUES — a null field must carry an attached question.
+header:
+  artifact_type: use_case
+  artifact_id: UC-BAD9
+  family: scenario
+  product: Example Product
+  title: Unrecorded unknown
+  description: Unknowns need a question.
+  schema_ref: urn:ai-pdlc:templates:use-case:0.3.0
+  template_version: 0.3.0
+  status: draft
+  revision: '1'
+  updated_at: '2026-12-01'
+  producer: synthetic-example
+  author: example-author
+  approver: null
+  traceability: []
+use_case:
+  title: Unrecorded unknown
+  scope: Example
+  actors:
+  - id: ACT-1
+    name: User
+    role: primary
+  trigger:
+    id: TR-1
+    text: Something happens.
+  preconditions: null
+  main_flow:
+    id: FLOW-MAIN
+    steps:
+    - id: STEP-1
+      actor: system
+      action: Do something.
+    postconditions:
+    - POST-1
+  alternative_flows: []
+  postconditions:
+  - id: POST-1
+    text: Done.
+  open_issues: []

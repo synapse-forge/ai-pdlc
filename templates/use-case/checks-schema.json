@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ai-pdlc:checks:use-case:0.3.0",
+  "title": "Use Case Checks Meta-schema 0.3.0",
+  "$comment": "Structural (L1) contract for a use-case checks file (format ai-pdlc-checks/0.3). The shared validator additionally resolves collection names, selectors, and parameter values against the template schema before checking documents.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "schema_ref", "execution", "operations", "collections", "checks"],
+  "properties": {
+    "format": {"const": "ai-pdlc-checks/0.3"},
+    "schema_ref": {"type": "string", "minLength": 1},
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["order", "selectors", "results", "configuration", "scope"],
+      "properties": {
+        "order": {"type": "string", "minLength": 1},
+        "selectors": {"type": "string", "minLength": 1},
+        "results": {"type": "string", "minLength": 1},
+        "configuration": {"type": "string", "minLength": 1},
+        "scope": {"type": "string", "minLength": 1}
+      }
+    },
+    "operations": {
+      "type": "object",
+      "additionalProperties": {"type": "string"},
+      "minProperties": 1
+    },
+    "collections": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {"type": "string", "minLength": 1},
+        "minItems": 1
+      },
+      "minProperties": 1
+    },
+    "checks": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/check"},
+      "minItems": 1
+    }
+  },
+  "$defs": {
+    "selector": {"type": "string", "minLength": 1},
+    "collection_ref": {"type": "string", "minLength": 1},
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "description", "operation"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "description": {"type": "string", "minLength": 1},
+        "operation": {
+          "type": "string",
+          "enum": ["unique", "different", "references", "unique_links", "documented_unknowns", "reachable_groups", "review_if_empty"]
+        },
+        "values": {"$ref": "#/$defs/collection_ref"},
+        "targets": {"$ref": "#/$defs/collection_ref"},
+        "allow": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+        "left": {"$ref": "#/$defs/selector"},
+        "right": {"$ref": "#/$defs/selector"},
+        "records": {"$ref": "#/$defs/selector"},
+        "select": {"$ref": "#/$defs/selector"},
+        "root": {"$ref": "#/$defs/selector"},
+        "root_id": {"$ref": "#/$defs/selector"},
+        "issues": {"$ref": "#/$defs/collection_ref"},
+        "groups": {"$ref": "#/$defs/selector"},
+        "identifier": {"type": "string", "minLength": 1},
+        "members": {"type": "string", "minLength": 1},
+        "attachments": {"type": "string", "minLength": 1},
+        "returns": {"type": "string", "minLength": 1}
+      },
+      "allOf": [
+        {"if": {"properties": {"operation": {"const": "unique"}}}, "then": {"required": ["values"]}},
+        {"if": {"properties": {"operation": {"const": "different"}}}, "then": {"required": ["left", "right"]}},
+        {"if": {"properties": {"operation": {"const": "references"}}}, "then": {"required": ["values", "targets"]}},
+        {"if": {"properties": {"operation": {"const": "unique_links"}}}, "then": {"required": ["records"]}},
+        {"if": {"properties": {"operation": {"const": "documented_unknowns"}}}, "then": {"required": ["root", "root_id", "issues"]}},
+        {"if": {"properties": {"operation": {"const": "reachable_groups"}}}, "then": {"required": ["root", "groups", "identifier", "members", "attachments", "returns"]}},
+        {"if": {"properties": {"operation": {"const": "review_if_empty"}}}, "then": {"required": ["select"]}}
+      ]
+    }
+  }
+}

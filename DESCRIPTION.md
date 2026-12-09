@@ -1,6 +1,6 @@
 # AI-PDLC — AI-Native Product Development Lifecycle
 
-AI-PDLC is a versioned, spec-first workflow for building software and other technology products with AI agents and skills. It applies wherever agents do the work and humans are accountable for the result: software, documentation, data pipelines, content, hardware firmware, research artifacts, agent skills, tool definitions, and agent crews. Specialized agent pods handle the mechanical work (specifying, designing, building, testing, shipping, observing). Humans provide requirements and context, steer the pods, and approve or reject deliverables at each quality gate. A task's risk level determines how much process and human involvement it requires? The workflow exists to keep three failure modes in check: drift between the spec and the product, probabilistic errors, and uncontrolled complexity growth.
+AI-PDLC is a versioned, spec-first workflow for building software and other technology products with AI agents and skills. It applies wherever agents do the work and humans are accountable for the result: software, documentation, data pipelines, content, hardware firmware, research artifacts, agent skills, tool definitions, and agent crews. Specialized agent pods handle the mechanical work (specifying, designing, building, testing, shipping, observing). Humans provide requirements and context, steer the pods, and approve or reject deliverables at each quality gate. A task's risk level determines how much process and human involvement it requires. The workflow exists to keep three failure modes in check: drift between the spec and the product, probabilistic errors, and uncontrolled complexity growth.
 
 ## Why it exists
 
@@ -17,7 +17,7 @@ AI-PDLC exists to keep these three in check. Drift is stopped by the versioned s
 - **Spec is the source of truth.** A testable, version-controlled specification anchors everything downstream. Acceptance criteria are written as executable failing tests, pinned to the spec revision they verify.
 - **Versioned everything.** Specs, plans, prompts, skills, evals, data, configs, and the model checkpoint itself are pinned by revision or digest. Risk decisions, gate evidence, and rollbacks reference exact versions, so outcomes are reproducible and reverts are atomic.
 - **Risk decides process, item by item.** Every work item is assessed for likelihood × consequence before an agent touches it. The assessment alone sets how much autonomy the agent gets and which gates it must pass.
-- **One shared risk register.** Every pod writes to and reads from it: active risks, severity, mitigations, owners, burn-down. It is updated at every gate and feeds the retrospectives.
+- **One shared risk register.** Every pod writes to and reads from a single register of assessed risks, class decisions, and escalations. It is updated at every gate and feeds the retrospectives.
 - **Context is a finite budget.** Pods exchange distilled artifacts, not raw chat history or private memory, so context degradation cannot accumulate across handoffs.
 - **End-to-end traceability.** A revision-pinned chain links intent → spec → plan → code → test → deploy, so any artifact can be audited back to its origin.
 - **A closed learning loop.** Evals and retrospectives feed back into pods, prompts, skills, and the methodology itself.
@@ -33,27 +33,9 @@ Roles are hats; one person may wear several, but the author and approver of the 
 
 Delegation is recorded and lands on a named human, never an agent. Security sign-off is RO authority and may be delegated to a named security owner.
 
-## Core mechanism: risk drives process
+## Risk model
 
-Before an agent runs, each work item receives a risk class. The class sets the agent's autonomy and the human gates the work must pass. Raising a class is cheap and can be agent-initiated; lowering one always requires a human decision. Classes attach to work items, not to projects or teams, and can change mid-flight. Agent growth is work: a new skill, tool, or crew is itself a work item and earns its class before it can be installed or reused.
-
-| Class | Typical work | Autonomy | Human gates |
-| :--- | :--- | :--- | :--- |
-| R0 — Cosmetic | copy, formatting, non-critical UI text | Full agent autonomy | Sampled TR audit |
-| R1 — Standard | CRUD, tests, internal tooling | Agent works, evidence reviewed | TR at plan and merge; RA at release |
-| R2 — Core | schema changes, auth, payments, migrations | Human-in-the-loop planning | PO, TR, RO from spec to merge; RA at release |
-| R3 — Critical | secrets, PII, compliance, infra, rollback | Human-led, agent assists | All roles at every stage; security sign-off; RO + RA dual release sign-off |
-
-A human gate opens regardless of class when any of these fire:
-
-- scope, dependency, or blast-radius change (immediate reassessment)
-- a first-of-kind model, tool, skill, or pattern (TR at the next boundary)
-- a new external dependency (supply-chain review)
-- contact with protected data, auth, secrets, or infra (forced R3)
-- a production incident on the affected path
-- a change to a reviewed revision, which invalidates the prior decision
-
-**Escalation.** Every escalation lands on RO (stop-work authority) or RA (operations): asynchronous for R0, immediate for R2 and above, always recorded in the risk register. Drift and non-determinism tolerances are set per project in the risk register; exceeding a tolerance is an escalation, not a silent pass.
+Every work item is sized by risk before an agent touches it: a likelihood × consequence assessment yields a class (R0–R3) that sets agent autonomy and the human gates the work must pass. Raising a class is cheap and agent-initiated; lowering one always needs a human. The scoring matrix, class rules, register schema, and escalation behavior live in [risk-model/](risk-model/risk-model.md).
 
 ## Verification
 
