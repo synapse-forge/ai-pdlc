@@ -3,7 +3,7 @@ schema_ref: urn:ai-pdlc:templates:use-case:0.3.0
 execution:
   order: Run L0 parsing and L1 schema validation first; stop on failure.
   selectors: Only $.field and [*] segments; wildcard visits array items in order. Missing optional fields select nothing; null anywhere along a path marks the selected collection incomplete.
-  results: Report check ID, status and affected element IDs. Precedence is error > incomplete > review > pass; retain all findings. review requests L4 assessment, not invented behavior or automatic rejection. Unknown required operands never pass.
+  results: Report check ID, status and affected element IDs. Precedence is error > incomplete > review > pass; retain all findings. review flags content that needs human attention before approval; it never invents behavior or rejects automatically. Unknown required operands never pass.
   configuration: Reject unknown operations, parameters, selectors, or collection names before checking documents.
   scope: These checks are L2. L3 must resolve pinned external targets and their types; unavailable dependencies are incomplete.
 operations:

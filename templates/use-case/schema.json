@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:ai-pdlc:templates:use-case:0.3.0",
   "title": "Use Case 0.3.0",
-  "$comment": "YAML must produce JSON-compatible data with unique mapping keys and no aliases or custom tags. Enable format assertions. L4 follows ../../documentation_ideas.md#semantic-review-l4 for every projection, even without check signals. Compare sources and flows both ways; preserve evidence status. Review conflicting guards, applicable errors, cancellation, retries, boundaries, state combinations, concurrency and recovery; verify observable outcomes and shared-rule links from affected elements. Record proposed behavior and representation limits as evidence-linked questions in the existing work item for Human Gate; never invent missing behavior.",
+  "$comment": "YAML must produce JSON-compatible data with unique mapping keys and no aliases or custom tags. Enable format assertions.",
   "type": "object",
   "additionalProperties": false,
   "required": ["header", "use_case"],
@@ -47,6 +47,10 @@
       "required": [
         "artifact_type",
         "artifact_id",
+        "family",
+        "product",
+        "title",
+        "description",
         "schema_ref",
         "template_version",
         "status",
@@ -60,6 +64,10 @@
       "properties": {
         "artifact_type": {"const": "use_case"},
         "artifact_id": {"$ref": "#/$defs/id"},
+        "family": {"const": "scenario"},
+        "product": {"$ref": "#/$defs/text"},
+        "title": {"$ref": "#/$defs/text"},
+        "description": {"$ref": "#/$defs/text"},
         "schema_ref": {"const": "urn:ai-pdlc:templates:use-case:0.3.0"},
         "template_version": {"const": "0.3.0"},
         "status": {"enum": ["draft", "approved", "deprecated"]},
@@ -75,7 +83,7 @@
         "approver": {"anyOf": [{"$ref": "#/$defs/text"}, {"type": "null"}]},
         "traceability": {"type": "array", "items": {"$ref": "#/$defs/link"}}
       },
-      "description": "revision versions this projection; template_version selects the package, including schema and checks. status is document review state, not task readiness. The work item records approval scope and revision; unresolved issues in its dependency scope block implementation."
+      "description": "revision versions this projection; template_version selects the package, including schema and checks. status is document review state, not task readiness. artifact_id is unique within product. The work item records approval scope and revision; unresolved issues in its dependency scope block implementation."
     },
     "actor": {
       "type": "object",
@@ -193,7 +201,7 @@
         "trigger": {"anyOf": [{"$ref": "#/$defs/statement"}, {"type": "null"}]},
         "preconditions": {"type": ["array", "null"], "items": {"$ref": "#/$defs/statement"}},
         "main_flow": {"anyOf": [{"$ref": "#/$defs/main_flow"}, {"type": "null"}]},
-        "alternative_flows": {"type": ["array", "null"], "items": {"$ref": "#/$defs/alternative_flow"}, "description": "[] means no alternatives recorded and triggers review of applicability; null means explicitly unknown and requires a question. Even a nonempty list requires L4 coverage review."},
+        "alternative_flows": {"type": ["array", "null"], "items": {"$ref": "#/$defs/alternative_flow"}, "description": "[] means no alternatives recorded and triggers review of applicability; null means explicitly unknown and requires a question. Even a nonempty list requires coverage review."},
         "postconditions": {"type": ["array", "null"], "items": {"$ref": "#/$defs/statement"}, "minItems": 1},
         "open_issues": {"type": "array", "items": {"$ref": "#/$defs/issue"}}
       },
