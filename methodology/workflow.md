@@ -18,6 +18,8 @@ This document describes the high-level operational flow of AI-PDLC independent o
 
 # Workflow Overview
 
+An initial risk classification is required before entering this cycle, including Observe and Specify, under the [Risk Model](../risk-model/risk-model.md).
+
 At its highest level, AI-PDLC operates as a continuous cycle:
 
 ```text
@@ -27,7 +29,7 @@ Understand
     ↓
 Specify
     ↓
-Assess Risk
+Reassess Risk
     ↓
 Design
     ↓
@@ -82,7 +84,7 @@ The methodology first builds an understanding of the current project state:
 
 Initially, AI-PDLC mirrors reality rather than governing it.
 
-The process gradually evolves through four stages:
+The process gradually evolves through five stages:
 
 ### Stage 0: Observation
 
@@ -95,7 +97,7 @@ AI-PDLC records:
 
 No approvals are required.
 
-No gates are enforced.
+Adoption-stage delivery gates are not enforced. Missing source facts still suspend dependent conversion; an explicit business decision follows the question gate. Stage 0 does not authorize agents to invent missing facts.
 
 The goal is understanding.
 
@@ -160,7 +162,7 @@ Inputs may include:
 - incident history
 - existing documentation
 
-The purpose is to establish factual context.
+Preserve and inventory source versions under [Traceability](traceability.md#sources-and-scope) to establish factual context.
 
 No assumptions are treated as truth.
 
@@ -168,7 +170,7 @@ No assumptions are treated as truth.
 
 ## 2. Understand
 
-Relevant context is distilled into durable knowledge.
+[Knowledge / Context](../pod-definitions/knowledge/README.md) indexes and groups relevant sources and distills them into concise, durable context. Preserve source references under [Traceability](traceability.md#sources-and-scope).
 
 Outputs may include:
 
@@ -178,19 +180,17 @@ Outputs may include:
 - capability descriptions
 - context summaries
 
-Knowledge artifacts are intentionally concise.
-
-AI-PDLC treats context as a limited resource.
+[Orchestration](../pod-definitions/orchestration/README.md) selects bounded work within the agreed scope and routes relevant source groups and dependencies to the responsible [pods](../DESCRIPTION.md#pods). Continue from the existing source processing map and work-item records.
 
 ---
 
 ## 3. Specify
 
-Intent is transformed into a versioned specification.
+[Requirements / Spec](../pod-definitions/requirements/README.md) transforms relevant intent and source evidence into versioned specification candidates using available [template packages](../templates/TEMPLATE-RULES.md#template-registry). [Product Strategy](../pod-definitions/product-strategy/README.md) owns business purpose, goals and product boundaries; Requirements references that context and specifies system behavior and rules. Mixed input is split by these responsibilities under the [pod routing index](../pod-definitions/README.md), not forced into one document type. Product Strategy produces Project Context, Metric, Idea and Project Risk; Requirements produces Use Case, Scoped Specification, Glossary, Domain Model, Data Schema and User Story/AC through the existing agents and package checks. Selection still requires assignment authorization; package availability does not authorize task decomposition or a later pod.
 
-The specification becomes the authoritative description of expected outcomes.
+Source conversion alone does not establish approval. Baseline acceptance follows [Verification](verification.md) and [Human gates](gates.md).
 
-It includes:
+The specification includes:
 
 - objectives
 - constraints
@@ -201,20 +201,11 @@ Acceptance criteria should be represented in a form that can be verified.
 
 ---
 
-## 4. Assess Risk
+## 4. Reassess Risk
 
-Before execution, work receives a risk classification.
+Confirm or update the initial work-item classification using the specification and other evidence gathered so far, following the [Risk Model](../risk-model/risk-model.md).
 
-Risk determines:
-
-- agent autonomy
-- required evidence
-- required reviews
-- required approvals
-
-Risk classification is attached to work items rather than projects.
-
-Classifications may change as new information becomes available.
+Reassess immediately when scope, dependencies, or blast radius change; do not wait for this stage. Gate selection and enforcement follow [Human gates](gates.md).
 
 ---
 
@@ -291,6 +282,8 @@ Verification determines whether required evidence exists.
 
 Verification does not replace human judgment.
 
+Apply [Verification](verification.md) for result handling, continuation conditions, and evidence recording.
+
 ---
 
 ## 9. Review
@@ -305,9 +298,9 @@ Review focuses on:
 - operational impact
 - specification compliance
 
-Required reviewers depend on risk class.
-
 Approved decisions become versioned records.
+
+Apply [Human gates](gates.md) to select reviewers, record decisions, and resume work under the recorded adoption mode.
 
 ---
 
@@ -390,6 +383,15 @@ Throughout the workflow the following rules remain invariant:
 8. Traceability must remain continuous.
 9. Agent capabilities are governed work.
 10. AI-PDLC itself is subject to improvement.
+11. Before proposing a change, check whether current artifacts already meet the requirement and whether reuse or a smaller change is sufficient. Record the governing requirement or observed defect, expected benefit, affected scope, and verification criterion in the existing work item. Keep unsupported assumptions explicit; self-review does not replace independent verification or required gates.
+
+## Version control
+
+- At task start, record the baseline commit in the existing work item and use a task branch with an isolated working copy. Commit related document, schema, example, and code changes coherently; exclude unrelated edits.
+- Checks may run on uncommitted changes. Before acceptance, confirm that their inputs match the referenced content commit. In `report.yaml` and `decisions-gates.yaml`, record its repository, commit ID, and the checked or reviewed scope. Pin external inputs and dependencies by version or digest.
+- Reports and decisions may be committed later, referencing the content commit; they do not need to contain the ID of the commit that stores them.
+- Promote a candidate to the accepted baseline only after its required checks and human gates are satisfied, following [Verification](verification.md). A commit alone is not approval. Changes to checked content or dependencies require corresponding checks and required decisions to be updated; adding evidence alone does not invalidate unchanged checked content.
+- A Git commit identifies a repository snapshot; `revision` identifies a document version; `template_version` identifies a template package version. These identifiers are not interchangeable.
 
 ---
 
@@ -407,3 +409,5 @@ When applied correctly, AI-PDLC produces a development environment in which:
 The result is not autonomous software delivery.
 
 The result is controlled, evidence-driven product development with AI operating under accountable human governance.
+
+The local acceptance route records `report.content_commit` before publication. The operator commits the exact staged approval files and registers the repository/commit through the existing CLI. The runtime verifies each file's Git blob against its reviewed digest and retains the mapping in `report.accepted`. An existing baseline commit alone is not evidence that the new specification was versioned. The runtime neither commits nor merges on the operator's behalf.

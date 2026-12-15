@@ -1,0 +1,103 @@
+{
+  "header": {
+    "artifact_type": "domain_model",
+    "artifact_id": "ART-1001",
+    "family": "catalog",
+    "product": "Example",
+    "title": "Domain Model example",
+    "description": "Domain concepts, associations, states and invariants independent of storage and UI.",
+    "schema_ref": "urn:ai-pdlc:templates:domain-model:0.1.0",
+    "template_version": "0.1.0",
+    "status": "draft",
+    "revision": "1",
+    "updated_at": "2026-12-15",
+    "producer": "requirements",
+    "author": "example-author",
+    "approver": null,
+    "traceability": [
+      {
+        "from": "MISSING",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      },
+      {
+        "from": "ENT-2",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      },
+      {
+        "from": "REL-1",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      },
+      {
+        "from": "STATE-1",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      },
+      {
+        "from": "INV-1",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      }
+    ]
+  },
+  "domain_model": {
+    "scope": "Reservation domain",
+    "entities": [
+      {
+        "id": "ENT-1",
+        "name": "Reservation",
+        "meaning": "Allocation of a resource.",
+        "basis": "decision"
+      },
+      {
+        "id": "ENT-2",
+        "name": "Resource",
+        "meaning": "An allocatable unit.",
+        "basis": "decision"
+      }
+    ],
+    "relationships": [
+      {
+        "id": "REL-1",
+        "name": "allocates",
+        "source": "ENT-1",
+        "target": "ENT-2",
+        "source_cardinality": "0..*",
+        "target_cardinality": "1",
+        "meaning": "Each reservation allocates one resource.",
+        "basis": "decision"
+      }
+    ],
+    "states": [
+      {
+        "id": "STATE-1",
+        "entity": "ENT-1",
+        "name": "confirmed",
+        "meaning": "The allocation is retained.",
+        "basis": "decision"
+      }
+    ],
+    "invariants": [
+      {
+        "id": "INV-1",
+        "entity": "ENT-1",
+        "statement": "The end time is after the start time.",
+        "basis": "decision"
+      }
+    ],
+    "open_issues": [],
+    "basis": "decision"
+  }
+}

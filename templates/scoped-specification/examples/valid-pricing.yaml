@@ -1,0 +1,37 @@
+# Synthetic business rule. Expected: L0-L2 pass; L3 needs the pinned source fixture.
+header:
+  artifact_type: scoped_specification
+  artifact_id: ART-0004
+  family: scoped_specification
+  product: Example Shop
+  title: Order discount
+  description: Eligibility and amount of the merchandise discount.
+  schema_ref: urn:ai-pdlc:templates:scoped-specification:0.3.0
+  template_version: 0.3.0
+  status: draft
+  revision: '1'
+  updated_at: '2026-12-15'
+  producer: example-producer
+  author: example-author
+  approver: null
+  traceability:
+  - from: E-0001
+    relation: derived_from
+    artifact_id: SRC-0004
+    revision: source-r1
+    element_id: E-0001
+scoped_specification:
+  scope: Merchandise discounts on USD orders.
+  exclusions:
+  - Shipping and tax calculations.
+  requirements:
+  - id: E-0001
+    text: Apply a 10 percent discount to the merchandise subtotal when that subtotal
+      is at least USD 100; otherwise apply no discount.
+    basis: decision
+    applies_when: USD orders; the merchandise subtotal excludes shipping and tax.
+    verification:
+      method: test
+      expected_result: Subtotals of USD 99.99, 100 and 150 produce discounts of USD
+        0, 10 and 15 respectively.
+  open_issues: []

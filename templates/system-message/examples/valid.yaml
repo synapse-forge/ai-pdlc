@@ -1,0 +1,45 @@
+{
+  "header": {
+    "artifact_type": "system_message",
+    "artifact_id": "ART-1001",
+    "family": "catalog",
+    "product": "Example",
+    "title": "System Message example",
+    "description": "Immediate interface feedback with display conditions, localized text and recovery.",
+    "schema_ref": "urn:ai-pdlc:templates:system-message:0.1.0",
+    "template_version": "0.1.0",
+    "status": "draft",
+    "revision": "1",
+    "updated_at": "2026-12-15",
+    "producer": "ui-ux-design",
+    "author": "example-author",
+    "approver": null,
+    "traceability": [
+      {
+        "from": "MSG-1",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      }
+    ]
+  },
+  "system_message": {
+    "scope": "Reservation feedback",
+    "messages": [
+      {
+        "id": "MSG-1",
+        "key": "reservation.unavailable",
+        "language": "en",
+        "display_condition": "Reservation failed because the time window conflicts.",
+        "text": "This resource is unavailable. Choose another time.",
+        "parameters": [],
+        "next_action": "Return to time selection.",
+        "accessibility": "Announce the error and keep focus at the time selection control.",
+        "basis": "decision"
+      }
+    ],
+    "open_issues": [],
+    "basis": "decision"
+  }
+}

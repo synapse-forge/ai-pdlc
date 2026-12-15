@@ -1,0 +1,87 @@
+{
+  "header": {
+    "artifact_type": "architecture_specification",
+    "artifact_id": "ART-1001",
+    "family": "catalog",
+    "product": "Example",
+    "title": "Architecture Specification example",
+    "description": "Component responsibilities, connections and constraints traced to requirements and decisions.",
+    "schema_ref": "urn:ai-pdlc:templates:architecture-specification:0.1.0",
+    "template_version": "0.1.0",
+    "status": "draft",
+    "revision": "1",
+    "updated_at": "2026-12-15",
+    "producer": "architecture",
+    "author": "example-author",
+    "approver": null,
+    "traceability": [
+      {
+        "from": "CMP-1",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      },
+      {
+        "from": "CMP-2",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      },
+      {
+        "from": "CON-1",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      },
+      {
+        "from": "ARCH-RULE-1",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      }
+    ]
+  },
+  "architecture_specification": {
+    "scope": "Reservation module",
+    "components": [
+      {
+        "id": "CMP-1",
+        "name": "Reservation service",
+        "responsibility": "Accept reservation requests.",
+        "boundary": "Owns reservation lifecycle.",
+        "basis": "decision"
+      },
+      {
+        "id": "CMP-2",
+        "name": "Availability service",
+        "responsibility": "Report resource availability.",
+        "boundary": "Owns availability queries.",
+        "basis": "decision"
+      }
+    ],
+    "connections": [
+      {
+        "id": "CON-1",
+        "source": "CMP-1",
+        "target": "CMP-2",
+        "purpose": "Check the requested time window.",
+        "failure_behavior": "Return an unavailable-dependency result without confirming.",
+        "basis": "decision"
+      }
+    ],
+    "constraints": [
+      {
+        "id": "ARCH-RULE-1",
+        "statement": "Confirm only after availability is established.",
+        "rationale": "Avoid conflicting allocations.",
+        "basis": "decision"
+      }
+    ],
+    "open_issues": [],
+    "basis": "decision"
+  }
+}

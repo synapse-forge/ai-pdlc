@@ -1,0 +1,51 @@
+{
+  "header": {
+    "artifact_type": "{{project_risk}}",
+    "artifact_id": "{{artifact_id}}",
+    "family": "{{catalog}}",
+    "product": "{{product}}",
+    "title": "{{title}}",
+    "description": "{{description}}",
+    "schema_ref": "{{urn:ai-pdlc:templates:project-risk:0.1.0}}",
+    "template_version": "{{0.1.0}}",
+    "status": "{{status}}",
+    "revision": "{{revision}}",
+    "updated_at": "{{updated_at}}",
+    "producer": "{{producer}}",
+    "author": "{{author}}",
+    "approver": "{{approver}}",
+    "traceability": [
+      {
+        "from": "{{local_element_id}}",
+        "relation": "{{relation}}",
+        "artifact_id": "{{target_artifact_id}}",
+        "revision": "{{target_revision}}",
+        "element_id": "{{target_element_id}}"
+      }
+    ]
+  },
+  "project_risk": {
+    "scope": "{{scope}}",
+    "risks": [
+      {
+        "id": "{{id}}",
+        "kind": "{{kind}}",
+        "statement": "{{statement}}",
+        "trigger_or_assumption": "{{trigger_or_assumption}}",
+        "consequence": "{{consequence}}",
+        "assessment": "{{assessment}}",
+        "response": "{{response}}",
+        "owner": "{{owner}}",
+        "state": "{{state}}",
+        "validation": {
+          "method": "{{method}}",
+          "expected_result": "{{expected_result}}",
+          "observed_result": "{{observed_result}}"
+        },
+        "basis": "{{basis}}"
+      }
+    ],
+    "open_issues": [],
+    "basis": "{{basis}}"
+  }
+}

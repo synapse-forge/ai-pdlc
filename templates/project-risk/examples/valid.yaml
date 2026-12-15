@@ -1,0 +1,51 @@
+{
+  "header": {
+    "artifact_type": "project_risk",
+    "artifact_id": "ART-1001",
+    "family": "catalog",
+    "product": "Example",
+    "title": "Project Risk / Validation example",
+    "description": "Project risks and testable assumptions with their assessment, response and validation evidence.",
+    "schema_ref": "urn:ai-pdlc:templates:project-risk:0.1.0",
+    "template_version": "0.1.0",
+    "status": "draft",
+    "revision": "1",
+    "updated_at": "2026-12-15",
+    "producer": "product-strategy",
+    "author": "example-author",
+    "approver": null,
+    "traceability": [
+      {
+        "from": "RISK-1",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      }
+    ]
+  },
+  "project_risk": {
+    "scope": "External delivery dependency",
+    "risks": [
+      {
+        "id": "RISK-1",
+        "kind": "risk",
+        "statement": "A supplier delay may block launch.",
+        "trigger_or_assumption": "The supplier misses the agreed integration date.",
+        "consequence": "Launch readiness is delayed.",
+        "assessment": "Likelihood not quantified; dependency confirmed by the contract.",
+        "response": "Track supplier readiness at weekly review.",
+        "owner": "Integration owner",
+        "state": "open",
+        "validation": {
+          "method": "Inspect the supplier readiness report.",
+          "expected_result": "The agreed interface is available by the milestone.",
+          "observed_result": "No validation has been performed yet."
+        },
+        "basis": "hypothesis"
+      }
+    ],
+    "open_issues": [],
+    "basis": "decision"
+  }
+}

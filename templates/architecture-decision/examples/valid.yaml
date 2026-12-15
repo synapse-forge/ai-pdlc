@@ -1,0 +1,45 @@
+{
+  "header": {
+    "artifact_type": "architecture_decision",
+    "artifact_id": "ART-1001",
+    "family": "context_and_rationale",
+    "product": "Example",
+    "title": "Architecture Decision Record example",
+    "description": "Decision context, considered options and consequences with retained revision history.",
+    "schema_ref": "urn:ai-pdlc:templates:architecture-decision:0.1.0",
+    "template_version": "0.1.0",
+    "status": "draft",
+    "revision": "1",
+    "updated_at": "2026-12-15",
+    "producer": "architecture",
+    "author": "example-author",
+    "approver": null,
+    "traceability": [
+      {
+        "from": "OPT-1",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      }
+    ]
+  },
+  "architecture_decision": {
+    "scope": "Reservation consistency boundary",
+    "context": "Availability and reservation must not diverge.",
+    "decision_state": "proposed",
+    "options": [
+      {
+        "id": "OPT-1",
+        "option": "Transactional allocation",
+        "benefits": "Atomic conflict detection.",
+        "costs_and_risks": "Requires one transactional authority."
+      }
+    ],
+    "selected_option": "OPT-1",
+    "rationale": "The selected store supports atomic allocation.",
+    "consequences": "The allocation service owns conflict checks.",
+    "open_issues": [],
+    "basis": "decision"
+  }
+}

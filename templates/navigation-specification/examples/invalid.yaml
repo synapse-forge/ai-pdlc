@@ -1,0 +1,75 @@
+{
+  "header": {
+    "artifact_type": "navigation_specification",
+    "artifact_id": "ART-1001",
+    "family": "catalog",
+    "product": "Example",
+    "title": "Navigation Specification example",
+    "description": "Routes, transitions, guards, back navigation and state restoration.",
+    "schema_ref": "urn:ai-pdlc:templates:navigation-specification:0.1.0",
+    "template_version": "0.1.0",
+    "status": "draft",
+    "revision": "1",
+    "updated_at": "2026-12-15",
+    "producer": "ui-ux-design",
+    "author": "example-author",
+    "approver": null,
+    "traceability": [
+      {
+        "from": "MISSING",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      },
+      {
+        "from": "ROUTE-2",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      },
+      {
+        "from": "NAV-1",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      }
+    ]
+  },
+  "navigation_specification": {
+    "scope": "Reservation navigation",
+    "routes": [
+      {
+        "id": "ROUTE-1",
+        "path": "/resources",
+        "purpose": "Choose a resource.",
+        "access_condition": "Authenticated requester.",
+        "deep_link_and_restore": "Restore filter values from the URL.",
+        "basis": "decision"
+      },
+      {
+        "id": "ROUTE-2",
+        "path": "/reservations/new",
+        "purpose": "Create a reservation.",
+        "access_condition": "Authenticated requester with permission to reserve.",
+        "deep_link_and_restore": "Resource identifier is required; otherwise return to selection.",
+        "basis": "decision"
+      }
+    ],
+    "transitions": [
+      {
+        "id": "NAV-1",
+        "source": "ROUTE-1",
+        "target": "ROUTE-2",
+        "trigger": "Select a resource.",
+        "guard": "The resource is available for reservation.",
+        "back_behavior": "Return to the filtered resource list.",
+        "basis": "decision"
+      }
+    ],
+    "open_issues": [],
+    "basis": "decision"
+  }
+}

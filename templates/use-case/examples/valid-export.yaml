@@ -1,5 +1,6 @@
 # Synthetic example; approval names and external references are not project evidence.
-# L0-L2 pass; external references require L3 and behavior requires human review.
+# Expected: L0-L2 pass; external references require L3 and behavior requires human review.
+# Expected: UC-REVIEWER pass; UC-OPEN-ISSUES pass.
 header:
   artifact_type: use_case
   artifact_id: UC-EXPORT
@@ -7,8 +8,8 @@ header:
   product: Example Product
   title: Export a report
   description: Authorize and produce a report export for a requester.
-  schema_ref: urn:ai-pdlc:templates:use-case:0.3.0
-  template_version: 0.3.0
+  schema_ref: urn:ai-pdlc:templates:use-case:0.4.0
+  template_version: 0.4.0
   status: approved
   revision: '2'
   updated_at: '2026-12-01'
@@ -42,6 +43,7 @@ header:
     revision: '2'
     element_id: MSG-DENIED
 use_case:
+  basis: decision
   title: Export a report
   scope: Reporting service
   actors:

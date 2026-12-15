@@ -1,0 +1,63 @@
+{
+  "header": {
+    "artifact_type": "glossary",
+    "artifact_id": "ART-1001",
+    "family": "catalog",
+    "product": "Example",
+    "title": "Glossary example",
+    "description": "Canonical meanings and permitted names within an explicit domain scope.",
+    "schema_ref": "urn:ai-pdlc:templates:glossary:0.1.0",
+    "template_version": "0.1.0",
+    "status": "draft",
+    "revision": "1",
+    "updated_at": "2026-12-15",
+    "producer": "requirements",
+    "author": "example-author",
+    "approver": null,
+    "traceability": [
+      {
+        "from": "TERM-1",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      },
+      {
+        "from": "LABEL-1",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      }
+    ]
+  },
+  "glossary": {
+    "scope": null,
+    "terms": [
+      {
+        "id": "TERM-1",
+        "labels": [
+          {
+            "id": "LABEL-1",
+            "language": "en",
+            "preferred": "Reservation",
+            "alternatives": [
+              "Booking"
+            ]
+          }
+        ],
+        "definition": "A time-bounded allocation of a resource to a requester.",
+        "basis": "decision"
+      }
+    ],
+    "open_issues": [
+      {
+        "id": "Q-1001",
+        "element_id": "ART-1001",
+        "field": "scope",
+        "question": "What scope does this artifact cover?"
+      }
+    ],
+    "basis": "decision"
+  }
+}

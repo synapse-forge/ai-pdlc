@@ -1,0 +1,53 @@
+{
+  "header": {
+    "artifact_type": "{{metric}}",
+    "artifact_id": "{{artifact_id}}",
+    "family": "{{catalog}}",
+    "product": "{{product}}",
+    "title": "{{title}}",
+    "description": "{{description}}",
+    "schema_ref": "{{urn:ai-pdlc:templates:metric:0.2.0}}",
+    "template_version": "{{0.2.0}}",
+    "status": "{{status}}",
+    "revision": "{{revision}}",
+    "updated_at": "{{updated_at}}",
+    "producer": "{{producer}}",
+    "author": "{{author}}",
+    "approver": "{{approver}}",
+    "traceability": [
+      {
+        "from": "{{local_element_id}}",
+        "relation": "{{relation}}",
+        "artifact_id": "{{target_artifact_id}}",
+        "revision": "{{target_revision}}",
+        "element_id": "{{target_element_id}}"
+      }
+    ]
+  },
+  "metric": {
+    "scope": "{{scope}}",
+    "metrics": [
+      {
+        "id": "{{id}}",
+        "name": "{{name}}",
+        "purpose": "{{purpose}}",
+        "unit": "{{unit}}",
+        "population": "{{population}}",
+        "time_window": "{{time_window}}",
+        "inputs": [
+          {
+            "id": "{{id}}",
+            "name": "{{name}}",
+            "meaning": "{{meaning}}",
+            "unit": "{{unit}}"
+          }
+        ],
+        "calculation": "{{calculation}}",
+        "precision_and_missing_data": "{{precision_and_missing_data}}",
+        "basis": "{{basis}}"
+      }
+    ],
+    "open_issues": [],
+    "basis": "{{basis}}"
+  }
+}

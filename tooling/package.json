@@ -1,0 +1,14 @@
+{
+  "name": "ai-pdlc-business-logic-checks",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Pinned local S-FEEL and DMN validation runtime",
+  "engines": { "node": "24.19.0" },
+  "dependencies": {
+    "@hbtgmbh/dmn-eval-js": "1.5.0",
+    "big.js": "3.2.0"
+  },
+  "overrides": {
+    "dmn-moddle": "7.0.0"
+  }
+}

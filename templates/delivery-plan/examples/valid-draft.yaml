@@ -1,0 +1,70 @@
+{
+  "header": {
+    "artifact_type": "delivery_plan",
+    "artifact_id": "ART-1001",
+    "family": "catalog",
+    "product": "Example",
+    "title": "Roadmap / Delivery Plan example",
+    "description": "Planned outcomes, dependencies, estimates and milestones linked to their specifications.",
+    "schema_ref": "urn:ai-pdlc:templates:delivery-plan:0.1.0",
+    "template_version": "0.1.0",
+    "status": "draft",
+    "revision": "1",
+    "updated_at": "2026-12-15",
+    "producer": "planning",
+    "author": "example-author",
+    "approver": null,
+    "traceability": [
+      {
+        "from": "DEL-1",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      },
+      {
+        "from": "DEL-2",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      }
+    ]
+  },
+  "delivery_plan": {
+    "scope": null,
+    "stages": [
+      {
+        "id": "DEL-1",
+        "outcome": "Reviewed reservation requirements.",
+        "completion_criterion": "The scoped requirements have accepted review evidence.",
+        "depends_on": [],
+        "estimate": "Two review sessions, provisional.",
+        "time_horizon": "Before implementation planning.",
+        "state": "planned",
+        "basis": "hypothesis"
+      },
+      {
+        "id": "DEL-2",
+        "outcome": "Conflict handling delivered.",
+        "completion_criterion": "Linked story acceptance criteria pass.",
+        "depends_on": [
+          "DEL-1"
+        ],
+        "estimate": "One implementation iteration, provisional.",
+        "time_horizon": "After requirements acceptance.",
+        "state": "proposed",
+        "basis": "hypothesis"
+      }
+    ],
+    "open_issues": [
+      {
+        "id": "Q-1001",
+        "element_id": "ART-1001",
+        "field": "scope",
+        "question": "What scope does this artifact cover?"
+      }
+    ],
+    "basis": "decision"
+  }
+}

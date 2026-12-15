@@ -1,0 +1,57 @@
+# Synthetic conformance example, not project evidence. L1 passes.
+# Expected UC-FLOW-REACHABILITY incomplete, not error: UNKNOWN-STEP can belong
+# to the main flow with unknown members, giving a possible main-to-ALT-1 edge.
+# UC-ID-UNIQUE, UC-PERFORMER, UC-BRANCH and UC-OPEN-ISSUES are incomplete.
+header:
+  artifact_type: use_case
+  artifact_id: UC-UNKNOWN-MAIN
+  family: scenario
+  product: Example Product
+  title: Alternative with an unresolved main step
+  description: Alternative with an unresolved main step.
+  schema_ref: urn:ai-pdlc:templates:use-case:0.4.0
+  template_version: 0.4.0
+  status: draft
+  revision: '1'
+  updated_at: '2026-12-01'
+  producer: synthetic-example
+  author: example-author
+  approver: null
+  traceability: []
+use_case:
+  basis: decision
+  title: Alternative with an unresolved main step
+  scope: Example
+  actors:
+  - id: ACT-USER
+    name: Reserved
+    role: primary
+  trigger:
+    id: TR-1
+    text: Something happens.
+  preconditions: []
+  main_flow:
+    id: FLOW-MAIN
+    steps: null
+    postconditions:
+    - POST-1
+  alternative_flows:
+  - id: ALT-1
+    branches_from:
+    - UNKNOWN-STEP
+    condition: The request is rejected.
+    steps:
+    - id: ALT-STEP
+      actor: system
+      action: Report the rejection.
+    ending:
+      postconditions:
+      - POST-1
+  postconditions:
+  - id: POST-1
+    text: Done.
+  open_issues:
+  - id: Q-MAIN-STEPS
+    element_id: FLOW-MAIN
+    field: steps
+    question: Which main steps precede this alternative?

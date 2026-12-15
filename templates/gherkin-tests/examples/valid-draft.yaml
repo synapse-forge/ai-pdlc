@@ -1,0 +1,47 @@
+{
+  "header": {
+    "artifact_type": "gherkin_tests",
+    "artifact_id": "ART-1001",
+    "family": "scenario",
+    "product": "Example",
+    "title": "Gherkin Tests example",
+    "description": "Native behavior scenarios linked to acceptance criteria and canonical requirements.",
+    "schema_ref": "urn:ai-pdlc:templates:gherkin-tests:0.1.0",
+    "template_version": "0.1.0",
+    "status": "draft",
+    "revision": "1",
+    "updated_at": "2026-12-15",
+    "producer": "testing",
+    "author": "example-author",
+    "approver": null,
+    "traceability": [
+      {
+        "from": "TEST-1",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      }
+    ]
+  },
+  "gherkin_tests": {
+    "scope": null,
+    "format": "gherkin/29",
+    "content": "Feature: Reservation confirmation\n  @reservation-confirmed\n  Scenario: Available resource\n    Given a resource is available\n    When the requester reserves it\n    Then a confirmation is returned\n",
+    "bindings": [
+      {
+        "id": "TEST-1",
+        "locator": "@reservation-confirmed"
+      }
+    ],
+    "open_issues": [
+      {
+        "id": "Q-1001",
+        "element_id": "ART-1001",
+        "field": "scope",
+        "question": "What scope does this artifact cover?"
+      }
+    ],
+    "basis": "decision"
+  }
+}

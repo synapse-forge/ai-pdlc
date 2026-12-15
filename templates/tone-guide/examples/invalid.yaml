@@ -1,0 +1,44 @@
+{
+  "header": {
+    "artifact_type": "tone_guide",
+    "artifact_id": "ART-1001",
+    "family": "context_and_rationale",
+    "product": "Example",
+    "title": "Tone Guide example",
+    "description": "Shared voice, situational tone and concrete writing examples.",
+    "schema_ref": "urn:ai-pdlc:templates:tone-guide:0.1.0",
+    "template_version": "0.1.0",
+    "status": "draft",
+    "revision": "1",
+    "updated_at": "2026-12-15",
+    "producer": "ui-ux-design",
+    "author": "example-author",
+    "approver": null,
+    "traceability": [
+      {
+        "from": "MISSING",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      }
+    ]
+  },
+  "tone_guide": {
+    "scope": "Reservation interface text",
+    "audience": "Resource requesters",
+    "voice": "Direct and respectful",
+    "rules": [
+      {
+        "id": "TONE-1",
+        "situation": "A requested resource is unavailable.",
+        "guidance": "State the outcome and an available next action without blame.",
+        "preferred_example": "This resource is unavailable. Choose another time.",
+        "avoid_example": "You chose an invalid time.",
+        "basis": "decision"
+      }
+    ],
+    "open_issues": [],
+    "basis": "decision"
+  }
+}

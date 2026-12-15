@@ -1,0 +1,44 @@
+{
+  "header": {
+    "artifact_type": "{{tone_guide}}",
+    "artifact_id": "{{artifact_id}}",
+    "family": "{{context_and_rationale}}",
+    "product": "{{product}}",
+    "title": "{{title}}",
+    "description": "{{description}}",
+    "schema_ref": "{{urn:ai-pdlc:templates:tone-guide:0.1.0}}",
+    "template_version": "{{0.1.0}}",
+    "status": "{{status}}",
+    "revision": "{{revision}}",
+    "updated_at": "{{updated_at}}",
+    "producer": "{{producer}}",
+    "author": "{{author}}",
+    "approver": "{{approver}}",
+    "traceability": [
+      {
+        "from": "{{local_element_id}}",
+        "relation": "{{relation}}",
+        "artifact_id": "{{target_artifact_id}}",
+        "revision": "{{target_revision}}",
+        "element_id": "{{target_element_id}}"
+      }
+    ]
+  },
+  "tone_guide": {
+    "scope": "{{scope}}",
+    "audience": "{{audience}}",
+    "voice": "{{voice}}",
+    "rules": [
+      {
+        "id": "{{id}}",
+        "situation": "{{situation}}",
+        "guidance": "{{guidance}}",
+        "preferred_example": "{{preferred_example}}",
+        "avoid_example": "{{avoid_example}}",
+        "basis": "{{basis}}"
+      }
+    ],
+    "open_issues": [],
+    "basis": "{{basis}}"
+  }
+}

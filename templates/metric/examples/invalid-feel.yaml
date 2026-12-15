@@ -1,0 +1,116 @@
+{
+  "header": {
+    "artifact_type": "metric",
+    "artifact_id": "ART-1001",
+    "family": "catalog",
+    "product": "Example",
+    "title": "Metric example",
+    "description": "Measurement definitions, inputs and calculation semantics; targets and observed results remain distinct.",
+    "schema_ref": "urn:ai-pdlc:templates:metric:0.2.0",
+    "template_version": "0.2.0",
+    "status": "draft",
+    "revision": "1",
+    "updated_at": "2026-12-15",
+    "producer": "product-strategy",
+    "author": "example-author",
+    "approver": null,
+    "traceability": [
+      {
+        "from": "MET-1",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      },
+      {
+        "from": "IN-1",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      },
+      {
+        "from": "IN-2",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      },
+      {
+        "from": "EX-1",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      },
+      {
+        "from": "EX-2",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      },
+      {
+        "from": "EX-3",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      }
+    ]
+  },
+  "metric": {
+    "scope": "Reservation service outcomes",
+    "metrics": [
+      {
+        "id": "MET-1",
+        "name": "Total mass",
+        "purpose": "Calculate mass from package count and unit mass.",
+        "unit": "g",
+        "population": "Packages in one shipment",
+        "time_window": "At shipment creation",
+        "inputs": [
+          {
+            "id": "IN-1",
+            "name": "count",
+            "meaning": "Number of packages",
+            "unit": "count"
+          },
+          {
+            "id": "IN-2",
+            "name": "mass",
+            "meaning": "Mass per package",
+            "unit": "g"
+          }
+        ],
+        "calculation": {
+          "format": "feel/1.1-simple",
+          "expression": "count * missing",
+          "input_schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"count\",\"mass\"],\"properties\":{\"count\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":1000},\"mass\":{\"type\":\"number\",\"minimum\":0,\"maximum\":10000}}}",
+          "output_schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"number\",\"minimum\":0,\"maximum\":10000000}",
+          "examples": [
+            {
+              "id": "EX-1",
+              "inputs": "{\"count\":3,\"mass\":250}",
+              "expected": "750"
+            },
+            {
+              "id": "EX-2",
+              "inputs": "{\"count\":0,\"mass\":250}",
+              "expected": "0"
+            },
+            {
+              "id": "EX-3",
+              "inputs": "{\"count\":1000,\"mass\":10000}",
+              "expected": "10000000"
+            }
+          ]
+        },
+        "precision_and_missing_data": "Exact multiplication; both inputs required.",
+        "basis": "decision"
+      }
+    ],
+    "open_issues": [],
+    "basis": "decision"
+  }
+}

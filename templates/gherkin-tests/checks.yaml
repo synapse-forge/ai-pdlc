@@ -1,0 +1,87 @@
+format: ai-pdlc-checks/0.4
+schema_ref: urn:ai-pdlc:templates:gherkin-tests:0.1.0
+execution:
+  order: Run L0 parsing and L1 schema validation first; stop on failure.
+  selectors: Only $.field and [*] segments; wildcard visits array items in order. Missing optional fields select
+    nothing. Scalar selectors preserve a terminal null; null before the terminal field leaves the operand unknown.
+    For collections, null along a path or among selected values marks the collection incomplete.
+  results: Report check ID, status and affected element IDs. Precedence is error > incomplete > review > pass; retain
+    all findings. review flags content that needs human attention before approval; it never invents behavior or
+    rejects automatically. Unknown required operands never pass; an absence explicitly defined by an operation is
+    not an unknown operand.
+  configuration: Before checking documents, validate this file against checks-schema.json, require unique check
+    IDs and a definition in operations for every invoked operation, and reject unknown operations, parameters, selectors,
+    or collection names. Any configuration failure stops document checks.
+  scope: These checks are L2. L3 must resolve pinned external targets and their types; unavailable dependencies
+    are incomplete.
+operations:
+  unique: 'values: collection name; all selected non-null scalar IDs must differ.'
+  different: 'left, right: scalar selectors. When both values are known and non-null, equal returns error and unequal
+    returns pass. A known non-null left and a schema-permitted terminal null right return pass for the inequality
+    constraint only: no approver is assigned, so no approval is established. Other unknown or missing operands return
+    incomplete. L1 rejects a forbidden null before this check runs.'
+  references: 'values, targets: collection names; each value must occur in targets or optional allow literals. Resolved
+    values pass despite unrelated unknown targets. Unknown values or unresolved values with incomplete targets are
+    incomplete; other unresolved values are errors.'
+  unique_links: 'records: selector; reject duplicate tuples (from, relation, artifact_id, revision, element_id),
+    treating omitted element_id as null.'
+  documented_unknowns: 'root, root_id, issues: selectors. Recursively index objects by id within root; bind the
+    root to root_id. Return error if an issue element_id is absent from that index, its optional field is not a
+    resolvable dotted property path within the target element, or a null lacks an issue naming its exact nearest
+    owning ID and relative field path. Field paths have no array indices; an element-only question does not cover
+    a null field. Otherwise return incomplete if root contains any null or issues is nonempty; return pass if neither
+    exists.'
+  native_document: 'root: package-body selector. Parse preserved native content using the pinned format, resolve
+    stable bindings, and run supported native checks. Unimplemented conformance checks return incomplete, never
+    pass.'
+collections:
+  local_ids:
+  - $.header.artifact_id
+  - $.gherkin_tests.bindings[*].id
+  - $.gherkin_tests.open_issues[*].id
+  statement_ids:
+  - $.gherkin_tests.bindings[*].id
+  link_sources:
+  - $.header.traceability[*].from
+  native_locators:
+  - $.gherkin_tests.bindings[*].locator
+checks:
+- id: GHERKIN-TESTS-ID-UNIQUE
+  description: Keep every local element uniquely addressable across all element types.
+  operation: unique
+  values: local_ids
+- id: GHERKIN-TESTS-REVIEWER
+  description: Reject identical non-null author and approver values; identity and approval authority are verified
+    by governance and gates.
+  operation: different
+  left: $.header.author
+  right: $.header.approver
+- id: GHERKIN-TESTS-LINK-SOURCE
+  description: Every outgoing trace starts at this document or an existing local element.
+  operation: references
+  values: link_sources
+  targets: local_ids
+- id: GHERKIN-TESTS-LINK-UNIQUE
+  description: Store each typed version-pinned relationship only once.
+  operation: unique_links
+  records: $.header.traceability[*]
+- id: GHERKIN-TESTS-OPEN-ISSUES
+  description: Keep unknowns explicit and questions attached to stable elements, not array positions.
+  operation: documented_unknowns
+  root: $.gherkin_tests
+  root_id: $.header.artifact_id
+  issues: $.gherkin_tests.open_issues[*]
+- id: GHERKIN-TESTS-STATEMENT-EVIDENCE
+  description: Each substantive statement has an outgoing trace. L3 resolves targets; L4 checks that the evidence
+    supports the statement and its basis.
+  operation: references
+  values: statement_ids
+  targets: link_sources
+- id: GHERKIN_TESTS-NATIVE
+  description: Native parser/conformance and stable target binding checks.
+  operation: native_document
+  root: $.gherkin_tests
+- id: GHERKIN_TESTS-LOCATORS
+  description: Each native element has one stable owner ID.
+  operation: unique
+  values: native_locators

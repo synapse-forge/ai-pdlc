@@ -1,0 +1,49 @@
+{
+  "header": {
+    "artifact_type": "{{glossary}}",
+    "artifact_id": "{{artifact_id}}",
+    "family": "{{catalog}}",
+    "product": "{{product}}",
+    "title": "{{title}}",
+    "description": "{{description}}",
+    "schema_ref": "{{urn:ai-pdlc:templates:glossary:0.1.0}}",
+    "template_version": "{{0.1.0}}",
+    "status": "{{status}}",
+    "revision": "{{revision}}",
+    "updated_at": "{{updated_at}}",
+    "producer": "{{producer}}",
+    "author": "{{author}}",
+    "approver": "{{approver}}",
+    "traceability": [
+      {
+        "from": "{{local_element_id}}",
+        "relation": "{{relation}}",
+        "artifact_id": "{{target_artifact_id}}",
+        "revision": "{{target_revision}}",
+        "element_id": "{{target_element_id}}"
+      }
+    ]
+  },
+  "glossary": {
+    "scope": "{{scope}}",
+    "terms": [
+      {
+        "id": "{{id}}",
+        "labels": [
+          {
+            "id": "{{id}}",
+            "language": "{{language}}",
+            "preferred": "{{preferred}}",
+            "alternatives": [
+              "{{alternatives}}"
+            ]
+          }
+        ],
+        "definition": "{{definition}}",
+        "basis": "{{basis}}"
+      }
+    ],
+    "open_issues": [],
+    "basis": "{{basis}}"
+  }
+}

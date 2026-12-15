@@ -1,0 +1,66 @@
+{
+  "header": {
+    "artifact_type": "{{ui_component}}",
+    "artifact_id": "{{artifact_id}}",
+    "family": "{{catalog}}",
+    "product": "{{product}}",
+    "title": "{{title}}",
+    "description": "{{description}}",
+    "schema_ref": "{{urn:ai-pdlc:templates:ui-component:0.1.0}}",
+    "template_version": "{{0.1.0}}",
+    "status": "{{status}}",
+    "revision": "{{revision}}",
+    "updated_at": "{{updated_at}}",
+    "producer": "{{producer}}",
+    "author": "{{author}}",
+    "approver": "{{approver}}",
+    "traceability": [
+      {
+        "from": "{{local_element_id}}",
+        "relation": "{{relation}}",
+        "artifact_id": "{{target_artifact_id}}",
+        "revision": "{{target_revision}}",
+        "element_id": "{{target_element_id}}"
+      }
+    ]
+  },
+  "ui_component": {
+    "scope": "{{scope}}",
+    "components": [
+      {
+        "id": "{{id}}",
+        "name": "{{name}}",
+        "purpose": "{{purpose}}",
+        "properties": [
+          {
+            "id": "{{id}}",
+            "name": "{{name}}",
+            "contract": "{{contract}}"
+          }
+        ],
+        "states": [
+          {
+            "id": "{{id}}",
+            "name": "{{name}}",
+            "presentation": "{{presentation}}",
+            "interaction": "{{interaction}}"
+          }
+        ],
+        "events": [
+          {
+            "id": "{{id}}",
+            "name": "{{name}}",
+            "trigger": "{{trigger}}",
+            "outcome": "{{outcome}}"
+          }
+        ],
+        "accessibility": "{{accessibility}}",
+        "basis": "{{basis}}",
+        "anatomy": "{{anatomy}}",
+        "variants": []
+      }
+    ],
+    "open_issues": [],
+    "basis": "{{basis}}"
+  }
+}

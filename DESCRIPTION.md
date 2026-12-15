@@ -14,11 +14,11 @@ AI-PDLC exists to keep these three in check. Drift is stopped by the versioned s
 
 ## Key principles
 
-- **Spec is the source of truth.** A testable, version-controlled specification anchors everything downstream. Acceptance criteria are written as executable failing tests, pinned to the spec revision they verify.
-- **Versioned everything.** Specs, plans, prompts, skills, evals, data, configs, and the model checkpoint itself are pinned by revision or digest. Risk decisions, gate evidence, and rollbacks reference exact versions, so outcomes are reproducible and reverts are atomic.
-- **Risk decides process, item by item.** Every work item is assessed for likelihood × consequence before an agent touches it. The assessment alone sets how much autonomy the agent gets and which gates it must pass.
-- **One shared risk register.** Every pod writes to and reads from a single register of assessed risks, class decisions, and escalations. It is updated at every gate and feeds the retrospectives.
-- **Context is a finite budget.** Pods exchange distilled artifacts, not raw chat history or private memory, so context degradation cannot accumulate across handoffs.
+- **Spec is the source of truth.** A testable, version-controlled specification anchors everything downstream. User Story acceptance criteria reference canonical requirements; behavioral tests verify those criteria against pinned revisions. Requirements needing analysis, inspection or demonstration retain that explicit verification method.
+- **Versioned everything.** Specs, plans, prompts, skills, evals, data, configs, and the model checkpoint itself are pinned by revision or digest. Risk decisions, gate evidence, and rollbacks reference exact versions in retained history. Reproducibility and atomic rollback depend on the executor and its verified procedures.
+- **Risk decides process, item by item.** Every work item is assessed for likelihood × consequence before an agent touches it. Risk class constrains autonomy; gate selection follows [Human gates](methodology/gates.md).
+- **One shared governance risk register.** Every pod uses the same register for work-item assessments, R0-R3 decisions and escalations. Project risks and testable assumptions are documented in the Project Risk package; they may inform an action assessment but do not automatically assign its class or gate.
+- **Context is a finite budget.** Pods exchange versioned artifacts and explicit scope instead of chat history. Each reasoning call is measured against its configured input budget; missing context stops the dependent action. These controls limit context loss but do not prove semantic completeness.
 - **End-to-end traceability.** A revision-pinned chain links intent → spec → plan → code → test → deploy, so any artifact can be audited back to its origin.
 - **A closed learning loop.** Evals and retrospectives feed back into pods, prompts, skills, and the methodology itself.
 
@@ -35,13 +35,15 @@ Delegation is recorded and lands on a named human, never an agent. Security sign
 
 ## Risk model
 
-Every work item is sized by risk before an agent touches it: a likelihood × consequence assessment yields a class (R0–R3) that sets agent autonomy and the human gates the work must pass. Raising a class is cheap and agent-initiated; lowering one always needs a human. The scoring matrix, class rules, register schema, and escalation behavior live in [risk-model/](risk-model/risk-model.md).
+Every work item is sized by risk before an agent touches it: a likelihood × consequence assessment yields a class (R0–R3) that constrains agent autonomy. Applicable gates depend on the operation, risk class, triggers, adoption mode, and project policy under [Human gates](methodology/gates.md). Raising a class is cheap and agent-initiated; lowering one always needs a human. The scoring matrix, class rules, register schema, and escalation behavior live in [risk-model/](risk-model/risk-model.md).
 
 ## Verification
 
-Deterministic checks (schema and contract validation, compile, lint, tests, non-determinism re-runs, budget checks) run automatically after every LLM-generated step. They are preconditions, not gates.
+Applicable deterministic checks (schema and contract validation, compile, lint, tests, non-determinism re-runs, budget checks) run automatically at the points required by the relevant contracts and policies. Those rules define check scope and permitted evidence reuse; [Verification](methodology/verification.md) governs result handling and continuation. Deterministic checks do not replace human gates.
 
 Human gates sit only at judgment boundaries: strategy, spec, design, plan, merge, release, operations. Reviewers judge an evidence bundle (diffs, test results, traces, pinned digests), not raw code. Every decision lands in the versioned decision log; changing any pinned revision invalidates the decision and reopens the gate. A missing required role fails the gate closed and escalates it. There is no auto-approve.
+
+Apply [Human gates](methodology/gates.md) for enforcement by adoption mode, decision recording, and continuation.
 
 ## Pods
 
@@ -49,8 +51,8 @@ Pods are reusable, composable agent teams behind a versioned interface: accepted
 
 | Pod | Owns | Gate |
 | :--- | :--- | :--- |
-| Product Strategy | vision, goals, product intent | PO |
-| Requirements / Spec | the spec; acceptance criteria written as executable failing tests | PO, class confirmed with RO |
+| Product Strategy | business purpose, users/value, goals, product boundaries and strategic constraints | PO |
+| Requirements / Spec | required system behavior, functional rules and applicable quality constraints; verifiable requirements and linked acceptance criteria | PO, class confirmed with RO |
 | Architecture | decomposition, interfaces | TR: constitution, blast radius |
 | UI/UX Design (optional) | UX flows, design system, mockups, component specs; heuristic and accessibility review evidence | TR: design evidence |
 | Security & Compliance | security review of designs and compliance-relevant diffs | RO or delegated security owner |
@@ -65,7 +67,9 @@ Pods are reusable, composable agent teams behind a versioned interface: accepted
 | Skills / Agents | new skills, tool definitions, agent crews; install requires eval evidence | TR: capability, blast radius |
 | Knowledge / Context | distilled artifacts, context budgets | deterministic budget checks only |
 
-Any pod may consult any other; the order above is a typical route. The invariant is the gate chain, not the order. The pod that produces an artifact does not verify its own output. Optional pods exist only where the product has that surface; a product without a UI skips the UI/UX pod and its gates.
+Any pod may consult any other; the order above is a typical route. The invariant is the gate chain, not the order. Pods run required deterministic checks on their outputs; independent verification must be performed outside the producing pod. Optional pods exist only where the product has that surface; a product without a UI skips the UI/UX pod and its gates.
+
+The [pod responsibility index](pod-definitions/README.md) links each pod's inputs, outputs, ownership boundaries and execution status. Knowledge indexes and groups incoming sources; Product Strategy owns their business context and Requirements owns their specified behavior. Mixed sources may supply both. A pod definition does not by itself provide an executor or an artifact package.
 
 Interfaces are machine-checkable, and conformance is tested at the boundary. Handoffs (specs, plans, CRPs, MRPs, evidence, gate decisions) have canonical types and schema versions; artifacts name their producer and pin inputs to revisions or digests, large content is referenced rather than embedded, and private memory and chat history are never implicit inputs. Payloads defined by AI-PDLC use JSON Schema, with producers and consumers validating independently and contract checks in CI; invalid input fails explicitly or returns for clarification. Transport, tools, events, tracing, and provenance reuse existing protocols (MCP, A2A, OpenAPI, AsyncAPI, CloudEvents, OpenTelemetry, in-toto, SLSA). Contract changes are versioned and compatibility-tested; schema validity proves nothing about correctness or approval, and no handoff can silently change scope, authority, acceptance criteria, or risk-based gates.
 
@@ -73,25 +77,16 @@ Interfaces are machine-checkable, and conformance is tested at the boundary. Han
 
 ## Usage example
 
-A task to fix a label in the billing UI starts at R0. The agent edits the copy and, in the same pull request, touches a schema used by the payment service. The scope check at merge detects the new blast radius and reclassifies the item as R2: the merge gate reopens with TR and RO review, and the change ships only with their recorded sign-off. The reclassification lands in the risk register, and the incident feeds the Analysis pod's retrospective. The same holds when a pod writes a skill for later reuse: the skill ships as a work item — class, eval evidence, gate — not as a silent habit.
+Under full governance, a task to fix a label in the billing UI starts at R0. If the task also requires a schema change used by the payment service, the agent reassesses it as R2 before using the expanded scope. The scope change receives TR review and any further decisions required by [Human gates](methodology/gates.md); merge requires PO, TR, and RO review, and release requires RA sign-off. The reclassification lands in the risk register and feeds the Analysis pod's retrospective. The same holds when a pod writes a skill for later reuse: the skill ships as a work item — class, eval evidence, gate — not as a silent habit.
 
 ## Built on existing practice
 
 Risk-driven process (Spiral), risk registers, and likelihood × consequence assessment; NIST AI RMF; ISO 31000 and ISO 26262 scaling; GitHub Spec Kit's spec-first workflow; Tikal's Twelve-Factor Agentic SDLC; OpenAI's Practices for Governing Agentic AI Systems. Interfaces: JSON Schema, OpenAPI, AsyncAPI, CloudEvents. Context and orchestration: MCP, A2A, OpenAI Agents SDK, Semantic Kernel, CrewAI. Design: UI/UX Pro Max skill. Observability and provenance: OpenTelemetry, W3C Trace Context, in-toto, SLSA. Verification: pytest, Hypothesis, Pact, Ruff, ESLint, SonarQube, CodeQL, axe (accessibility). Delivery and evaluation: GitHub Actions / GitLab CI, canary releases, feature flags, promptfoo. AI-PDLC defines only what these do not cover: domain payloads, risk classes, and gate behavior.
 
-## Comparison with existing approaches
+## Scope of comparison
 
-| Dimension | Classic methodologies (Agile, Waterfall) | Early hybrid AI (Copilot, Cursor tab) | Task-level AI workflows (GitHub Spec Kit and similar) | AI-PDLC |
-| :--- | :--- | :--- | :--- | :--- |
-| **Execution** | Humans write all code, tests, and docs | Humans write; AI drafts line-level suggestions | Agents complete well-scoped tasks (issue → PR) end to end | Agents execute; humans steer, verify, and arbitrate gates |
-| **Planning & estimation** | Effort-based: function points, COCOMO, story points, velocity | Same estimates; AI speeds coding, not planning | Issue decomposition into tasks; token cost per task becomes a budget line | Risk (likelihood × consequence) as planning currency; sequenced for early risk burn-down |
-| **Risk management** | Phase gates, review boards, risk registers; only Spiral sequences by risk | Ad hoc; AI output accepted on trust, no risk model | Task-level sandboxing; trust from benchmark scores, not continuous risk assessment | Continuous risk register; per-work-item classes with asymmetric reclassification |
-| **Verification & gates** | Human QA and code review; V-Model pairs each phase with a test level | Same gates, but AI output volume outpaces review capacity | CI plus benchmark pass rate; tests are the reward signal and can be gamed | Deterministic checks + evidence-based human review; acceptance criteria run as tests |
-| **Source of truth & drift** | Spec documents (Waterfall) or code + tests (Agile); drift fought by discipline and tribal knowledge | Code; docs and tests lag behind AI-assisted output | Code + issue tracker; drift caught by CI failures, not prevented | Versioned spec; every artifact pinned by revision; drift detected at gates |
-| **Scaling** | Add people or split teams; Brooks's law and Conway's law shape the limits | Per-developer speed-up only; review capacity becomes the bottleneck | Parallel agents on isolated tasks; coordination and context limits reappear | Compose pods behind typed interfaces; context exchanged as distilled artifacts |
-| **Human role & governance** | PM, standups, retrospectives, human review; humans make every decision | Same process; humans additionally police AI suggestions | Human approves each task and its result; agent works unsupervised within it | Humans author the spec, steer pods, arbitrate gates on evidence |
-| **Improvement loop** | Retrospectives, lessons learned, kaizen; learning lives in people | Same loop; improvement still depends on humans noticing patterns | Benchmark scores steer model choice; no per-product learning loop | Evals and retrospectives feed back into pods, prompts, and the methodology |
+AI-PDLC targets explicit source-to-artifact traces, bounded file handoffs, deterministic validation and risk-governed decisions. These are design objectives, not evidence of superiority over other frameworks. Evaluate them against reproducible tasks, retained inputs, check results, semantic defects and call costs. The current local implementation covers initial documentation pods; later pods and production model integration remain separate work.
 
 ## Non-goals
 
-AI-PDLC does not pick your LLM (model choice is per-task and evidence-backed), does not replace human product judgment, and does not let agents put self-written skills into service without a class and a gate. Today it is a methodology description, not an implementation.
+AI-PDLC does not pick your LLM (model choice is per-task and evidence-backed), does not replace human product judgment, and does not let agents put self-written skills into service without a class and a gate. The implemented subset is the [local documentation route](tooling/README.md): Knowledge, Product Strategy, Requirements and independent-verifier execution with a reasoning adapter, deterministic checks and gated publication of exact accepted specification revisions. Other pods remain architectural definitions. Provider integration and Git commit/merge automation are not implemented.

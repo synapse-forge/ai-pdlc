@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:ai-pdlc:checks:use-case:0.3.0",
-  "title": "Use Case Checks Meta-schema 0.3.0",
-  "$comment": "Structural (L1) contract for a use-case checks file (format ai-pdlc-checks/0.3). The shared validator additionally resolves collection names, selectors, and parameter values against the template schema before checking documents.",
+  "$id": "urn:ai-pdlc:checks:use-case:0.4.0",
+  "title": "Use Case Checks Meta-schema 0.4.0",
+  "$comment": "Structural (L1) contract for a use-case checks file (format ai-pdlc-checks/0.3). Before checking documents, the shared validator additionally requires unique check IDs and a definition in operations for every invoked operation, and resolves collection names, selectors, and parameter values against the template schema.",
   "type": "object",
   "additionalProperties": false,
   "required": ["format", "schema_ref", "execution", "operations", "collections", "checks"],
@@ -23,7 +23,8 @@
     },
     "operations": {
       "type": "object",
-      "additionalProperties": {"type": "string"},
+      "propertyNames": {"$ref": "#/$defs/check/properties/operation"},
+      "additionalProperties": {"type": "string", "minLength": 1},
       "minProperties": 1
     },
     "collections": {
@@ -64,7 +65,7 @@
         "select": {"$ref": "#/$defs/selector"},
         "root": {"$ref": "#/$defs/selector"},
         "root_id": {"$ref": "#/$defs/selector"},
-        "issues": {"$ref": "#/$defs/collection_ref"},
+        "issues": {"$ref": "#/$defs/selector"},
         "groups": {"$ref": "#/$defs/selector"},
         "identifier": {"type": "string", "minLength": 1},
         "members": {"type": "string", "minLength": 1},
@@ -72,13 +73,13 @@
         "returns": {"type": "string", "minLength": 1}
       },
       "allOf": [
-        {"if": {"properties": {"operation": {"const": "unique"}}}, "then": {"required": ["values"]}},
-        {"if": {"properties": {"operation": {"const": "different"}}}, "then": {"required": ["left", "right"]}},
-        {"if": {"properties": {"operation": {"const": "references"}}}, "then": {"required": ["values", "targets"]}},
-        {"if": {"properties": {"operation": {"const": "unique_links"}}}, "then": {"required": ["records"]}},
-        {"if": {"properties": {"operation": {"const": "documented_unknowns"}}}, "then": {"required": ["root", "root_id", "issues"]}},
-        {"if": {"properties": {"operation": {"const": "reachable_groups"}}}, "then": {"required": ["root", "groups", "identifier", "members", "attachments", "returns"]}},
-        {"if": {"properties": {"operation": {"const": "review_if_empty"}}}, "then": {"required": ["select"]}}
+        {"if": {"properties": {"operation": {"const": "unique"}}}, "then": {"required": ["values"], "propertyNames": {"enum": ["id", "description", "operation", "values"]}}},
+        {"if": {"properties": {"operation": {"const": "different"}}}, "then": {"required": ["left", "right"], "propertyNames": {"enum": ["id", "description", "operation", "left", "right"]}}},
+        {"if": {"properties": {"operation": {"const": "references"}}}, "then": {"required": ["values", "targets"], "propertyNames": {"enum": ["id", "description", "operation", "values", "targets", "allow"]}}},
+        {"if": {"properties": {"operation": {"const": "unique_links"}}}, "then": {"required": ["records"], "propertyNames": {"enum": ["id", "description", "operation", "records"]}}},
+        {"if": {"properties": {"operation": {"const": "documented_unknowns"}}}, "then": {"required": ["root", "root_id", "issues"], "propertyNames": {"enum": ["id", "description", "operation", "root", "root_id", "issues"]}}},
+        {"if": {"properties": {"operation": {"const": "reachable_groups"}}}, "then": {"required": ["root", "groups", "identifier", "members", "attachments", "returns"], "propertyNames": {"enum": ["id", "description", "operation", "root", "groups", "identifier", "members", "attachments", "returns"]}}},
+        {"if": {"properties": {"operation": {"const": "review_if_empty"}}}, "then": {"required": ["select"], "propertyNames": {"enum": ["id", "description", "operation", "select"]}}}
       ]
     }
   }

@@ -1,0 +1,53 @@
+{
+  "header": {
+    "artifact_type": "user_story",
+    "artifact_id": "ART-1001",
+    "family": "scoped_specification",
+    "product": "Example",
+    "title": "User Story + Acceptance Criteria example",
+    "description": "A bounded implementation slice with observable criteria traced to canonical requirements.",
+    "schema_ref": "urn:ai-pdlc:templates:user-story:0.1.0",
+    "template_version": "0.1.0",
+    "status": "draft",
+    "revision": "1",
+    "updated_at": "2026-12-15",
+    "producer": "requirements",
+    "author": "example-author",
+    "approver": null,
+    "traceability": [
+      {
+        "from": "AC-1",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      }
+    ]
+  },
+  "user_story": {
+    "scope": null,
+    "beneficiary": "Resource requester",
+    "change": "Receive a clear conflict result without creating a reservation.",
+    "value": "Avoid believing an unavailable resource is reserved.",
+    "exclusions": [
+      "Changing resource availability rules."
+    ],
+    "acceptance_criteria": [
+      {
+        "id": "AC-1",
+        "condition": "The requested window conflicts with a retained reservation.",
+        "expected_result": "No new reservation is created and a conflict result is returned.",
+        "verification_method": "test"
+      }
+    ],
+    "open_issues": [
+      {
+        "id": "Q-1001",
+        "element_id": "ART-1001",
+        "field": "scope",
+        "question": "What scope does this artifact cover?"
+      }
+    ],
+    "basis": "decision"
+  }
+}

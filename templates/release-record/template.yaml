@@ -1,0 +1,46 @@
+{
+  "header": {
+    "artifact_type": "{{release_record}}",
+    "artifact_id": "{{artifact_id}}",
+    "family": "{{catalog}}",
+    "product": "{{product}}",
+    "title": "{{title}}",
+    "description": "{{description}}",
+    "schema_ref": "{{urn:ai-pdlc:templates:release-record:0.1.0}}",
+    "template_version": "{{0.1.0}}",
+    "status": "{{status}}",
+    "revision": "{{revision}}",
+    "updated_at": "{{updated_at}}",
+    "producer": "{{producer}}",
+    "author": "{{author}}",
+    "approver": "{{approver}}",
+    "traceability": [
+      {
+        "from": "{{local_element_id}}",
+        "relation": "{{relation}}",
+        "artifact_id": "{{target_artifact_id}}",
+        "revision": "{{target_revision}}",
+        "element_id": "{{target_element_id}}"
+      }
+    ]
+  },
+  "release_record": {
+    "scope": "{{scope}}",
+    "records": [
+      {
+        "id": "{{id}}",
+        "operation": "{{operation}}",
+        "target_environment": "{{target_environment}}",
+        "baseline": "{{baseline}}",
+        "previous_baseline": "{{previous_baseline}}",
+        "trigger": "{{trigger}}",
+        "procedure": "{{procedure}}",
+        "verification": "{{verification}}",
+        "result": "{{result}}",
+        "basis": "{{basis}}"
+      }
+    ],
+    "open_issues": [],
+    "basis": "{{basis}}"
+  }
+}

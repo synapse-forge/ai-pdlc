@@ -1,0 +1,40 @@
+{
+  "header": {
+    "artifact_type": "interface_contract",
+    "artifact_id": "ART-1001",
+    "family": "catalog",
+    "product": "Example",
+    "title": "Interface Contract example",
+    "description": "Native HTTP or messaging interface contract with stable operation/message bindings.",
+    "schema_ref": "urn:ai-pdlc:templates:interface-contract:0.1.0",
+    "template_version": "0.1.0",
+    "status": "draft",
+    "revision": "1",
+    "updated_at": "2026-12-15",
+    "producer": "architecture",
+    "author": "example-author",
+    "approver": null,
+    "traceability": [
+      {
+        "from": "MISSING",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      }
+    ]
+  },
+  "interface_contract": {
+    "scope": "Native HTTP or messaging interface contract with stable operation/message bindings.",
+    "format": "openapi/3.1.2",
+    "content": "{\n  \"openapi\": \"3.1.2\",\n  \"info\": {\n    \"title\": \"Reservation API\",\n    \"version\": \"1.0.0\"\n  },\n  \"paths\": {\n    \"/reservations\": {\n      \"get\": {\n        \"operationId\": \"listReservations\",\n        \"responses\": {\n          \"200\": {\n            \"description\": \"Reservations returned\"\n          }\n        }\n      }\n    }\n  }\n}",
+    "bindings": [
+      {
+        "id": "API-1",
+        "locator": "/paths/~1reservations/get"
+      }
+    ],
+    "open_issues": [],
+    "basis": "decision"
+  }
+}

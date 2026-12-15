@@ -1,0 +1,47 @@
+{
+  "header": {
+    "artifact_type": "design_tokens",
+    "artifact_id": "ART-1001",
+    "family": "catalog",
+    "product": "Example",
+    "title": "Design Tokens example",
+    "description": "Native shared design values with stable token identities.",
+    "schema_ref": "urn:ai-pdlc:templates:design-tokens:0.1.0",
+    "template_version": "0.1.0",
+    "status": "draft",
+    "revision": "1",
+    "updated_at": "2026-12-15",
+    "producer": "ui-ux-design",
+    "author": "example-author",
+    "approver": null,
+    "traceability": [
+      {
+        "from": "TOKEN-1",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      }
+    ]
+  },
+  "design_tokens": {
+    "scope": null,
+    "format": "dtcg/2025.10",
+    "content": "{\n  \"space\": {\n    \"compact\": {\n      \"$type\": \"dimension\",\n      \"$value\": {\n        \"value\": 4,\n        \"unit\": \"px\"\n      }\n    }\n  }\n}",
+    "bindings": [
+      {
+        "id": "TOKEN-1",
+        "locator": "/space/compact"
+      }
+    ],
+    "open_issues": [
+      {
+        "id": "Q-1001",
+        "element_id": "ART-1001",
+        "field": "scope",
+        "question": "What scope does this artifact cover?"
+      }
+    ],
+    "basis": "decision"
+  }
+}

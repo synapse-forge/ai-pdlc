@@ -1,0 +1,306 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ai-pdlc:templates:idea:0.1.0",
+  "title": "Idea 0.1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "header",
+    "idea"
+  ],
+  "properties": {
+    "header": {
+      "$ref": "#/$defs/header"
+    },
+    "idea": {
+      "$ref": "#/$defs/idea"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "header": {
+            "properties": {
+              "status": {
+                "const": "approved"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "header": {
+            "properties": {
+              "approver": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "not": {
+        "pattern": "^\\{\\{[^{}]+\\}\\}$"
+      }
+    },
+    "unknown_text": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/text"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9._:-]*$",
+      "not": {
+        "const": "system"
+      },
+      "description": "Stable, case-sensitive local ID; never use array position as identity. system is reserved."
+    },
+    "revision": {
+      "$ref": "#/$defs/text",
+      "description": "Exact revision or content digest; L3 resolves it against an immutable artifact version."
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "relation",
+        "artifact_id",
+        "revision"
+      ],
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/id"
+        },
+        "relation": {
+          "enum": [
+            "derived_from",
+            "constrained_by",
+            "uses",
+            "invokes"
+          ]
+        },
+        "artifact_id": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "$ref": "#/$defs/revision"
+        },
+        "element_id": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "description": "Pinned typed link. Source evidence uses derived_from; canonical targets follow Template Rules and the target package README. Reverse links are derived. L3 resolves identity/type; L4 checks meaning."
+    },
+    "header": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_type",
+        "artifact_id",
+        "family",
+        "product",
+        "title",
+        "description",
+        "schema_ref",
+        "template_version",
+        "status",
+        "revision",
+        "updated_at",
+        "producer",
+        "author",
+        "approver",
+        "traceability"
+      ],
+      "properties": {
+        "artifact_type": {
+          "const": "idea"
+        },
+        "artifact_id": {
+          "$ref": "#/$defs/id"
+        },
+        "family": {
+          "const": "catalog"
+        },
+        "product": {
+          "$ref": "#/$defs/text"
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "description": {
+          "$ref": "#/$defs/text"
+        },
+        "schema_ref": {
+          "const": "urn:ai-pdlc:templates:idea:0.1.0"
+        },
+        "template_version": {
+          "const": "0.1.0"
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "approved",
+            "deprecated"
+          ]
+        },
+        "revision": {
+          "$ref": "#/$defs/revision"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date"
+        },
+        "producer": {
+          "$ref": "#/$defs/text",
+          "description": "Generating agent, tool, or manual process."
+        },
+        "author": {
+          "$ref": "#/$defs/text",
+          "description": "Party responsible for the content."
+        },
+        "approver": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/text"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "traceability": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/link"
+          }
+        }
+      },
+      "description": "revision versions this canonical artifact; template_version selects the package, including schema and checks. status is document review state, not task readiness. artifact_id is unique within product. The work item records approval scope and revision; unresolved issues in its dependency scope block implementation."
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "element_id",
+        "question"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "element_id": {
+          "$ref": "#/$defs/id"
+        },
+        "field": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$",
+          "description": "Optional property path within the element, such as success_criteria; never array indices."
+        },
+        "question": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "description": "Unresolved question attached to an element or artifact ID. Each null requires its exact owning element and field; unknown business meaning is never filled by inference."
+    },
+    "idea": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "$ref": "#/$defs/unknown_text"
+        },
+        "ideas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "problem": {
+                "$ref": "#/$defs/unknown_text"
+              },
+              "proposal": {
+                "$ref": "#/$defs/unknown_text"
+              },
+              "expected_value": {
+                "$ref": "#/$defs/unknown_text"
+              },
+              "disposition": {
+                "enum": [
+                  "proposed",
+                  "accepted",
+                  "rejected",
+                  "deferred",
+                  null
+                ]
+              },
+              "basis": {
+                "enum": [
+                  "decision",
+                  "observation",
+                  "hypothesis",
+                  "inference",
+                  null
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "problem",
+              "proposal",
+              "expected_value",
+              "disposition",
+              "basis"
+            ]
+          },
+          "minItems": 1
+        },
+        "open_issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/issue"
+          }
+        },
+        "basis": {
+          "enum": [
+            "decision",
+            "observation",
+            "hypothesis",
+            "inference",
+            null
+          ],
+          "description": "Default claim basis for this document; an element basis overrides it. Review status is independent."
+        }
+      },
+      "required": [
+        "scope",
+        "ideas",
+        "open_issues",
+        "basis"
+      ]
+    }
+  },
+  "x-ai-pdlc-targets": {
+    "derived_from": [
+      "$.idea.ideas[*].id"
+    ]
+  }
+}

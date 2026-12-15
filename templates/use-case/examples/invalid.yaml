@@ -1,6 +1,7 @@
-# Invalid specimens for Use Case 0.3.0. One YAML document per `---` separator.
+# Invalid specimens for Use Case 0.4.0. One YAML document per `---` separator.
 # Each document fails one primary rule; secondary findings may co-occur.
 # L3 external-reference resolution is out of scope for these synthetic specimens.
+# Specimens 1-4 and 19 fail L1, so L2 must not run. Specimens 5-18 pass L1 and exercise L2 rules.
 
 ---
 # INVALID-1 · L1 schema — actors[*].id must not be the reserved value "system".
@@ -11,8 +12,8 @@ header:
   product: Example Product
   title: Reserved actor id
   description: Actor id must not be system.
-  schema_ref: urn:ai-pdlc:templates:use-case:0.3.0
-  template_version: 0.3.0
+  schema_ref: urn:ai-pdlc:templates:use-case:0.4.0
+  template_version: 0.4.0
   status: draft
   revision: '1'
   updated_at: '2026-12-01'
@@ -21,6 +22,7 @@ header:
   approver: null
   traceability: []
 use_case:
+  basis: decision
   title: Reserved actor id
   scope: Example
   actors:
@@ -54,8 +56,8 @@ header:
   product: Example Product
   title: Approved without approver
   description: Approved must name an approver.
-  schema_ref: urn:ai-pdlc:templates:use-case:0.3.0
-  template_version: 0.3.0
+  schema_ref: urn:ai-pdlc:templates:use-case:0.4.0
+  template_version: 0.4.0
   status: approved
   revision: '1'
   updated_at: '2026-12-01'
@@ -64,6 +66,7 @@ header:
   approver: null
   traceability: []
 use_case:
+  basis: decision
   title: Approved without approver
   scope: Example
   actors:
@@ -97,8 +100,8 @@ header:
   product: Example Product
   title: Unknown field
   description: Additional properties are rejected.
-  schema_ref: urn:ai-pdlc:templates:use-case:0.3.0
-  template_version: 0.3.0
+  schema_ref: urn:ai-pdlc:templates:use-case:0.4.0
+  template_version: 0.4.0
   status: draft
   revision: '1'
   updated_at: '2026-12-01'
@@ -107,6 +110,7 @@ header:
   approver: null
   traceability: []
 use_case:
+  basis: decision
   title: Unknown field
   scope: Example
   unexpected: true
@@ -141,8 +145,8 @@ header:
   product: Example Product
   title: Ambiguous ending
   description: Ending must resume or finish, not both.
-  schema_ref: urn:ai-pdlc:templates:use-case:0.3.0
-  template_version: 0.3.0
+  schema_ref: urn:ai-pdlc:templates:use-case:0.4.0
+  template_version: 0.4.0
   status: draft
   revision: '1'
   updated_at: '2026-12-01'
@@ -151,6 +155,7 @@ header:
   approver: null
   traceability: []
 use_case:
+  basis: decision
   title: Ambiguous ending
   scope: Example
   actors:
@@ -193,8 +198,8 @@ header:
   product: Example Product
   title: Duplicate id
   description: Local ids must stay unique.
-  schema_ref: urn:ai-pdlc:templates:use-case:0.3.0
-  template_version: 0.3.0
+  schema_ref: urn:ai-pdlc:templates:use-case:0.4.0
+  template_version: 0.4.0
   status: draft
   revision: '1'
   updated_at: '2026-12-01'
@@ -203,6 +208,7 @@ header:
   approver: null
   traceability: []
 use_case:
+  basis: decision
   title: Duplicate id
   scope: Example
   actors:
@@ -228,6 +234,7 @@ use_case:
   open_issues: []
 ---
 # INVALID-6 · L2 UC-REVIEWER — author and approver must differ.
+# Expected: UC-REVIEWER error; UC-OPEN-ISSUES pass.
 header:
   artifact_type: use_case
   artifact_id: UC-BAD6
@@ -235,8 +242,8 @@ header:
   product: Example Product
   title: Self-approved
   description: Author must not approve own work.
-  schema_ref: urn:ai-pdlc:templates:use-case:0.3.0
-  template_version: 0.3.0
+  schema_ref: urn:ai-pdlc:templates:use-case:0.4.0
+  template_version: 0.4.0
   status: approved
   revision: '1'
   updated_at: '2026-12-01'
@@ -245,6 +252,7 @@ header:
   approver: same-person
   traceability: []
 use_case:
+  basis: decision
   title: Self-approved
   scope: Example
   actors:
@@ -278,8 +286,8 @@ header:
   product: Example Product
   title: Unknown performer
   description: Steps name known actors.
-  schema_ref: urn:ai-pdlc:templates:use-case:0.3.0
-  template_version: 0.3.0
+  schema_ref: urn:ai-pdlc:templates:use-case:0.4.0
+  template_version: 0.4.0
   status: draft
   revision: '1'
   updated_at: '2026-12-01'
@@ -288,6 +296,7 @@ header:
   approver: null
   traceability: []
 use_case:
+  basis: decision
   title: Unknown performer
   scope: Example
   actors:
@@ -321,8 +330,8 @@ header:
   product: Example Product
   title: Unknown postcondition
   description: Flows name existing postconditions.
-  schema_ref: urn:ai-pdlc:templates:use-case:0.3.0
-  template_version: 0.3.0
+  schema_ref: urn:ai-pdlc:templates:use-case:0.4.0
+  template_version: 0.4.0
   status: draft
   revision: '1'
   updated_at: '2026-12-01'
@@ -331,6 +340,7 @@ header:
   approver: null
   traceability: []
 use_case:
+  basis: decision
   title: Unknown postcondition
   scope: Example
   actors:
@@ -357,6 +367,7 @@ use_case:
 
 ---
 # INVALID-9 · L2 UC-OPEN-ISSUES — a null field must carry an attached question.
+# Expected: UC-REVIEWER pass (no approval); UC-OPEN-ISSUES error, not incomplete.
 header:
   artifact_type: use_case
   artifact_id: UC-BAD9
@@ -364,8 +375,8 @@ header:
   product: Example Product
   title: Unrecorded unknown
   description: Unknowns need a question.
-  schema_ref: urn:ai-pdlc:templates:use-case:0.3.0
-  template_version: 0.3.0
+  schema_ref: urn:ai-pdlc:templates:use-case:0.4.0
+  template_version: 0.4.0
   status: draft
   revision: '1'
   updated_at: '2026-12-01'
@@ -374,6 +385,7 @@ header:
   approver: null
   traceability: []
 use_case:
+  basis: decision
   title: Unrecorded unknown
   scope: Example
   actors:
@@ -390,6 +402,532 @@ use_case:
     - id: STEP-1
       actor: system
       action: Do something.
+    postconditions:
+    - POST-1
+  alternative_flows: []
+  postconditions:
+  - id: POST-1
+    text: Done.
+  open_issues: []
+
+---
+# INVALID-10 · L2 UC-OPEN-ISSUES — the question's target element does not exist.
+# Expected: UC-REVIEWER pass (no approval); UC-OPEN-ISSUES error, not incomplete.
+header:
+  artifact_type: use_case
+  artifact_id: UC-BAD10
+  family: scenario
+  product: Example Product
+  title: Unknown question target
+  description: Questions must reference existing elements.
+  schema_ref: urn:ai-pdlc:templates:use-case:0.4.0
+  template_version: 0.4.0
+  status: draft
+  revision: '1'
+  updated_at: '2026-12-01'
+  producer: synthetic-example
+  author: example-author
+  approver: null
+  traceability: []
+use_case:
+  basis: decision
+  title: Unknown question target
+  scope: Example
+  actors:
+  - id: ACT-1
+    name: User
+    role: primary
+  trigger:
+    id: TR-1
+    text: Something happens.
+  preconditions: []
+  main_flow:
+    id: FLOW-MAIN
+    steps:
+    - id: STEP-1
+      actor: system
+      action: Display acknowledgement.
+    postconditions:
+    - POST-1
+  alternative_flows: []
+  postconditions:
+  - id: POST-1
+    text: Acknowledgement is displayed.
+  open_issues:
+  - id: Q-TARGET
+    element_id: STEP-MISSING
+    field: action
+    question: What should this step display?
+
+---
+# INVALID-11 · L2 UC-OPEN-ISSUES — the target exists, but the question's field does not.
+# Expected: UC-REVIEWER pass (no approval); UC-OPEN-ISSUES error, not incomplete.
+header:
+  artifact_type: use_case
+  artifact_id: UC-BAD11
+  family: scenario
+  product: Example Product
+  title: Unknown question field
+  description: Question field paths must resolve within their target elements.
+  schema_ref: urn:ai-pdlc:templates:use-case:0.4.0
+  template_version: 0.4.0
+  status: draft
+  revision: '1'
+  updated_at: '2026-12-01'
+  producer: synthetic-example
+  author: example-author
+  approver: null
+  traceability: []
+use_case:
+  basis: decision
+  title: Unknown question field
+  scope: Example
+  actors:
+  - id: ACT-1
+    name: User
+    role: primary
+  trigger:
+    id: TR-1
+    text: Something happens.
+  preconditions: []
+  main_flow:
+    id: FLOW-MAIN
+    steps:
+    - id: STEP-1
+      actor: system
+      action: Display acknowledgement.
+    postconditions:
+    - POST-1
+  alternative_flows: []
+  postconditions:
+  - id: POST-1
+    text: Acknowledgement is displayed.
+  open_issues:
+  - id: Q-FIELD
+    element_id: STEP-1
+    field: missing_action
+    question: What should this step display?
+
+---
+# INVALID-12 - UC-BRANCH error: MISSING-STEP is absent from the complete step collection.
+header:
+  artifact_type: use_case
+  artifact_id: UC-BAD12
+  family: scenario
+  product: Example Product
+  title: Unknown branch target
+  description: Unknown branch target.
+  schema_ref: urn:ai-pdlc:templates:use-case:0.4.0
+  template_version: 0.4.0
+  status: draft
+  revision: '1'
+  updated_at: '2026-12-01'
+  producer: synthetic-example
+  author: example-author
+  approver: null
+  traceability: []
+use_case:
+  basis: decision
+  title: Unknown branch target
+  scope: Example
+  actors:
+  - id: ACT-USER
+    name: Reserved
+    role: primary
+  trigger:
+    id: TR-1
+    text: Something happens.
+  preconditions: []
+  main_flow:
+    id: FLOW-MAIN
+    steps:
+    - id: STEP-1
+      actor: system
+      action: Do something.
+    postconditions:
+    - POST-1
+  alternative_flows:
+  - id: ALT-1
+    branches_from:
+    - MISSING-STEP
+    condition: The request is rejected.
+    steps:
+    - id: ALT-STEP
+      actor: system
+      action: Report the rejection.
+    ending:
+      postconditions:
+      - POST-1
+  postconditions:
+  - id: POST-1
+    text: Done.
+  open_issues: []
+
+---
+# INVALID-13 - UC-RETURN error: MISSING-STEP is absent from the complete step collection.
+header:
+  artifact_type: use_case
+  artifact_id: UC-BAD13
+  family: scenario
+  product: Example Product
+  title: Unknown return target
+  description: Unknown return target.
+  schema_ref: urn:ai-pdlc:templates:use-case:0.4.0
+  template_version: 0.4.0
+  status: draft
+  revision: '1'
+  updated_at: '2026-12-01'
+  producer: synthetic-example
+  author: example-author
+  approver: null
+  traceability: []
+use_case:
+  basis: decision
+  title: Unknown return target
+  scope: Example
+  actors:
+  - id: ACT-USER
+    name: Reserved
+    role: primary
+  trigger:
+    id: TR-1
+    text: Something happens.
+  preconditions: []
+  main_flow:
+    id: FLOW-MAIN
+    steps:
+    - id: STEP-1
+      actor: system
+      action: Do something.
+    postconditions:
+    - POST-1
+  alternative_flows:
+  - id: ALT-1
+    branches_from:
+    - STEP-1
+    condition: The request is rejected.
+    steps:
+    - id: ALT-STEP
+      actor: system
+      action: Report the rejection.
+    ending:
+      resumes_at: MISSING-STEP
+  postconditions:
+  - id: POST-1
+    text: Done.
+  open_issues: []
+
+---
+# INVALID-14 - UC-LINK-SOURCE error: from does not identify a local element.
+header:
+  artifact_type: use_case
+  artifact_id: UC-BAD14
+  family: scenario
+  product: Example Product
+  title: Unknown trace source
+  description: Unknown trace source.
+  schema_ref: urn:ai-pdlc:templates:use-case:0.4.0
+  template_version: 0.4.0
+  status: draft
+  revision: '1'
+  updated_at: '2026-12-01'
+  producer: synthetic-example
+  author: example-author
+  approver: null
+  traceability:
+  - relation: derived_from
+    artifact_id: SRC-EXAMPLE
+    revision: '1'
+    from: MISSING-ELEMENT
+use_case:
+  basis: decision
+  title: Unknown trace source
+  scope: Example
+  actors:
+  - id: ACT-USER
+    name: Reserved
+    role: primary
+  trigger:
+    id: TR-1
+    text: Something happens.
+  preconditions: []
+  main_flow:
+    id: FLOW-MAIN
+    steps:
+    - id: STEP-1
+      actor: system
+      action: Do something.
+    postconditions:
+    - POST-1
+  alternative_flows: []
+  postconditions:
+  - id: POST-1
+    text: Done.
+  open_issues: []
+
+---
+# INVALID-15 - UC-LINK-UNIQUE error: identical tuples, both with omitted element_id.
+header:
+  artifact_type: use_case
+  artifact_id: UC-BAD15
+  family: scenario
+  product: Example Product
+  title: Duplicate trace
+  description: Duplicate trace.
+  schema_ref: urn:ai-pdlc:templates:use-case:0.4.0
+  template_version: 0.4.0
+  status: draft
+  revision: '1'
+  updated_at: '2026-12-01'
+  producer: synthetic-example
+  author: example-author
+  approver: null
+  traceability:
+  - relation: derived_from
+    artifact_id: SRC-EXAMPLE
+    revision: '1'
+    from: STEP-1
+  - relation: derived_from
+    artifact_id: SRC-EXAMPLE
+    revision: '1'
+    from: STEP-1
+use_case:
+  basis: decision
+  title: Duplicate trace
+  scope: Example
+  actors:
+  - id: ACT-USER
+    name: Reserved
+    role: primary
+  trigger:
+    id: TR-1
+    text: Something happens.
+  preconditions: []
+  main_flow:
+    id: FLOW-MAIN
+    steps:
+    - id: STEP-1
+      actor: system
+      action: Do something.
+    postconditions:
+    - POST-1
+  alternative_flows: []
+  postconditions:
+  - id: POST-1
+    text: Done.
+  open_issues: []
+
+---
+# INVALID-16 - UC-FLOW-REACHABILITY error: ALT-1 attaches only to itself; all IDs resolve.
+header:
+  artifact_type: use_case
+  artifact_id: UC-BAD16
+  family: scenario
+  product: Example Product
+  title: Disconnected self-cycle
+  description: Disconnected self-cycle.
+  schema_ref: urn:ai-pdlc:templates:use-case:0.4.0
+  template_version: 0.4.0
+  status: draft
+  revision: '1'
+  updated_at: '2026-12-01'
+  producer: synthetic-example
+  author: example-author
+  approver: null
+  traceability: []
+use_case:
+  basis: decision
+  title: Disconnected self-cycle
+  scope: Example
+  actors:
+  - id: ACT-USER
+    name: Reserved
+    role: primary
+  trigger:
+    id: TR-1
+    text: Something happens.
+  preconditions: []
+  main_flow:
+    id: FLOW-MAIN
+    steps:
+    - id: STEP-1
+      actor: system
+      action: Do something.
+    postconditions:
+    - POST-1
+  alternative_flows:
+  - id: ALT-1
+    branches_from:
+    - ALT-STEP
+    condition: The request is rejected.
+    steps:
+    - id: ALT-STEP
+      actor: system
+      action: Report the rejection.
+    ending:
+      postconditions:
+      - POST-1
+  postconditions:
+  - id: POST-1
+    text: Done.
+  open_issues: []
+
+---
+# INVALID-17 - UC-FLOW-REACHABILITY error: ALT-1 and ALT-2 reach each other and return to main, but main cannot reach them.
+header:
+  artifact_type: use_case
+  artifact_id: UC-BAD17
+  family: scenario
+  product: Example Product
+  title: Disconnected two-group cycle
+  description: Disconnected two-group cycle.
+  schema_ref: urn:ai-pdlc:templates:use-case:0.4.0
+  template_version: 0.4.0
+  status: draft
+  revision: '1'
+  updated_at: '2026-12-01'
+  producer: synthetic-example
+  author: example-author
+  approver: null
+  traceability: []
+use_case:
+  basis: decision
+  title: Disconnected two-group cycle
+  scope: Example
+  actors:
+  - id: ACT-USER
+    name: Reserved
+    role: primary
+  trigger:
+    id: TR-1
+    text: Something happens.
+  preconditions: []
+  main_flow:
+    id: FLOW-MAIN
+    steps:
+    - id: STEP-1
+      actor: system
+      action: Do something.
+    postconditions:
+    - POST-1
+  alternative_flows:
+  - id: ALT-1
+    branches_from:
+    - ALT-STEP-2
+    condition: The request is rejected.
+    steps:
+    - id: ALT-STEP-1
+      actor: system
+      action: Report the rejection.
+    ending:
+      resumes_at: STEP-1
+  - id: ALT-2
+    branches_from:
+    - ALT-STEP-1
+    condition: The request is rejected.
+    steps:
+    - id: ALT-STEP-2
+      actor: system
+      action: Report the rejection.
+    ending:
+      resumes_at: STEP-1
+  postconditions:
+  - id: POST-1
+    text: Done.
+  open_issues: []
+
+---
+# INVALID-18 - UC-FLOW-REACHABILITY error: UNKNOWN-STEP can belong only to ALT-1, whose members are unknown; it cannot belong to the fully known main flow. UC-BRANCH and UC-OPEN-ISSUES incomplete.
+header:
+  artifact_type: use_case
+  artifact_id: UC-BAD18
+  family: scenario
+  product: Example Product
+  title: Unknown members do not connect to main
+  description: Unknown members do not connect to main.
+  schema_ref: urn:ai-pdlc:templates:use-case:0.4.0
+  template_version: 0.4.0
+  status: draft
+  revision: '1'
+  updated_at: '2026-12-01'
+  producer: synthetic-example
+  author: example-author
+  approver: null
+  traceability: []
+use_case:
+  basis: decision
+  title: Unknown members do not connect to main
+  scope: Example
+  actors:
+  - id: ACT-USER
+    name: Reserved
+    role: primary
+  trigger:
+    id: TR-1
+    text: Something happens.
+  preconditions: []
+  main_flow:
+    id: FLOW-MAIN
+    steps:
+    - id: STEP-1
+      actor: system
+      action: Do something.
+    postconditions:
+    - POST-1
+  alternative_flows:
+  - id: ALT-1
+    branches_from:
+    - UNKNOWN-STEP
+    condition: The request is rejected.
+    steps: null
+    ending:
+      postconditions:
+      - POST-1
+  postconditions:
+  - id: POST-1
+    text: Done.
+  open_issues:
+  - id: Q-STEPS
+    element_id: ALT-1
+    field: steps
+    question: Which actions occur in this alternative?
+
+---
+# INVALID-19 - L1 error: an exact seed marker is not filled content; L2 must not run.
+header:
+  artifact_type: use_case
+  artifact_id: UC-BAD19
+  family: scenario
+  product: Example Product
+  title: Unreplaced seed marker
+  description: Unreplaced seed marker.
+  schema_ref: urn:ai-pdlc:templates:use-case:0.4.0
+  template_version: 0.4.0
+  status: draft
+  revision: '1'
+  updated_at: '2026-12-01'
+  producer: synthetic-example
+  author: example-author
+  approver: null
+  traceability: []
+use_case:
+  basis: decision
+  title: Unreplaced seed marker
+  scope: Example
+  actors:
+  - id: ACT-USER
+    name: Reserved
+    role: primary
+  trigger:
+    id: TR-1
+    text: Something happens.
+  preconditions: []
+  main_flow:
+    id: FLOW-MAIN
+    steps:
+    - id: STEP-1
+      actor: system
+      action: '{{observable_action}}'
     postconditions:
     - POST-1
   alternative_flows: []

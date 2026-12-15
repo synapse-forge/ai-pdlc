@@ -1,0 +1,51 @@
+{
+  "header": {
+    "artifact_type": "data_schema",
+    "artifact_id": "ART-1001",
+    "family": "catalog",
+    "product": "Example",
+    "title": "Data Schema example",
+    "description": "Native structural data contract with stable trace bindings.",
+    "schema_ref": "urn:ai-pdlc:templates:data-schema:0.1.0",
+    "template_version": "0.1.0",
+    "status": "draft",
+    "revision": "1",
+    "updated_at": "2026-12-15",
+    "producer": "requirements",
+    "author": "example-author",
+    "approver": null,
+    "traceability": [
+      {
+        "from": "DATA-1",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      },
+      {
+        "from": "FIELD-1",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      }
+    ]
+  },
+  "data_schema": {
+    "scope": "Native structural data contract with stable trace bindings.",
+    "format": "json-schema/2020-12",
+    "content": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"reservationId\": {\n      \"type\": \"string\",\n      \"minLength\": 1\n    }\n  },\n  \"required\": [\n    \"reservationId\"\n  ],\n  \"additionalProperties\": false\n}",
+    "bindings": [
+      {
+        "id": "DATA-1",
+        "locator": ""
+      },
+      {
+        "id": "FIELD-1",
+        "locator": "/properties/reservationId"
+      }
+    ],
+    "open_issues": [],
+    "basis": "decision"
+  }
+}

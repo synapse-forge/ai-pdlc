@@ -1,5 +1,7 @@
 # Roadmap
 
+> Planned capabilities — not current operating rules.
+
 ## Document templates
 
 - **Glossary** — Catalog template for canonical terms, meanings, permitted names, and links to related concepts. *Value:* one shared vocabulary, so terminology stays consistent across every document.
@@ -8,12 +10,15 @@
 - **Risk / Validation** — Catalog template recording a risk or testable assumption, consequences, verification method, evidence, and possible responses. *Value:* validation evidence and risks are structured and linkable to the register.
 - **Roadmap / Delivery Plan** — Catalog template for planned outcomes, stages, dependencies, estimates, and references to requirements or ideas. *Value:* delivery plans (including this roadmap) become structured and traceable.
 - **Project Context** — Guide/Overview template with six blocks: problem/purpose, users/value, goals/success criteria, product boundaries, key constraints, current work context. *Value:* one consolidated brief so agents understand purpose and boundaries without reading whole documents.
+- **Tone Guide** — Guide/Overview template for shared voice, writing rules, situational tone, and examples. *Value:* consistent product language across content and interface text.
+- **Narrative Guide** — Guide/Overview template for narrative composition, pacing, transitions, and text constraints, with examples and references to shared tone rules. *Value:* consistent narrative structure without duplicating tone definitions.
 - **System Message and Notification** — Separate catalog templates for immediate in-app feedback versus event-based notifications, each with its own schema. *Value:* distinct contracts so display text and delivered messages are not conflated.
 - **User Story + Acceptance Criteria** — Task template embedding observable acceptance conditions with stable IDs linked to canonical requirements. *Value:* the smallest bounded change unit with directly testable completion.
 - **Gherkin Tests** — Behavioral check format referencing acceptance-criterion and requirement IDs. *Value:* executable behavior checks that produce completion evidence.
 - **Interface Contract** — Templates reusing OpenAPI (HTTP) and AsyncAPI (messaging) instead of a custom format. *Value:* native, machine-checkable interfaces validated against standard contracts.
 - **Data Schema** — JSON Schema-based template for concrete structures, field types, required fields, and allowed values, linked to Domain Model and requirements. *Value:* data definitions validated and reused across code and contracts.
 - **Domain Model** — Schema for entities, fields, relationships, states, transitions, and invariants, referencing business policies. *Value:* one authorized model of domain structure and behavior.
+- **Design Tokens** — DTCG format for typed design values and aliases, validated against its native contract. *Value:* reusable, consistent design values across UI components and layouts.
 - **UI Component** — Catalog template for anatomy, properties, variants, states, events, and accessibility behavior. *Value:* reusable UI behavior definitions with shared quality references.
 - **UI Layout and Navigation Specification** — Layout model schema and navigation map schema (routes, transitions, back navigation, deep links, state restoration). *Value:* composition and routing defined once and linked to Use Cases and access policies.
 - **User Journey and Use Case** — Scenario-family templates for the end-to-end experience and system behavior including alternative and error flows. *Value:* behavior and flows traced to specification requirements.
@@ -22,9 +27,9 @@
 
 ## Cross-cutting mechanisms
 
-- **Template library** — Shared metadata, IDs, typed references, readiness checks, and explicit distinctions between observed behavior, approved requirements, and proposals, with source versions and currency. Extend Template Rules to support native templates and schemas with pinned validators before implementing DMN support. *Value:* interoperable contracts that preserve evidence status and support established formats.
-- **Shared business calculations (FEEL)** — Optional deterministic linter for FEEL blocks in Metrics and Scoped Specifications: JSON Schema inputs, pinned FEEL/engine versions, example checks, rounding rules; one owner per calculation. *Value:* reusable, verifiable business calculations without duplicated formulas.
-- **Decision tables (DMN)** — Optional deterministic linter for Scoped Specification `.dmn` companions: file/decision-ID references, shared revision, pinned local XSD/validators, hit policies, applicable gaps/overlaps, example checks, explicit unsupported checks. *Value:* machine-checkable decision rules without duplicating them in YAML.
+- **Template library** — Shared metadata, IDs, typed references, readiness checks, and explicit distinctions between observed behavior, approved requirements, and proposals, with source versions and currency. Native formats use package-declared profiles and pinned validators; unsupported profiles remain explicit gaps. *Value:* interoperable contracts that preserve evidence status and support established formats.
+- **Shared business calculations (FEEL)** — Optional deterministic linter for FEEL blocks in packages that explicitly support them: JSON Schema inputs, pinned FEEL/engine versions, example checks, rounding rules; one owner per calculation. The bounded initial profile is documented in [Business Logic](templates/BUSINESS-LOGIC.md); full FEEL and rounding remain outside it. *Value:* reusable, verifiable business calculations without duplicated formulas.
+- **Decision tables (DMN)** — Optional deterministic linter for `.dmn` companions of the canonical owning document: file/decision-ID references, shared revision, pinned local XSD/validators, hit policies, applicable gaps/overlaps, example checks, explicit unsupported checks. The initial implementation supports DMN 1.1 UNIQUE/FIRST tables and finite-domain coverage; broader profiles remain pending. *Value:* machine-checkable decision rules without duplicating them in YAML.
 - **Semantic review (L4)** — Independent review of fidelity, purpose/value, clarity, consistency, sufficiency, verifiability, and feasibility against recorded scope and versions before baseline approval. Agreement between code and tests does not establish correct business requirements. *Value:* reviewed meaning and intent before accepting documentation as authoritative.
 - **Canonical ownership and reference integrity** — Rules for one owner per definition with stable IDs, plus validators for unique IDs and resolvable links (owner index derived from definitions). *Value:* prevents competing duplicates and dangling references.
 - **Canonical storage** — Keep approved requirements, specifications, and ADRs in versioned project files; maintain `projection/` as a rebuildable view and `workspace/` as persistent proposals, approvals, and verification evidence. Preserve authoritative records and stable IDs across rebuilds. *Value:* regenerating views cannot erase approved knowledge or decisions.
@@ -43,3 +48,4 @@
 ## Coverage still to define
 
 - **Coverage contracts (Data, external interfaces/integrations, quality, i18n/l10n, analysis models)** — Define required content and document forms for the remaining areas, keyed to Domain Model, Data Schema, Interface Contract, and scoped specifications. *Value:* remaining domain surfaces get defined, with gaps explicitly tracked.
+- **Validation levels review** — Further review validation levels L0–L4: scope, boundaries, required checks, and coverage gaps. *Value:* clear validation responsibilities and consistent coverage across levels.

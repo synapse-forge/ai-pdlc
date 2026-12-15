@@ -1,0 +1,73 @@
+{
+  "header": {
+    "artifact_type": "metric",
+    "artifact_id": "ART-1001",
+    "family": "catalog",
+    "product": "Example",
+    "title": "Metric example",
+    "description": "Measurement definitions, inputs and calculation semantics; targets and observed results remain distinct.",
+    "schema_ref": "urn:ai-pdlc:templates:metric:0.2.0",
+    "template_version": "0.2.0",
+    "status": "draft",
+    "revision": "1",
+    "updated_at": "2026-12-15",
+    "producer": "product-strategy",
+    "author": "example-author",
+    "approver": null,
+    "traceability": [
+      {
+        "from": "MET-1",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      },
+      {
+        "from": "IN-1",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      },
+      {
+        "from": "IN-2",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      }
+    ]
+  },
+  "metric": {
+    "scope": "Reservation service outcomes",
+    "metrics": [
+      {
+        "id": "MET-1",
+        "name": "Completion rate",
+        "purpose": "Measure completed attempts.",
+        "unit": "percent",
+        "population": "Reservation attempts started in the reporting month",
+        "time_window": "Calendar month in UTC",
+        "inputs": [
+          {
+            "id": "IN-1",
+            "name": "completed",
+            "meaning": "Completed attempts from the same population",
+            "unit": "count"
+          },
+          {
+            "id": "IN-2",
+            "name": "started",
+            "meaning": "Started attempts",
+            "unit": "count"
+          }
+        ],
+        "calculation": "100 * completed / started",
+        "precision_and_missing_data": "Round once to one decimal place; no value when started is zero.",
+        "basis": "decision"
+      }
+    ],
+    "open_issues": [],
+    "basis": "decision"
+  }
+}

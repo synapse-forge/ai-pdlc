@@ -1,0 +1,38 @@
+# Optional business logic
+
+This shared contract is used only by packages declaring `x-ai-pdlc-business-logic: 0.1.0`. It adds representations and deterministic checks, not a pod or a required document type. Metric 0.2.0 supports it in `calculation`; Scoped Specification 0.3.0 supports it in requirement `text`. Other packages must explicitly adopt the contract before using it.
+
+## Selection and ownership
+
+Use S-FEEL for a calculation whose inputs and arithmetic are known. Use a DMN table for combinations of conditions selecting an output. The owning agent proposes the representation; L4 checks fidelity to the source. Keep prose when it is sufficient. Preserve the existing requirement/metric ID when only its representation changes. Reuse an existing canonical owner by reference; do not copy a formula or decision into each consumer.
+
+Replace the authoritative prose calculation/rule with the structured representation. Keep purpose, applicability, units, population and verification in the owning package. Do not retain a competing prose definition of table rows. Missing thresholds, input meaning, rounding or rule priority become exact open issues under the existing risk and gate process. Do not select FIRST merely to hide conflicting rules. A passing engine check does not approve the requirement.
+
+## Contract and model exchange
+
+The shared [schema](../schemas/business-logic.schema.json) defines `format`, JSON-text `input_schema` and `output_schema`, and independently supported `examples` with stable IDs. JSON contracts use Draft 2020-12; the executable profile supports closed flat objects and explicitly typed scalar values, enum/const, numeric bounds and string length. Inputs are required; nullable inputs explicitly include `null` in their type. Units/meaning belong in schema descriptions and the owner's existing fields; dimensional correctness is an L4 check. Native JSON text preserves a literal example `null` without treating it as an unanswered documentation field.
+
+- `feel/1.1-simple`: standard S-FEEL expression text. This profile supports scalar literals, simple declared input names, arithmetic `+ - * /`, parentheses, equality `= !=` and numeric comparisons `< <= > >=`. Equality supports matching scalar types and null; cross-type equality and ordered comparisons involving null or non-numbers return `incomplete`, including in table conditions. Full FEEL control expressions, functions, dates, nested paths and specialized mathematics are unsupported. Arithmetic with null, division by zero, non-terminating division, rounding and loss of numeric precision return `incomplete`. Inputs, literals and intermediate values are bounded to 15 significant decimal digits; this is not Decimal128 conformance. Define a supported precondition/domain or retain the limitation; never invent rounding.
+- `dmn/1.1-table`: native DMN 1.1 XML, one decision table, explicit UNIQUE or FIRST hit policy, direct scalar input columns, constant unary tests and constant scalar outputs. Imports, decision dependencies, extensions, other hit policies and newer DMN namespaces return `incomplete`. Every decision and rule has an XML ID and exactly one framework `bindings` entry (`id`, `locator`). The decision's `requiredInput` references resolve to the declared inputs.
+
+For new/changed DMN, the **model response only** supplies `content` with the XML instead of `file`/`digest`. The runtime assigns a basename containing artifact ID, owning element ID and content hash, writes the immutable `.dmn` beside canonical YAML, and stores only `file`/`digest`/`decision_id` in YAML. Unchanged responses reuse the exact offered file/hash. The input request includes retained companion text and its pin within the context budget. XML IDs are native locators; the runtime allocates only framework IDs. Reuse both when logical elements are unchanged.
+
+Start native XML from [DMN-TEMPLATE.dmn](DMN-TEMPLATE.dmn), included in the agent input. Fill placeholders from evidence; repeat input declarations/references/columns and corresponding row cells together, outputs with corresponding output cells, and rules as needed. Escape XML text/attributes. Every rule has one cell per declared column. Bind the decision and each rule to stable framework IDs. The skeleton supplies syntax, not missing business facts or a default hit policy.
+
+The owner's revision covers its companion hash. Historical revisions retain their files; identical bytes can be reused by later revisions of that owner. Approval candidates refer to those same retained bytes. Projection copies YAML and companions verbatim and cannot become a second editable definition.
+
+## Checks and boundaries
+
+L1 validates the shared contract. L2 runs the pinned local adapter: parses expressions, rejects undeclared inputs, checks supplied input/output examples, validates DMN against the packaged official 1.1 XSD, resolves IDs and checks the supported execution profile. Schema validation alone is not model conformance. An unsupported or unavailable check is `incomplete`; a demonstrated mismatch or malformed supported representation is `error`.
+
+DMN `coverage: complete` exhaustively evaluates the explicit finite enum/const input domain, up to 4096 combinations and 128 rules. No matching rule is a gap; multiple matches violate UNIQUE but are permitted by FIRST. Output contracts are checked for every combination. Other domains and `coverage: examples` remain `incomplete` for whole-domain coverage. Do not invent finite domains just to obtain pass. FEEL examples establish only the listed outcomes, not a proof over all inputs.
+
+Examples and bindings require outgoing source traces under the owning package's checks. L3 verifies exact retained sources, target revisions and companion digests; consumers address the owner or a bound rule. L4 independently checks translation, applicability, units, missing/zero/boundary cases, hit-policy intent and the provenance of expected examples. Expected results generated by the same expression are not independent evidence. Existing risk/gate rules determine required review and downstream use; representation selection creates no automatic risk class.
+
+The adapter runs in a bounded local subprocess with no user functions, imports or network retrieval. It records exact Node/dependency/source fingerprints; changed bytes invalidate cached checks. XML DTD/entities and file traversal are rejected. Limits: 128 KiB XML, 4096 characters/512 AST nodes per expression, 128 examples, 10 seconds/96 MiB Node heap per block. Resource exhaustion is `incomplete`.
+
+## Runtime and standards
+
+Use Node 24.19.0. Install Python dependencies from `tooling/requirements.txt` and run `npm ci --ignore-scripts --no-audit --no-fund` in `tooling/`. Versions and package integrity are fixed by `package-lock.json`. `@hbtgmbh/dmn-eval-js` 1.5.0 supplies the expression/table engine. Its `dmn-moddle` dependency is explicitly overridden to 7.0.0: the original parser's transitive `tiny-stack` dependency is BSD, while the pinned replacement tree is MIT. Compatibility is covered by the adapter tests. This is a bounded integration of an older engine, not full/current DMN conformance.
+
+Standards: [OMG DMN 1.1 and normative XSD](https://www.omg.org/spec/DMN/1.1), [engine's documented support](https://github.com/HBTGmbH/dmn-eval-js), [DMN parser](https://github.com/bpmn-io/dmn-moddle). XSD comes from the pinned parser's `resources/dmn/xsd/dmn.xsd`; it is standard schema material, not a custom AI PDLC decision-table format. Native rules are never duplicated in a YAML table. Future engine/profile upgrades require new checks and explicit version migration; retained artifacts are not silently reinterpreted.

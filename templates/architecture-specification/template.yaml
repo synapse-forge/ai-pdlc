@@ -1,0 +1,59 @@
+{
+  "header": {
+    "artifact_type": "{{architecture_specification}}",
+    "artifact_id": "{{artifact_id}}",
+    "family": "{{catalog}}",
+    "product": "{{product}}",
+    "title": "{{title}}",
+    "description": "{{description}}",
+    "schema_ref": "{{urn:ai-pdlc:templates:architecture-specification:0.1.0}}",
+    "template_version": "{{0.1.0}}",
+    "status": "{{status}}",
+    "revision": "{{revision}}",
+    "updated_at": "{{updated_at}}",
+    "producer": "{{producer}}",
+    "author": "{{author}}",
+    "approver": "{{approver}}",
+    "traceability": [
+      {
+        "from": "{{local_element_id}}",
+        "relation": "{{relation}}",
+        "artifact_id": "{{target_artifact_id}}",
+        "revision": "{{target_revision}}",
+        "element_id": "{{target_element_id}}"
+      }
+    ]
+  },
+  "architecture_specification": {
+    "scope": "{{scope}}",
+    "components": [
+      {
+        "id": "{{id}}",
+        "name": "{{name}}",
+        "responsibility": "{{responsibility}}",
+        "boundary": "{{boundary}}",
+        "basis": "{{basis}}"
+      }
+    ],
+    "connections": [
+      {
+        "id": "{{id}}",
+        "source": "{{source}}",
+        "target": "{{target}}",
+        "purpose": "{{purpose}}",
+        "failure_behavior": "{{failure_behavior}}",
+        "basis": "{{basis}}"
+      }
+    ],
+    "constraints": [
+      {
+        "id": "{{id}}",
+        "statement": "{{statement}}",
+        "rationale": "{{rationale}}",
+        "basis": "{{basis}}"
+      }
+    ],
+    "open_issues": [],
+    "basis": "{{basis}}"
+  }
+}

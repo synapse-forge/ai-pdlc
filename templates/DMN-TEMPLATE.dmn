@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/DMN/20151101/dmn.xsd"
+             id="{{model_id}}" name="{{model_name}}" namespace="{{model_namespace}}">
+  <inputData id="{{input_id}}" name="{{input_name}}">
+    <variable name="{{input_name}}" typeRef="{{input_type}}"/>
+  </inputData>
+  <decision id="{{decision_id}}" name="{{decision_name}}">
+    <informationRequirement><requiredInput href="#{{input_id}}"/></informationRequirement>
+    <decisionTable id="{{table_id}}" hitPolicy="{{source_supported_hit_policy}}">
+      <input id="{{input_column_id}}">
+        <inputExpression typeRef="{{input_type}}"><text>{{input_name}}</text></inputExpression>
+      </input>
+      <output id="{{output_id}}" name="{{output_name}}" typeRef="{{output_type}}"/>
+      <rule id="{{rule_id}}">
+        <inputEntry><text>{{condition}}</text></inputEntry>
+        <outputEntry><text>{{constant_output}}</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+</definitions>

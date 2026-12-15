@@ -1,0 +1,69 @@
+{
+  "header": {
+    "artifact_type": "{{domain_model}}",
+    "artifact_id": "{{artifact_id}}",
+    "family": "{{catalog}}",
+    "product": "{{product}}",
+    "title": "{{title}}",
+    "description": "{{description}}",
+    "schema_ref": "{{urn:ai-pdlc:templates:domain-model:0.1.0}}",
+    "template_version": "{{0.1.0}}",
+    "status": "{{status}}",
+    "revision": "{{revision}}",
+    "updated_at": "{{updated_at}}",
+    "producer": "{{producer}}",
+    "author": "{{author}}",
+    "approver": "{{approver}}",
+    "traceability": [
+      {
+        "from": "{{local_element_id}}",
+        "relation": "{{relation}}",
+        "artifact_id": "{{target_artifact_id}}",
+        "revision": "{{target_revision}}",
+        "element_id": "{{target_element_id}}"
+      }
+    ]
+  },
+  "domain_model": {
+    "scope": "{{scope}}",
+    "entities": [
+      {
+        "id": "{{id}}",
+        "name": "{{name}}",
+        "meaning": "{{meaning}}",
+        "basis": "{{basis}}"
+      }
+    ],
+    "relationships": [
+      {
+        "id": "{{id}}",
+        "name": "{{name}}",
+        "source": "{{source}}",
+        "target": "{{target}}",
+        "source_cardinality": "{{source_cardinality}}",
+        "target_cardinality": "{{target_cardinality}}",
+        "meaning": "{{meaning}}",
+        "basis": "{{basis}}"
+      }
+    ],
+    "states": [
+      {
+        "id": "{{id}}",
+        "entity": "{{entity}}",
+        "name": "{{name}}",
+        "meaning": "{{meaning}}",
+        "basis": "{{basis}}"
+      }
+    ],
+    "invariants": [
+      {
+        "id": "{{id}}",
+        "entity": "{{entity}}",
+        "statement": "{{statement}}",
+        "basis": "{{basis}}"
+      }
+    ],
+    "open_issues": [],
+    "basis": "{{basis}}"
+  }
+}

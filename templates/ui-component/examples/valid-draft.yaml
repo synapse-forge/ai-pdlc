@@ -1,0 +1,107 @@
+{
+  "header": {
+    "artifact_type": "ui_component",
+    "artifact_id": "ART-1001",
+    "family": "catalog",
+    "product": "Example",
+    "title": "UI Component example",
+    "description": "Reusable component properties, states, events and accessibility behavior.",
+    "schema_ref": "urn:ai-pdlc:templates:ui-component:0.1.0",
+    "template_version": "0.1.0",
+    "status": "draft",
+    "revision": "1",
+    "updated_at": "2026-12-15",
+    "producer": "ui-ux-design",
+    "author": "example-author",
+    "approver": null,
+    "traceability": [
+      {
+        "from": "UI-1",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      },
+      {
+        "from": "PROP-1",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      },
+      {
+        "from": "UISTATE-1",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      },
+      {
+        "from": "EV-1",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      },
+      {
+        "from": "UISTATE-2",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      }
+    ]
+  },
+  "ui_component": {
+    "scope": null,
+    "components": [
+      {
+        "id": "UI-1",
+        "name": "Confirm button",
+        "purpose": "Submit a reservation request.",
+        "properties": [
+          {
+            "id": "PROP-1",
+            "name": "disabled",
+            "contract": "Boolean; true when submission is not allowed."
+          }
+        ],
+        "states": [
+          {
+            "id": "UISTATE-1",
+            "name": "disabled",
+            "presentation": "Use the shared disabled token.",
+            "interaction": "Cannot activate."
+          },
+          {
+            "id": "UISTATE-2",
+            "name": "enabled",
+            "presentation": "Use the shared actionable style.",
+            "interaction": "Accept pointer or keyboard activation."
+          }
+        ],
+        "events": [
+          {
+            "id": "EV-1",
+            "name": "activate",
+            "trigger": "Pointer or keyboard activation while enabled.",
+            "outcome": "Request submission."
+          }
+        ],
+        "accessibility": "Expose button role, accessible name and disabled state.",
+        "basis": "decision",
+        "anatomy": "A visible label inside an interactive button area.",
+        "variants": []
+      }
+    ],
+    "open_issues": [
+      {
+        "id": "Q-1001",
+        "element_id": "ART-1001",
+        "field": "scope",
+        "question": "What scope does this artifact cover?"
+      }
+    ],
+    "basis": "decision"
+  }
+}

@@ -1,0 +1,44 @@
+# Expected: L0 pass; L1 pass; L2 error (duplicate ID). L3 requires the pinned source fixture.
+header:
+  artifact_type: scoped_specification
+  artifact_id: ART-0003
+  family: scoped_specification
+  product: Example Service
+  title: Reservation retention
+  description: Retention rule for reservation audit records.
+  schema_ref: urn:ai-pdlc:templates:scoped-specification:0.3.0
+  template_version: 0.3.0
+  status: draft
+  revision: '1'
+  updated_at: '2026-12-14'
+  producer: example-producer
+  author: example-author
+  approver: null
+  traceability:
+  - from: E-0001
+    relation: derived_from
+    artifact_id: SRC-0001
+    revision: source-r1
+    element_id: E-0001
+scoped_specification:
+  scope: Reservation audit records
+  exclusions:
+  - Payment records
+  requirements:
+  - id: E-0001
+    text: Delete reservation audit records after 30 days.
+    basis: decision
+    applies_when: After the reservation is closed.
+    verification:
+      method: test
+      expected_result: After the daily retention job, records for reservations closed
+        more than 30 days ago are absent; records closed less than 30 days ago remain.
+  - id: E-0001
+    text: Delete reservation audit records after 30 days.
+    basis: decision
+    applies_when: After the reservation is closed.
+    verification:
+      method: test
+      expected_result: After the daily retention job, records for reservations closed
+        more than 30 days ago are absent; records closed less than 30 days ago remain.
+  open_issues: []

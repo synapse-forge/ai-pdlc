@@ -1,0 +1,333 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ai-pdlc:templates:scoped-specification:0.3.0",
+  "title": "Scoped Specification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "header",
+    "scoped_specification"
+  ],
+  "properties": {
+    "header": {
+      "$ref": "#/$defs/header"
+    },
+    "scoped_specification": {
+      "$ref": "#/$defs/scoped_specification"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "header": {
+            "properties": {
+              "status": {
+                "const": "approved"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "header": {
+            "properties": {
+              "approver": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "not": {
+        "pattern": "^\\{\\{[^{}]+\\}\\}$"
+      }
+    },
+    "unknown_text": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/text"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9._:-]*$",
+      "not": {
+        "const": "system"
+      },
+      "description": "Stable, case-sensitive local ID; never use array position as identity. system is reserved."
+    },
+    "revision": {
+      "$ref": "#/$defs/text",
+      "description": "Exact revision or content digest; L3 resolves it against an immutable artifact version."
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "relation",
+        "artifact_id",
+        "revision"
+      ],
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/id"
+        },
+        "relation": {
+          "enum": [
+            "derived_from",
+            "constrained_by",
+            "uses",
+            "invokes"
+          ]
+        },
+        "artifact_id": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "$ref": "#/$defs/revision"
+        },
+        "element_id": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "description": "from is a local element. derived_from: source evidence or higher-level goal; constrained_by: canonical rule or constraint; uses: term, actor, model, data, interface or message; invokes: another Use Case. Omit element_id only for a whole-artifact link. L3 resolves and checks target types. Stories, criteria, tests, design and code link back to these IDs; reverse links are derived, not copied here. Source fragments resolve through the source processing map."
+    },
+    "header": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_type",
+        "artifact_id",
+        "family",
+        "product",
+        "title",
+        "description",
+        "schema_ref",
+        "template_version",
+        "status",
+        "revision",
+        "updated_at",
+        "producer",
+        "author",
+        "approver",
+        "traceability"
+      ],
+      "properties": {
+        "artifact_type": {
+          "const": "scoped_specification"
+        },
+        "artifact_id": {
+          "$ref": "#/$defs/id"
+        },
+        "family": {
+          "const": "scoped_specification"
+        },
+        "product": {
+          "$ref": "#/$defs/text"
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "description": {
+          "$ref": "#/$defs/text"
+        },
+        "schema_ref": {
+          "const": "urn:ai-pdlc:templates:scoped-specification:0.3.0"
+        },
+        "template_version": {
+          "const": "0.3.0"
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "approved",
+            "deprecated"
+          ]
+        },
+        "revision": {
+          "$ref": "#/$defs/revision"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date"
+        },
+        "producer": {
+          "$ref": "#/$defs/text",
+          "description": "Generating agent, tool, or manual process."
+        },
+        "author": {
+          "$ref": "#/$defs/text",
+          "description": "Party responsible for the content."
+        },
+        "approver": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/text"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "traceability": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/link"
+          }
+        }
+      },
+      "description": "revision versions this canonical artifact; template_version selects the package, including schema and checks. status is document review state, not task readiness. artifact_id is unique within product. The work item records approval scope and revision; unresolved issues in its dependency scope block implementation."
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "element_id",
+        "question"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "element_id": {
+          "$ref": "#/$defs/id"
+        },
+        "field": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$",
+          "description": "Optional property path within the element, such as verification.expected_result; never array indices."
+        },
+        "question": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "description": "Unresolved question attached to an element or artifact ID. Each null requires its exact owning element and field; unknown business meaning is never filled by inference."
+    },
+    "scoped_specification": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "$ref": "#/$defs/unknown_text",
+          "description": "One bounded area of responsibility; do not collect unrelated requirements merely because they lack a specialized package."
+        },
+        "exclusions": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/text"
+          },
+          "description": "Known exclusions from this scope. Use [] when none apply; null means the boundary is unresolved and requires an open issue."
+        },
+        "requirements": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/requirement"
+          }
+        },
+        "open_issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/issue"
+          }
+        }
+      },
+      "required": [
+        "scope",
+        "exclusions",
+        "requirements",
+        "open_issues"
+      ]
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "expected_result"
+      ],
+      "properties": {
+        "method": {
+          "enum": [
+            "test",
+            "analysis",
+            "inspection",
+            "demonstration",
+            null
+          ],
+          "description": "How conformity to this requirement will be assessed; this is a plan, not evidence that verification ran."
+        },
+        "expected_result": {
+          "$ref": "#/$defs/unknown_text",
+          "description": "Observable result or decision criterion, including necessary thresholds and verification conditions. Do not invent missing values; null requires an issue at verification.expected_result."
+        }
+      },
+      "description": "L1 checks the method and result fields. L2 checks that unknowns have exact questions. L4 assesses whether the criterion is objective, sufficient and supported by evidence; nonempty text alone does not establish that."
+    },
+    "requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "text": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/unknown_text"
+            },
+            {
+              "$ref": "urn:ai-pdlc:business-logic:0.1.0#/$defs/logic"
+            }
+          ]
+        },
+        "basis": {
+          "enum": [
+            "decision",
+            "observation",
+            "hypothesis",
+            "inference",
+            null
+          ]
+        },
+        "applies_when": {
+          "$ref": "#/$defs/unknown_text",
+          "description": "Conditions and affected subjects. If known to apply without further conditions, state Throughout the declared scope. Unknown applicability is null with an exact open issue."
+        },
+        "verification": {
+          "$ref": "#/$defs/verification"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "basis",
+        "applies_when",
+        "verification"
+      ],
+      "description": "One independently verifiable requirement. text contains either prose or an explicitly supported shared FEEL/DMN representation; keep applicability, verification, stable identity and evidence."
+    }
+  },
+  "x-ai-pdlc-business-logic": "0.1.0"
+}

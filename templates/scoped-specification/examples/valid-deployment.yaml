@@ -1,0 +1,37 @@
+# Synthetic implementation constraint. Expected: L0-L2 pass; L3 needs the pinned source fixture.
+header:
+  artifact_type: scoped_specification
+  artifact_id: ART-0006
+  family: scoped_specification
+  product: Example Platform
+  title: Production deployment boundary
+  description: Required ownership of the production hosting environment.
+  schema_ref: urn:ai-pdlc:templates:scoped-specification:0.3.0
+  template_version: 0.3.0
+  status: draft
+  revision: '1'
+  updated_at: '2026-12-15'
+  producer: example-producer
+  author: example-author
+  approver: null
+  traceability:
+  - from: E-0001
+    relation: derived_from
+    artifact_id: SRC-0006
+    revision: source-r1
+    element_id: E-0001
+scoped_specification:
+  scope: Deployment targets for all production application services.
+  exclusions:
+  - Development and test environments.
+  requirements:
+  - id: E-0001
+    text: Every production application service must run in a customer-managed
+      Kubernetes cluster.
+    basis: decision
+    applies_when: Throughout the declared scope.
+    verification:
+      method: inspection
+      expected_result: Every production service in the deployment inventory has a
+        target Kubernetes cluster whose operator is the customer.
+  open_issues: []

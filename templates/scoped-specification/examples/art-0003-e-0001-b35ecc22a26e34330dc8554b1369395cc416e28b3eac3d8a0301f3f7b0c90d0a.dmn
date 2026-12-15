@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/DMN/20151101/dmn.xsd" id="model" name="Discount policy" namespace="urn:example:discount">
+  <inputData id="tierInput" name="tier"><variable name="tier" typeRef="string"/></inputData>
+  <decision id="discountDecision" name="discount">
+    <variable name="discount" typeRef="number"/>
+    <informationRequirement><requiredInput href="#tierInput"/></informationRequirement>
+    <decisionTable id="discountTable" hitPolicy="UNIQUE">
+      <input id="tierColumn"><inputExpression typeRef="string"><text>tier</text></inputExpression></input>
+      <output id="discountOutput" name="discount" typeRef="number"/>
+      <rule id="standardRule"><inputEntry><text>"standard"</text></inputEntry><outputEntry><text>0</text></outputEntry></rule>
+      <rule id="memberRule"><inputEntry><text>"member"</text></inputEntry><outputEntry><text>10</text></outputEntry></rule>
+    </decisionTable>
+  </decision>
+</definitions>

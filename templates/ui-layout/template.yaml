@@ -1,0 +1,50 @@
+{
+  "header": {
+    "artifact_type": "{{ui_layout}}",
+    "artifact_id": "{{artifact_id}}",
+    "family": "{{catalog}}",
+    "product": "{{product}}",
+    "title": "{{title}}",
+    "description": "{{description}}",
+    "schema_ref": "{{urn:ai-pdlc:templates:ui-layout:0.1.0}}",
+    "template_version": "{{0.1.0}}",
+    "status": "{{status}}",
+    "revision": "{{revision}}",
+    "updated_at": "{{updated_at}}",
+    "producer": "{{producer}}",
+    "author": "{{author}}",
+    "approver": "{{approver}}",
+    "traceability": [
+      {
+        "from": "{{local_element_id}}",
+        "relation": "{{relation}}",
+        "artifact_id": "{{target_artifact_id}}",
+        "revision": "{{target_revision}}",
+        "element_id": "{{target_element_id}}"
+      }
+    ]
+  },
+  "ui_layout": {
+    "scope": "{{scope}}",
+    "layouts": [
+      {
+        "id": "{{id}}",
+        "name": "{{name}}",
+        "purpose": "{{purpose}}",
+        "regions": [
+          {
+            "id": "{{id}}",
+            "name": "{{name}}",
+            "placement": "{{placement}}",
+            "component_usage": "{{component_usage}}"
+          }
+        ],
+        "responsive_behavior": "{{responsive_behavior}}",
+        "reading_and_focus_order": "{{reading_and_focus_order}}",
+        "basis": "{{basis}}"
+      }
+    ],
+    "open_issues": [],
+    "basis": "{{basis}}"
+  }
+}

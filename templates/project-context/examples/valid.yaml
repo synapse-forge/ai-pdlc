@@ -1,0 +1,109 @@
+{
+  "header": {
+    "artifact_type": "project_context",
+    "artifact_id": "ART-0001",
+    "family": "context_and_rationale",
+    "product": "Example Service",
+    "title": "Service purpose and boundaries",
+    "description": "Synthetic package example, not project evidence.",
+    "schema_ref": "urn:ai-pdlc:templates:project-context:0.1.0",
+    "template_version": "0.1.0",
+    "status": "draft",
+    "revision": "1",
+    "updated_at": "2026-12-14",
+    "producer": "example-producer",
+    "author": "example-author",
+    "approver": null,
+    "traceability": [
+      {
+        "from": "E-0001",
+        "relation": "derived_from",
+        "artifact_id": "SRC-0001",
+        "revision": "1",
+        "element_id": "F-0001"
+      },
+      {
+        "from": "E-0002",
+        "relation": "derived_from",
+        "artifact_id": "SRC-0001",
+        "revision": "1",
+        "element_id": "F-0002"
+      },
+      {
+        "from": "E-0003",
+        "relation": "derived_from",
+        "artifact_id": "SRC-0001",
+        "revision": "1",
+        "element_id": "F-0003"
+      },
+      {
+        "from": "E-0004",
+        "relation": "derived_from",
+        "artifact_id": "SRC-0001",
+        "revision": "1",
+        "element_id": "F-0004"
+      },
+      {
+        "from": "E-0005",
+        "relation": "derived_from",
+        "artifact_id": "SRC-0001",
+        "revision": "1",
+        "element_id": "F-0005"
+      },
+      {
+        "from": "E-0006",
+        "relation": "derived_from",
+        "artifact_id": "SRC-0001",
+        "revision": "1",
+        "element_id": "F-0006"
+      }
+    ]
+  },
+  "project_context": {
+    "problem_and_purpose": [
+      {
+        "id": "E-0001",
+        "text": "Reduce missed collection appointments.",
+        "basis": "decision"
+      }
+    ],
+    "users_and_value": [
+      {
+        "id": "E-0002",
+        "text": "Residents need a reliable collection window; operations staff need a manageable schedule.",
+        "basis": "decision"
+      }
+    ],
+    "goals_and_success_criteria": [
+      {
+        "id": "E-0003",
+        "text": "Reduce missed appointments.",
+        "basis": "decision",
+        "success_criteria": "Compare missed appointments with the agreed baseline during the pilot."
+      }
+    ],
+    "product_boundaries": [
+      {
+        "id": "E-0004",
+        "text": "Manage appointments within the service area.",
+        "basis": "decision",
+        "scope": "included"
+      }
+    ],
+    "key_constraints": [
+      {
+        "id": "E-0005",
+        "text": "Keep resident contact details private.",
+        "basis": "decision"
+      }
+    ],
+    "current_work_context": [
+      {
+        "id": "E-0006",
+        "text": "The current proposed work covers appointment booking only.",
+        "basis": "decision"
+      }
+    ],
+    "open_issues": []
+  }
+}

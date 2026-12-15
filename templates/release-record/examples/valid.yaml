@@ -1,0 +1,46 @@
+{
+  "header": {
+    "artifact_type": "release_record",
+    "artifact_id": "ART-1001",
+    "family": "catalog",
+    "product": "Example",
+    "title": "Release / Rollback Record example",
+    "description": "Versioned release or rollback intent and outcome references.",
+    "schema_ref": "urn:ai-pdlc:templates:release-record:0.1.0",
+    "template_version": "0.1.0",
+    "status": "draft",
+    "revision": "1",
+    "updated_at": "2026-12-15",
+    "producer": "release",
+    "author": "example-author",
+    "approver": null,
+    "traceability": [
+      {
+        "from": "RELREC-1",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      }
+    ]
+  },
+  "release_record": {
+    "scope": "Reservation service release evidence",
+    "records": [
+      {
+        "id": "RELREC-1",
+        "operation": "release",
+        "target_environment": "Staging",
+        "baseline": "commit:example-target",
+        "previous_baseline": "commit:example-previous",
+        "trigger": "Approved staging release request.",
+        "procedure": "Apply the approved deployment procedure.",
+        "verification": "Run linked smoke checks and retain results.",
+        "result": "planned",
+        "basis": "decision"
+      }
+    ],
+    "open_issues": [],
+    "basis": "decision"
+  }
+}

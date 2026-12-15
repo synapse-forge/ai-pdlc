@@ -1,0 +1,37 @@
+# Synthetic quality requirement. Expected: L0-L2 pass; L3 needs the pinned source fixture.
+header:
+  artifact_type: scoped_specification
+  artifact_id: ART-0005
+  family: scoped_specification
+  product: Example Search
+  title: Search response time
+  description: Response latency under the specified workload.
+  schema_ref: urn:ai-pdlc:templates:scoped-specification:0.3.0
+  template_version: 0.3.0
+  status: draft
+  revision: '1'
+  updated_at: '2026-12-15'
+  producer: example-producer
+  author: example-author
+  approver: null
+  traceability:
+  - from: E-0001
+    relation: derived_from
+    artifact_id: SRC-0005
+    revision: source-r1
+    element_id: E-0001
+scoped_specification:
+  scope: Search requests by exact record identifier.
+  exclusions:
+  - Full-text search.
+  requirements:
+  - id: E-0001
+    text: Search response latency must not exceed 200 ms at the 95th percentile.
+    basis: decision
+    applies_when: A 10-minute run at 100 requests per second, uniformly selecting
+      existing identifiers from a dataset of 100000 published records.
+    verification:
+      method: test
+      expected_result: The load test reports p95 response latency of at most 200 ms
+        under the stated conditions.
+  open_issues: []

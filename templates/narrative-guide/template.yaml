@@ -1,0 +1,50 @@
+{
+  "header": {
+    "artifact_type": "{{narrative_guide}}",
+    "artifact_id": "{{artifact_id}}",
+    "family": "{{context_and_rationale}}",
+    "product": "{{product}}",
+    "title": "{{title}}",
+    "description": "{{description}}",
+    "schema_ref": "{{urn:ai-pdlc:templates:narrative-guide:0.1.0}}",
+    "template_version": "{{0.1.0}}",
+    "status": "{{status}}",
+    "revision": "{{revision}}",
+    "updated_at": "{{updated_at}}",
+    "producer": "{{producer}}",
+    "author": "{{author}}",
+    "approver": "{{approver}}",
+    "traceability": [
+      {
+        "from": "{{local_element_id}}",
+        "relation": "{{relation}}",
+        "artifact_id": "{{target_artifact_id}}",
+        "revision": "{{target_revision}}",
+        "element_id": "{{target_element_id}}"
+      }
+    ]
+  },
+  "narrative_guide": {
+    "scope": "{{scope}}",
+    "purpose": "{{purpose}}",
+    "stages": [
+      {
+        "id": "{{id}}",
+        "purpose": "{{purpose}}",
+        "content_rule": "{{content_rule}}",
+        "transition": "{{transition}}",
+        "example": "{{example}}",
+        "basis": "{{basis}}"
+      }
+    ],
+    "constraints": [
+      {
+        "id": "{{id}}",
+        "statement": "{{statement}}",
+        "basis": "{{basis}}"
+      }
+    ],
+    "open_issues": [],
+    "basis": "{{basis}}"
+  }
+}

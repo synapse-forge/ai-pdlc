@@ -1,0 +1,64 @@
+{
+  "header": {
+    "artifact_type": "user_journey",
+    "artifact_id": "ART-1001",
+    "family": "scenario",
+    "product": "Example",
+    "title": "User Journey example",
+    "description": "Ordered user experience across touchpoints, linked to underlying system scenarios.",
+    "schema_ref": "urn:ai-pdlc:templates:user-journey:0.1.0",
+    "template_version": "0.1.0",
+    "status": "draft",
+    "revision": "1",
+    "updated_at": "2026-12-15",
+    "producer": "ui-ux-design",
+    "author": "example-author",
+    "approver": null,
+    "traceability": [
+      {
+        "from": "STAGE-1",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      },
+      {
+        "from": "STAGE-2",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      }
+    ]
+  },
+  "user_journey": {
+    "scope": "Find and reserve a resource",
+    "actor": "Requester",
+    "goal": "Secure a suitable resource",
+    "starting_condition": "The requester knows the needed time window.",
+    "experience": "proposed",
+    "stages": [
+      {
+        "id": "STAGE-1",
+        "name": "Select",
+        "action": "Compare available resources.",
+        "touchpoint": "Resource search",
+        "outcome": "A resource is selected.",
+        "pain_points": [],
+        "basis": "hypothesis"
+      },
+      {
+        "id": "STAGE-2",
+        "name": "Reserve",
+        "action": "Submit the selected time window.",
+        "touchpoint": "Reservation form",
+        "outcome": "A reservation is confirmed or rejected with a reason.",
+        "pain_points": [],
+        "basis": "hypothesis"
+      }
+    ],
+    "end_condition": "The requester knows whether the resource is reserved.",
+    "open_issues": [],
+    "basis": "hypothesis"
+  }
+}

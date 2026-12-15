@@ -1,0 +1,278 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ai-pdlc:templates:ui-layout:0.1.0:checks",
+  "title": "UI Layout 0.1.0 Checks",
+  "$comment": "Checks DSL restricted to the operations used by this package; selectors and collections are resolved by the shared preflight.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "schema_ref",
+    "execution",
+    "operations",
+    "collections",
+    "checks"
+  ],
+  "properties": {
+    "format": {
+      "const": "ai-pdlc-checks/0.3"
+    },
+    "schema_ref": {
+      "const": "urn:ai-pdlc:templates:ui-layout:0.1.0"
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order",
+        "selectors",
+        "results",
+        "configuration",
+        "scope"
+      ],
+      "properties": {
+        "order": {
+          "type": "string",
+          "minLength": 1
+        },
+        "selectors": {
+          "type": "string",
+          "minLength": 1
+        },
+        "results": {
+          "type": "string",
+          "minLength": 1
+        },
+        "configuration": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "operations": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/check/properties/operation"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minProperties": 1
+    },
+    "collections": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1
+      },
+      "minProperties": 1
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/check"
+      },
+      "minItems": 1
+    }
+  },
+  "$defs": {
+    "selector": {
+      "type": "string",
+      "minLength": 1
+    },
+    "collection_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "operation"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operation": {
+          "type": "string",
+          "enum": [
+            "unique",
+            "different",
+            "references",
+            "unique_links",
+            "documented_unknowns"
+          ]
+        },
+        "values": {
+          "$ref": "#/$defs/collection_ref"
+        },
+        "targets": {
+          "$ref": "#/$defs/collection_ref"
+        },
+        "allow": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "left": {
+          "$ref": "#/$defs/selector"
+        },
+        "right": {
+          "$ref": "#/$defs/selector"
+        },
+        "records": {
+          "$ref": "#/$defs/selector"
+        },
+        "root": {
+          "$ref": "#/$defs/selector"
+        },
+        "root_id": {
+          "$ref": "#/$defs/selector"
+        },
+        "issues": {
+          "$ref": "#/$defs/selector"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "unique"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "values"
+            ],
+            "propertyNames": {
+              "enum": [
+                "id",
+                "description",
+                "operation",
+                "values"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "different"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "left",
+              "right"
+            ],
+            "propertyNames": {
+              "enum": [
+                "id",
+                "description",
+                "operation",
+                "left",
+                "right"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "references"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "values",
+              "targets"
+            ],
+            "propertyNames": {
+              "enum": [
+                "id",
+                "description",
+                "operation",
+                "values",
+                "targets",
+                "allow"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "unique_links"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "records"
+            ],
+            "propertyNames": {
+              "enum": [
+                "id",
+                "description",
+                "operation",
+                "records"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "documented_unknowns"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "root",
+              "root_id",
+              "issues"
+            ],
+            "propertyNames": {
+              "enum": [
+                "id",
+                "description",
+                "operation",
+                "root",
+                "root_id",
+                "issues"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

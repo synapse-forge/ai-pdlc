@@ -1,0 +1,49 @@
+header:
+  artifact_type: '{{project_context}}'
+  artifact_id: '{{artifact_id}}'
+  family: '{{context_and_rationale}}'
+  product: '{{product}}'
+  title: '{{title}}'
+  description: '{{description}}'
+  schema_ref: '{{urn:ai-pdlc:templates:project-context:0.1.0}}'
+  template_version: '{{0.1.0}}'
+  status: '{{status}}'
+  revision: '{{revision}}'
+  updated_at: '{{updated_at}}'
+  producer: '{{producer}}'
+  author: '{{author}}'
+  approver: '{{approver}}'
+  traceability:
+  - from: '{{local_element_id}}'
+    relation: '{{relation}}'
+    artifact_id: '{{target_artifact_id}}'
+    revision: '{{target_revision}}'
+    element_id: '{{target_element_id}}'
+project_context:
+  problem_and_purpose:
+  - id: '{{id}}'
+    text: '{{text}}'
+    basis: '{{basis}}'
+  users_and_value:
+  - id: '{{id}}'
+    text: '{{text}}'
+    basis: '{{basis}}'
+  goals_and_success_criteria:
+  - id: '{{id}}'
+    text: '{{text}}'
+    basis: '{{basis}}'
+    success_criteria: '{{success_criteria}}'
+  product_boundaries:
+  - id: '{{id}}'
+    text: '{{text}}'
+    basis: '{{basis}}'
+    scope: '{{scope}}'
+  key_constraints:
+  - id: '{{id}}'
+    text: '{{text}}'
+    basis: '{{basis}}'
+  current_work_context:
+  - id: '{{id}}'
+    text: '{{text}}'
+    basis: '{{basis}}'
+  open_issues: []

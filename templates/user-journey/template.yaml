@@ -1,0 +1,48 @@
+{
+  "header": {
+    "artifact_type": "{{user_journey}}",
+    "artifact_id": "{{artifact_id}}",
+    "family": "{{scenario}}",
+    "product": "{{product}}",
+    "title": "{{title}}",
+    "description": "{{description}}",
+    "schema_ref": "{{urn:ai-pdlc:templates:user-journey:0.1.0}}",
+    "template_version": "{{0.1.0}}",
+    "status": "{{status}}",
+    "revision": "{{revision}}",
+    "updated_at": "{{updated_at}}",
+    "producer": "{{producer}}",
+    "author": "{{author}}",
+    "approver": "{{approver}}",
+    "traceability": [
+      {
+        "from": "{{local_element_id}}",
+        "relation": "{{relation}}",
+        "artifact_id": "{{target_artifact_id}}",
+        "revision": "{{target_revision}}",
+        "element_id": "{{target_element_id}}"
+      }
+    ]
+  },
+  "user_journey": {
+    "scope": "{{scope}}",
+    "actor": "{{actor}}",
+    "goal": "{{goal}}",
+    "starting_condition": "{{starting_condition}}",
+    "experience": "{{experience}}",
+    "stages": [
+      {
+        "id": "{{id}}",
+        "name": "{{name}}",
+        "action": "{{action}}",
+        "touchpoint": "{{touchpoint}}",
+        "outcome": "{{outcome}}",
+        "pain_points": [],
+        "basis": "{{basis}}"
+      }
+    ],
+    "end_condition": "{{end_condition}}",
+    "open_issues": [],
+    "basis": "{{basis}}"
+  }
+}

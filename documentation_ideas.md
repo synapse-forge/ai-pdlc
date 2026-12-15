@@ -1,5 +1,7 @@
 # Documentation for Agentic Development
 
+> Working notes — not authoritative framework instructions.
+
 ## General principles
 
 - **Clear purpose:** Give each document a distinct purpose and keep it understandable to agents and reviewers.
@@ -63,15 +65,17 @@ Define one reusable template and schema with the following structure:
 
 Use only applicable blocks. Different subject areas do not require separate templates when the approved blocks preserve their meaning.
 
-Use a shared optional FEEL block for business calculations in Scoped Specifications and Metrics. Keep each calculation at one canonical owner and reference it elsewhere; FEEL is not mandatory for unsupported specialized mathematics.
+Use a shared optional FEEL block for business calculations in any package that explicitly supports the representation. Keep each calculation at one canonical owner and reference it elsewhere; FEEL is not mandatory for unsupported specialized mathematics.
 
 Validate structure and inputs with JSON Schema, and expressions and approved examples with an existing FEEL engine. Pin the supported FEEL version and engine version in the template package; define rounding where relevant.
 
-Represent decision tables in native DMN `.dmn` files, referenced by file and decision ID from a Scoped Specification. Treat them as companion files under its `revision`; do not duplicate their rules in YAML.
+Represent decision tables in native DMN `.dmn` files, referenced by file and decision ID from the canonical owning document. Treat them as companion files under its `revision`; do not duplicate their rules in YAML.
 
 Use a predefined DMN template and checks, official XSDs, and an existing DMN validator, available locally with pinned versions. Checks cover model and expression validity, hit-policy violations, applicable gap/overlap analysis, and approved input/output examples. Unsupported checks remain explicitly unverified. Extend Template Rules to allow native templates and schemas before implementing DMN support.
 
 ### Project Context
+
+The executable six-block package and producing instruction are maintained in [Project Context](templates/project-context/schema.json) and [Product Strategy](pod-definitions/product-strategy/README.md); the notes below describe its purpose, not separate runtime rules.
 
 Include information agents need to understand the system's purpose, permitted boundaries, and basis for decisions. Use six blocks:
 
@@ -105,7 +109,7 @@ Accept documents, source code, messages, and recordings as source evidence in th
 
 Start with an inventory of supplied sources and versions. Distinguish inventory, semantic analysis, and behavioral verification; record unexamined, unavailable, or unsupported evidence. Refine projections and relationships as analysis progresses.
 
-Maintain one source processing map using the approved Catalog template: source version and fragment → target element, open question, deferred decision, or justified exclusion. Account for all inputs and partially processed content. Store mappings and outcomes, not copies; reuse provenance records rather than requiring a separate file.
+Maintain one source processing map under the `map` contract in [Shared schemas](schemas/README.md): source identities, versions, fragments, groups, processing scope, and handling records with finding references, deferrals or exclusions. Account for all inputs and partially processed content. Store source-to-target relationships in canonical artifact links; derive lookup views under [Traceability](methodology/traceability.md#mapping-and-ownership).
 
 - **Known owner:** Place information in the appropriate draft and record gaps beside the affected elements. Link new evidence to existing definitions; raise contradictions instead of creating competing requirements.
 - **Unknown owner:** Keep a classification question linked to the source fragment until responsibility is resolved; do not create a specification merely to store a statement.
@@ -145,7 +149,7 @@ New and existing mobile or web applications follow their code/documentation cond
 1. **Select:** Use a matching approved specialized template; otherwise project the content through an approved universal template. Assess potential specialization separately for framework development; it does not block a valid universal projection. Agents must not invent fields or treat arbitrary text as a substitute for required structured data. Record any representation limitations and their effect on downstream use.
 2. **Separate responsibilities:** Split mixed source content into the appropriate document types. For example, place an interaction flow in a Use Case and its separately defined business rules in a linked scoped specification. Reuse existing canonical owners instead of creating duplicate definitions.
 3. **Preserve coverage:** Allow one-to-many and many-to-one source mappings. Preserve meaning, evidence status, and unresolved questions; do not discard content silently or turn ideas and obsolete statements into current requirements. Keep visual assets and sample domain data as referenced evidence, without requiring a framework template for each application data type.
-4. **Verify:** Check target artifacts against their schemas or native formats, validate typed references and required cross-document rules, and perform [L4 semantic review](#semantic-review-l4). Missing mappings or loss of meaning prevent declaring conversion complete. Assess downstream readiness separately.
+4. **Verify:** Check target artifacts against their schemas or native formats, and validate typed references and required cross-document rules. Apply [Verification](methodology/verification.md#completing-a-conversion-task) for completion criteria, permitted draft limitations and when [L4 semantic review](#semantic-review-l4) is required. Record omitted checks and unresolved coverage. Assess downstream readiness separately.
 
 ### Artifact relationships
 
@@ -202,8 +206,8 @@ Schemas distinguish definitions from references and restrict definition kinds to
 Require a Human Gate when establishing or changing document responsibilities, approving template contract changes, or resolving conflicting definitions or ownership. Routine changes within approved boundaries follow normal change review.
 
 1. **Prepare:** In the current User Story, Change Request, or documentation task, record the proposed action and scope, existing definitions or contracts checked and why they do not fit, affected IDs, and a proposed diff. Keep the proposal outside the approved baseline.
-2. **Decide:** The user or designated requirements owner approves, rejects, or requests revision. Record the reviewer, decision, proposal revision, baseline version, and any conditions in the same work item; no separate approval document is required.
-3. **Recheck:** If the baseline changes before application, reassess the proposal. Material changes to the proposal or its impact require renewed approval.
+2. **Decide:** Reviewers selected under [Human gates](methodology/gates.md) approve, reject, or request revision; apply its authority and author/approver separation rules. Record the reviewers, decision, proposal revision, baseline version, and any conditions in the same work item; no separate approval document is required.
+3. **Recheck:** Apply [Human gates — Resume or change inputs](methodology/gates.md#resume-or-change-inputs) to decision validity, including cosmetic edits to reviewed content.
 4. **Apply:** Satisfy approval conditions before applying the affected changes. Update canonical definitions and references, then run the required checks.
 
 Pause only work that depends on the unresolved decision. Silence is not approval.

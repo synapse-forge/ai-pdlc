@@ -1,0 +1,34 @@
+header:
+  artifact_type: '{{scoped_specification}}'
+  artifact_id: '{{artifact_id}}'
+  family: '{{scoped_specification}}'
+  product: '{{product}}'
+  title: '{{title}}'
+  description: '{{description}}'
+  schema_ref: '{{urn:ai-pdlc:templates:scoped-specification:0.3.0}}'
+  template_version: '{{0.3.0}}'
+  status: '{{status}}'
+  revision: '{{revision}}'
+  updated_at: '{{updated_at}}'
+  producer: '{{producer}}'
+  author: '{{author}}'
+  approver: '{{approver}}'
+  traceability:
+  - from: '{{local_element_id}}'
+    relation: '{{relation}}'
+    artifact_id: '{{target_artifact_id}}'
+    revision: '{{target_revision}}'
+    element_id: '{{target_element_id}}'
+scoped_specification:
+  scope: '{{scope}}'
+  exclusions:
+  - '{{exclusion}}'
+  requirements:
+  - id: '{{id}}'
+    text: '{{text}}'
+    basis: '{{basis}}'
+    applies_when: '{{applies_when}}'
+    verification:
+      method: '{{verification_method}}'
+      expected_result: '{{expected_result}}'
+  open_issues: []

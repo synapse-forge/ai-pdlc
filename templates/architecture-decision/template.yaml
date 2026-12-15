@@ -1,0 +1,45 @@
+{
+  "header": {
+    "artifact_type": "{{architecture_decision}}",
+    "artifact_id": "{{artifact_id}}",
+    "family": "{{context_and_rationale}}",
+    "product": "{{product}}",
+    "title": "{{title}}",
+    "description": "{{description}}",
+    "schema_ref": "{{urn:ai-pdlc:templates:architecture-decision:0.1.0}}",
+    "template_version": "{{0.1.0}}",
+    "status": "{{status}}",
+    "revision": "{{revision}}",
+    "updated_at": "{{updated_at}}",
+    "producer": "{{producer}}",
+    "author": "{{author}}",
+    "approver": "{{approver}}",
+    "traceability": [
+      {
+        "from": "{{local_element_id}}",
+        "relation": "{{relation}}",
+        "artifact_id": "{{target_artifact_id}}",
+        "revision": "{{target_revision}}",
+        "element_id": "{{target_element_id}}"
+      }
+    ]
+  },
+  "architecture_decision": {
+    "scope": "{{scope}}",
+    "context": "{{context}}",
+    "decision_state": "{{decision_state}}",
+    "options": [
+      {
+        "id": "{{id}}",
+        "option": "{{option}}",
+        "benefits": "{{benefits}}",
+        "costs_and_risks": "{{costs_and_risks}}"
+      }
+    ],
+    "selected_option": "{{selected_option}}",
+    "rationale": "{{rationale}}",
+    "consequences": "{{consequences}}",
+    "open_issues": [],
+    "basis": "{{basis}}"
+  }
+}

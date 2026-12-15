@@ -1,0 +1,79 @@
+{
+  "header": {
+    "artifact_type": "narrative_guide",
+    "artifact_id": "ART-1001",
+    "family": "context_and_rationale",
+    "product": "Example",
+    "title": "Narrative Guide example",
+    "description": "Narrative composition, sequence and transitions with shared tone references.",
+    "schema_ref": "urn:ai-pdlc:templates:narrative-guide:0.1.0",
+    "template_version": "0.1.0",
+    "status": "draft",
+    "revision": "1",
+    "updated_at": "2026-12-15",
+    "producer": "ui-ux-design",
+    "author": "example-author",
+    "approver": null,
+    "traceability": [
+      {
+        "from": "NAR-1",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      },
+      {
+        "from": "NAR-2",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      },
+      {
+        "from": "NAR-RULE-1",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      }
+    ]
+  },
+  "narrative_guide": {
+    "scope": null,
+    "purpose": "Explain the choice before requesting confirmation.",
+    "stages": [
+      {
+        "id": "NAR-1",
+        "purpose": "Orient",
+        "content_rule": "Explain the resource and time window.",
+        "transition": "Continue after the user understands the choice.",
+        "example": "Choose a resource and its reservation period.",
+        "basis": "decision"
+      },
+      {
+        "id": "NAR-2",
+        "purpose": "Confirm",
+        "content_rule": "Summarize the request before submission.",
+        "transition": "Finish after confirmation or correction.",
+        "example": "Review your resource and period.",
+        "basis": "decision"
+      }
+    ],
+    "constraints": [
+      {
+        "id": "NAR-RULE-1",
+        "statement": "Do not promise confirmation before the system accepts the request.",
+        "basis": "decision"
+      }
+    ],
+    "open_issues": [
+      {
+        "id": "Q-1001",
+        "element_id": "ART-1001",
+        "field": "scope",
+        "question": "What scope does this artifact cover?"
+      }
+    ],
+    "basis": "decision"
+  }
+}

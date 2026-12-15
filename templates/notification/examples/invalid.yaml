@@ -1,0 +1,46 @@
+{
+  "header": {
+    "artifact_type": "notification",
+    "artifact_id": "ART-1001",
+    "family": "catalog",
+    "product": "Example",
+    "title": "Notification example",
+    "description": "Event-triggered communications with recipient, channel and delivery requirements.",
+    "schema_ref": "urn:ai-pdlc:templates:notification:0.1.0",
+    "template_version": "0.1.0",
+    "status": "draft",
+    "revision": "1",
+    "updated_at": "2026-12-15",
+    "producer": "ui-ux-design",
+    "author": "example-author",
+    "approver": null,
+    "traceability": [
+      {
+        "from": "MISSING",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      }
+    ]
+  },
+  "notification": {
+    "scope": "Reservation lifecycle notifications",
+    "notifications": [
+      {
+        "id": "NOTIFY-1",
+        "event": "A reservation is cancelled.",
+        "recipient": "The reservation requester",
+        "channel": "Email",
+        "language": "en",
+        "content": "Your reservation was cancelled.",
+        "parameters": [],
+        "delivery_policy": "Send once per cancellation event; retry transient failures for up to one hour.",
+        "user_controls": "Required transactional notice; preferences do not suppress it.",
+        "basis": "decision"
+      }
+    ],
+    "open_issues": [],
+    "basis": "decision"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "header": {
+    "artifact_type": "idea",
+    "artifact_id": "ART-1001",
+    "family": "catalog",
+    "product": "Example",
+    "title": "Idea example",
+    "description": "Proposals and expected value without granting implementation authority.",
+    "schema_ref": "urn:ai-pdlc:templates:idea:0.1.0",
+    "template_version": "0.1.0",
+    "status": "draft",
+    "revision": "1",
+    "updated_at": "2026-12-15",
+    "producer": "product-strategy",
+    "author": "example-author",
+    "approver": null,
+    "traceability": [
+      {
+        "from": "IDEA-1",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      }
+    ]
+  },
+  "idea": {
+    "scope": "Reduce reservation friction",
+    "ideas": [
+      {
+        "id": "IDEA-1",
+        "problem": "Users repeat the same resource search.",
+        "proposal": "Offer recently selected resources.",
+        "expected_value": "Reduce repeated search effort.",
+        "disposition": "proposed",
+        "basis": "hypothesis"
+      }
+    ],
+    "open_issues": [],
+    "basis": "hypothesis"
+  }
+}

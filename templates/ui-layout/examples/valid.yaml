@@ -1,0 +1,57 @@
+{
+  "header": {
+    "artifact_type": "ui_layout",
+    "artifact_id": "ART-1001",
+    "family": "catalog",
+    "product": "Example",
+    "title": "UI Layout example",
+    "description": "Composition and responsive placement of referenced UI components.",
+    "schema_ref": "urn:ai-pdlc:templates:ui-layout:0.1.0",
+    "template_version": "0.1.0",
+    "status": "draft",
+    "revision": "1",
+    "updated_at": "2026-12-15",
+    "producer": "ui-ux-design",
+    "author": "example-author",
+    "approver": null,
+    "traceability": [
+      {
+        "from": "LAYOUT-1",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      },
+      {
+        "from": "REGION-1",
+        "relation": "derived_from",
+        "artifact_id": "SRC-1001",
+        "revision": "sha256:example",
+        "element_id": "FR-001"
+      }
+    ]
+  },
+  "ui_layout": {
+    "scope": "Reservation confirmation screen",
+    "layouts": [
+      {
+        "id": "LAYOUT-1",
+        "name": "Confirm reservation",
+        "purpose": "Review and submit a request.",
+        "regions": [
+          {
+            "id": "REGION-1",
+            "name": "Actions",
+            "placement": "After the reservation summary.",
+            "component_usage": "Use the confirm button with submission disabled while pending."
+          }
+        ],
+        "responsive_behavior": "Keep the action after the summary at all supported widths.",
+        "reading_and_focus_order": "Summary before actions.",
+        "basis": "decision"
+      }
+    ],
+    "open_issues": [],
+    "basis": "decision"
+  }
+}
