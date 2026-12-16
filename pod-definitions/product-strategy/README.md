@@ -12,6 +12,8 @@ Use the authorized assignment, a bounded business-source group from [Knowledge](
 4. Preserve unknown fields as `null` with an exact `open_issues` entry. Empty optional collections mean no applicable entries, not missing analysis. Distinguish excluded scope from deferred scope. Conflicts and unsupported representations remain findings; do not silently select a preferred version. After the assigned group is examined, the runtime references remaining artifact questions from the work-item report without copying their text.
 5. Apply an attached authorized answer only to its question and affected content; cite the answer and return the resolved finding ID. Corrections return through the same checks. A human answer is evidence, not an exemption from validation or independent review.
 
+Existing content may be returned as a read-only `covered_by` proposal under [CRP](../../artifacts/crp/README.md#reasoning-contract) and [Traceability](../../methodology/traceability.md#existing-coverage). Load the exact owner elements first; coverage does not grant edit permission or approval.
+
 ## Output and handoff
 
 Return candidate references, processed scope and findings through CRP. Canonical revisions live in `workspace/artifacts/<package>/`; the existing report owns verification and decisions. L0-L3 use the package and shared tools; L4 and acceptance follow [Verification](../../methodology/verification.md) and [Human gates](../../methodology/gates.md).

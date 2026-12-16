@@ -38,6 +38,30 @@ def catalog(project, reader=read):
     return records
 
 
+def coverage_claims(mapping, work_item, scope=None):
+    keys = None if scope is None else {tuple(r.get(k) for k in ('artifact_id', 'revision', 'element_id')) for r in scope}
+    return [h for w in mapping['work_items'] if w['work_item'] == work_item for h in w['handling']
+            if h.get('covered_by') and (keys is None or
+                tuple(h['source_ref'].get(k) for k in ('artifact_id', 'revision', 'element_id')) in keys)]
+
+
+def coverage_outputs(project, claims):
+    """Resolve existing, exact target elements without creating/editing an artifact."""
+    records, outputs = catalog(project), {}
+    for claim in claims:
+        for ref in claim['covered_by']:
+            identity = (ref['artifact_id'], ref['revision'])
+            matches = [(h, p, d) for h, p, d in records if (h['artifact_id'], h['revision']) == identity]
+            if len(matches) != 1:
+                raise RecordError('Coverage target must resolve to one retained revision: ' + str(identity))
+            header, path, document = matches[0]
+            if list(element_ids(document)).count(ref['element_id']) != 1:
+                raise RecordError('Coverage target element is missing or ambiguous: ' + ref['element_id'])
+            outputs[identity] = {**{k: header[k] for k in ('artifact_id', 'revision', 'producer', 'updated_at')},
+                                 **{k: v for k, v in pin(project, path).items() if k != 'root'}}
+    return list(outputs.values())
+
+
 def decision_sources(project):
     """Resolve exact human answers recorded through the existing question gates."""
     records = []
@@ -344,7 +368,18 @@ def projection_plan(project):
         rows.append('| ' + ' | '.join(cells) + ' | [YAML](' + quote(location.removeprefix('projection/specifications/')) + ') |')
     inventory = {'product': config['product'], 'sources': sorted(mapping['sources'],
                  key=lambda s: (s['artifact_id'], s['revision'] or '')), 'artifacts': artifacts}
-    links = {'product': config['product'], 'artifacts': traces}
+    coverage = []
+    for work in mapping['work_items']:
+        claims = coverage_claims(mapping, work['work_item'])
+        if not claims:
+            continue
+        report_path = project / 'workspace/work-items' / work['work_item'] / 'report.yaml'
+        report_bytes = capture(report_path)
+        report_ref = {'root': 'project', 'location': report_path.relative_to(project).as_posix(),
+                      'digest': digest(report_bytes)}
+        coverage.extend({'work_item': work['work_item'], 'source_ref': h['source_ref'],
+                         'covered_by': h['covered_by'], 'report': report_ref} for h in claims)
+    links = {'product': config['product'], 'artifacts': traces, 'coverage': coverage}
     for location, value in zip(VIEW_RECORDS, (inventory, links)):
         files[location] = render(validate(VIEW_RECORDS[location], value))
     files[INDEX] = '\n'.join(rows) + '\n'

@@ -57,6 +57,7 @@ In the executable profile, [orchestrate.py](../../tooling/orchestrate.py) invoke
 
 - Apply [Verification](../../methodology/verification.md#results-and-actions) to findings and missing results. Return authorized corrections to the responsible producer; route required human decisions through Human gates. Suspend dependent actions and report the blocker and needed input or decision to the requester.
 - On resume, compare the assignment, source/candidate versions, and policy with the recorded work. Reprocess affected work under Verification and Template Rules; confirm decision applicability under [Human gates](../../methodology/gates.md#resume-or-change-inputs). Continue from recorded unfinished scope.
+- Include the project-wide open [deferred-processing list](../../methodology/traceability.md#deferred-processing) in run/status returns. Validate explicit continuation links before dispatch; do not infer a schedule from `revisit` text or route `deferred_work` through business-question gates. Resolve linked findings only from the completed continuation's checked evidence. Registration, routing and completion of the original task do not close them.
 - Before acceptance, return references to superseded, unaccepted in-work-item dependencies to the consuming producer for reconciliation and rechecks. Do not silently rewrite their meaning or approve the old draft. Revisions allocated to staged review candidates remain reserved after correction.
 
 ## Output and write boundary

@@ -7,8 +7,8 @@ from pathlib import Path
 from platform import python_version
 import re
 
-from source_intake import MAP, next_id
-from trace_catalog import catalog, decision_sources, element_ids, validate_links
+from source_intake import MAP, next_id, excerpt
+from trace_catalog import catalog, decision_sources, element_ids, validate_links, coverage_outputs
 from validate_artifact import validate_artifact
 from business_logic import representations, companion_bytes, companion_path, runtime_identity
 from validate_records import (FRAMEWORK, RecordError, atomic_text, digest, immutable,
@@ -177,3 +177,33 @@ def run_checks(project, folder, report, outputs=None):
                 results.append('missing_l3' if name == 'L3' else 'missing_l2')
     save(folder / 'report.yaml', report, 'report')
     return results, evidence
+
+
+def check_coverage(project, folder, report, mapping, claims):
+    """Record mechanical resolution separately from the semantic coverage verdict."""
+    if not claims:
+        return []
+    refs = [pin(project, project / MAP)]
+    scope = []
+    for claim in claims:
+        excerpt(project, mapping, claim['source_ref'])
+        source = next(s for s in mapping['sources'] if
+                      (s['artifact_id'], s['revision']) == (claim['source_ref']['artifact_id'], claim['source_ref']['revision']))
+        refs.append(pin(project, inside(project, source['location'])))
+        scope.extend([claim['source_ref'], *claim['covered_by']])
+    refs.extend(pin(project, inside(project, o['location'])) for o in coverage_outputs(project, claims))
+    rules = [pin(FRAMEWORK, FRAMEWORK / name, 'framework') for name in (
+        'tooling/agent_tools.py', 'tooling/trace_catalog.py', 'tooling/source_intake.py',
+        'tooling/validate_records.py', 'schemas/records.schema.json', 'methodology/traceability.md')]
+    evidence = {'execution': 'completed', 'result': 'pass', 'claims': claims,
+                'input_refs': refs, 'rule_refs': rules}
+    text = render(evidence)
+    path = project / 'workspace/evaluations/reports' / ('l3-coverage-' + digest(text.encode('utf-8'))[7:] + '.json')
+    immutable(path, text)
+    reference = pin(project, path)
+    entry = {'check': 'L3-coverage', 'scope': scope, 'input_refs': refs, 'rule_refs': rules,
+             'executor': 'tooling/L3-coverage', 'result': 'pass', 'evidence_refs': [reference]}
+    if entry not in report['checks']:
+        report['checks'].append(entry)
+    save(folder / 'report.yaml', report, 'report')
+    return [reference]

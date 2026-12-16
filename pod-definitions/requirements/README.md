@@ -32,6 +32,8 @@ For the executable route, [RequirementsAgent](../../tooling/agents.py) follows t
 
 An existing owner is editable only through `scope.editable_artifact_refs` and its owning pod/package. The runtime supplies that candidate and its next revision. `artifact_refs`, retrieved owners and indexes stay read-only. Request a scope/authority change if an existing definition needs an edit without permission. Preserve claim basis and stable IDs; do not create a replacement owner to bypass the boundary.
 
+Existing content may be returned as a read-only `covered_by` proposal under [CRP](../../artifacts/crp/README.md#reasoning-contract) and [Traceability](../../methodology/traceability.md#existing-coverage). Load the exact owner elements first; coverage does not grant edit permission or approval.
+
 ## Output and write boundary
 
 Return candidate IDs, revisions, locations, and references to source mappings and findings in the existing work-item report to Orchestration for [required checks](../../templates/TEMPLATE-RULES.md#validation) and [independent review](../../DESCRIPTION.md#pods). Apply [Verification](../../methodology/verification.md) to incomplete work and continuation; acceptance follows [Human gates](../../methodology/gates.md). Returning a candidate does not approve it.

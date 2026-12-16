@@ -32,7 +32,7 @@ def derived(record, key, value, label):
     record[key] = value
 
 
-def prepare_assignment(assignment, base, risk_content):
+def prepare_assignment(assignment, base, risk_content, *, retained_sources=False):
     assignment = deepcopy(assignment)
     if not isinstance(assignment, dict):
         raise RecordError('assignment must be an object.')
@@ -44,7 +44,10 @@ def prepare_assignment(assignment, base, risk_content):
             if not isinstance(source, dict) or not isinstance(source.get('location'), str):
                 continue  # Report structural errors through the existing assignment schema.
             path = (base / source['location']).resolve()
-            derived(source, 'digest', digest(path.read_bytes()), 'source digest: ' + str(path))
+            if not retained_sources:
+                derived(source, 'digest', digest(path.read_bytes()), 'source digest: ' + str(path))
+            # Continuations keep explicit old pins; Orchestration validates them
+            # against the linked retained sources before accepting the assignment.
             source['location'] = str(path)
     baseline = assignment.get('baseline')
     if isinstance(baseline, dict) and isinstance(baseline.get('repository'), str):

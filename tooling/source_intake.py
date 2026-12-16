@@ -58,9 +58,11 @@ def discover(directory, exclusions=()):
     return {'files': files, 'excluded': sorted(excluded)}
 
 
-def intake(project, assignment):
+def intake(project, assignment, selected_refs=None):
     project = Path(project).resolve()
     validate('assignment', assignment)
+    if assignment.get('resumes_deferrals') and selected_refs is None:
+        raise RecordError('Continuation intake requires deferred scope validated by Orchestration.')
     map_path = inside(project, MAP)
     mapping = load('map', map_path) if map_path.exists() else {'sources': [], 'groups': [], 'work_items': []}
     existing = [entry for entry in mapping['work_items'] if entry['work_item'] == assignment['work_item']]
@@ -71,6 +73,8 @@ def intake(project, assignment):
         accounted = assigned | set(existing[0]['unavailable']) | set(existing[0]['unsupported'])
         if expected != accounted:
             raise RecordError('Source scope changed; reassessment and explicit reindexing are required.')
+        if selected_refs is not None and {ref_key(r) for r in selected_refs} != {ref_key(r) for r in existing[0]['analysis_scope']}:
+            raise RecordError('Deferred continuation scope changed; reconcile explicitly.')
         if not existing[0]['unavailable']:
             return mapping
         # No model dispatch occurs while intake is incomplete; retry the same pinned scope.
@@ -90,7 +94,13 @@ def intake(project, assignment):
         identity = next(iter(identities)) if identities else next_id('SRC-', used)
         used.add(identity)
         try:
-            original = Path(supplied['location'])
+            if selected_refs is not None:
+                retained = [s for s in prior if s['digest'] == supplied['digest']]
+                if len(retained) != 1:
+                    raise RecordError('Deferred source snapshot is missing or ambiguous.')
+                original = inside(project, retained[0]['location'])
+            else:
+                original = Path(supplied['location'])
             if not original.is_absolute():
                 original = inside(project, supplied['location'])
             data = original.read_bytes()
@@ -153,6 +163,11 @@ def intake(project, assignment):
             reference = source_ref(source, fragment)
             if reference not in state['analysis_scope']:
                 state['analysis_scope'].append(reference)
+    if selected_refs is not None:
+        selected = {ref_key(r) for r in selected_refs}
+        if not selected or not selected <= {ref_key(r) for r in state['analysis_scope']}:
+            raise RecordError('Deferred fragments are not present in the retained intake scope.')
+        state['analysis_scope'] = [r for r in state['analysis_scope'] if ref_key(r) in selected]
     state['unexamined'] = list(state['analysis_scope'])
     mapping['work_items'].append(state)
     save(map_path, mapping, 'map')

@@ -10,14 +10,14 @@ from functools import lru_cache
 
 from checks_preflight import preflight
 
-from source_intake import MAP, ref_key
-from trace_catalog import catalog, element_ids, rebuild_projection
+from source_intake import MAP, ref_key, excerpt
+from trace_catalog import catalog, element_ids, rebuild_projection, coverage_claims, coverage_outputs
 from validate_records import (FRAMEWORK, RecordError, digest, inside, load, pin, read,
                               project_lock, render, resolve_pin, save, package_for, package_header, PRODUCERS,
                               immutable, PACKAGES, validate)
 
-from agent_tools import latest_outputs, next_revision, transaction, now
-from agents import AGENTS, AgentTask
+from agent_tools import latest_outputs, next_revision, transaction, now, check_coverage
+from agents import AGENTS, AgentTask, produces_target
 from reasoning import FileReasoning
 
 
@@ -42,6 +42,132 @@ def is_correction(request):
 def empty_report(work_item):
     return {'work_item': work_item, 'outputs': [], 'checks': [], 'findings': [], 'unfinished': [],
             'decision_refs': [], 'handoffs': [], 'pending_request': None, 'cancelled_requests': [], 'gate_requirements': []}
+
+
+def deferred_work(project):
+    """Derive the project backlog from existing reports/maps; never feed it all to reasoning."""
+    project = Path(project)
+    mapping = load('map', project / MAP) if (project / MAP).exists() else {'work_items': []}
+    assignments = [load('assignment', p) for p in sorted((project / 'workspace/work-items').glob('*/description.yaml'))]
+    entries, linked, tracked = [], set(), set()
+    for path in sorted((project / 'workspace/work-items').glob('*/report.yaml')):
+        report = load('report', path)
+        for finding in report['findings']:
+            if finding.get('kind') != 'deferred_work':
+                continue
+            key = (report['work_item'], finding['id'])
+            linked.add('/'.join(key))
+            tracked.update((key[0], ref_key(r), finding['issue']) for r in finding['source_refs'])
+            if finding['resolution']['status'] != 'open':
+                try:
+                    if not finding['resolution']['evidence_refs']:
+                        raise RecordError('Missing closure evidence.')
+                    for reference in finding['resolution']['evidence_refs']:
+                        resolve_pin(project, reference)
+                except (OSError, ValueError) as exc:
+                    raise RecordError('Invalid closure evidence for ' + '/'.join(key) + '; reconcile explicitly: ' + str(exc)) from exc
+                continue
+            entries.append({'work_item': key[0], 'finding_id': key[1], 'owner': finding['owner'],
+                            'source_refs': finding['source_refs'], 'reason': finding['issue'],
+                            'continuations': [a['work_item'] for a in assignments if
+                                {'work_item': key[0], 'finding_id': key[1]} in a.get('resumes_deferrals', [])]})
+    # Old records must remain visible even before their lifecycle has been reconciled.
+    for state in mapping['work_items']:
+        for handling in state['handling']:
+            if (handling.get('deferral') and not set(handling.get('finding_refs', [])) & linked and
+                    (state['work_item'], ref_key(handling['source_ref']),
+                     handling['deferral']['reason'] + ' Revisit: ' + handling['deferral']['revisit']) not in tracked):
+                entry = {'work_item': state['work_item'], 'finding_id': None, 'owner': None,
+                         'source_refs': [handling['source_ref']], 'reason': handling['deferral']['reason'],
+                         'revisit': handling['deferral']['revisit'], 'continuations': [],
+                         'required_action': 'Reconcile this legacy deferral with a deferred_work finding.'}
+                if not any(e['work_item'] == entry['work_item'] and e['source_refs'] == entry['source_refs'] for e in entries):
+                    entries.append(entry)
+    return entries
+
+
+def continuation_findings(project, assignment, mapping=None):
+    """Explicit links authorize consideration, not closure or scope expansion."""
+    result, needed_sources = [], set()
+    for link in assignment.get('resumes_deferrals', []):
+        if link['work_item'] == assignment['work_item']:
+            raise RecordError('A deferral continuation requires a separate authorized work item.')
+        _, _, path = work_paths(project, link['work_item'])
+        report = load('report', path)
+        matches = [f for f in report['findings'] if f['id'] == link['finding_id'] and f.get('kind') == 'deferred_work']
+        if len(matches) != 1 or not matches[0]['source_refs']:
+            raise RecordError('Continuation must identify an existing deferred_work finding with exact source refs.')
+        finding = matches[0]
+        if finding['resolution']['status'] == 'resolved':
+            _, own_assignment, _ = work_paths(project, assignment['work_item'])
+            if pin(project, own_assignment) not in finding['resolution']['evidence_refs']:
+                raise RecordError('Deferred work was already resolved by another assignment.')
+        source_map = mapping or load('map', project / MAP)
+        assigned = {(s['location'], s['digest']) for s in assignment['scope']['sources']}
+        for ref in finding['source_refs']:
+            excerpt(project, source_map, ref)
+            source = next(s for s in source_map['sources'] if ref_key(s)[:2] == ref_key(ref)[:2])
+            needed_sources.add((source.get('origin'), source['digest']))
+            if (source.get('origin'), source['digest']) not in assigned:
+                raise RecordError('Continuation source/version is outside its authorized source scope.')
+        if mapping is not None:
+            state = next(w for w in mapping['work_items'] if w['work_item'] == assignment['work_item'])
+            if not {ref_key(r) for r in finding['source_refs']} <= {ref_key(r) for r in state['analysis_scope']}:
+                raise RecordError('Continuation does not include the exact deferred fragments.')
+        result.append((path, report, finding))
+    if result and needed_sources != {(s['location'], s['digest']) for s in assignment['scope']['sources']}:
+        raise RecordError('A continuation processes linked deferred fragments only; assign other source work separately.')
+    return result
+
+
+def settle_deferrals(project, work_item, result):
+    """Close only explicitly linked work after a complete, independently reviewed conversion."""
+    folder, assignment_path, report_path = work_paths(project, work_item)
+    assignment = load('assignment', assignment_path)
+    if not assignment.get('resumes_deferrals'):
+        return []
+    if result.get('action') != 'completed' or result.get('limitations') or result.get('l4') != 'required':
+        return []
+    mapping = load('map', project / MAP)
+    origins = continuation_findings(project, assignment, mapping)
+    report = load('report', report_path)
+    checks = [c for c in report['checks'] if c['check'] == 'L4' and c['result'] == 'pass']
+    inspected, proof = set(), [pin(project, assignment_path)]
+    for check in checks:
+        try:
+            for reference in check['input_refs']:
+                resolve_pin(project, reference)
+        except (OSError, ValueError):
+            continue  # Historical passes on changed inputs cannot close current work.
+        for evidence in check['evidence_refs']:
+            response = read(resolve_pin(project, evidence))
+            if response['payload']['independence'] == 'independent':
+                inspected.update(ref_key(r) for r in response['payload']['examined'])
+                proof.append(evidence)
+    represented = set()
+    for output in latest_outputs(report):
+        document = read(resolve_pin(project, {'root': 'project', **{k: output[k] for k in ('location', 'digest')}}))
+        represented.update(ref_key(r) for r in document['header']['traceability']
+                           if r['relation'] == 'derived_from' and r.get('element_id'))
+    represented.update(ref_key(h['source_ref']) for h in coverage_claims(mapping, work_item))
+    for _, _, finding in origins:
+        if not {ref_key(r) for r in finding['source_refs']} <= inspected & represented:
+            raise RecordError('Continuation lacks verified representation of the exact deferred fragments.')
+    for check in report['checks']:
+        if check['result'] == 'pass':
+            proof.extend(r for r in check['evidence_refs'] if r not in proof)
+    proof.extend(r for r in (pin(project, inside(project, o['location'])) for o in latest_outputs(report)) if r not in proof)
+    closed = []
+    # One atomic report write per origin. Repeating after an interruption is idempotent.
+    for path in sorted({p for p, _, _ in origins}):
+        original = load('report', path)
+        ids = {f['id'] for p, _, f in origins if p == path}
+        for finding in original['findings']:
+            if finding['id'] in ids and finding['resolution']['status'] == 'open':
+                finding['resolution'] = {'status': 'resolved', 'evidence_refs': proof}
+                closed.append(original['work_item'] + '/' + finding['id'])
+        save(path, original, 'report')
+    return closed
 
 
 def collect_configuration(project, work_item):
@@ -165,6 +291,7 @@ def collect_configuration(project, work_item):
     report = load('report', report_path) if report_path.exists() else empty_report(work_item)
     if report['work_item'] != work_item:
         raise RecordError('Report belongs to another work item.')
+    continuation_findings(project, assignment)
     return folder, config, assignment, policy, authority, risk, references, report
 
 
@@ -354,6 +481,8 @@ def publish_approval(project, folder, assignment, references, report):
     evidence = [r for c in report['checks'] for r in c['evidence_refs']]
     linked = {ref_key(r)[:2] for o in staged for r in read(inside(project, o['location']))['header']['traceability']}
     linked.update(ref_key(r)[:2] for r in assignment['scope'].get('artifact_refs', []))
+    linked.update(ref_key(t)[:2] for h in coverage_claims(load('map', project / MAP), assignment['work_item'])
+                  for t in h['covered_by'])
     dependencies = [pin(project, p) for h, p, _ in catalog(project) if (h['artifact_id'], h['revision']) in linked]
     from business_logic import representations, companion_bytes
     for owner_path in [inside(project, o['location']) for o in staged] + [inside(project, r['location']) for r in dependencies]:
@@ -612,10 +741,11 @@ def accepted_result(project, report, _active=None):
             'l4': 'required', 'readiness': report.get('readiness')}
 
 
-def require_accepted_dependencies(project, assignment, outputs):
+def require_accepted_dependencies(project, assignment, outputs, covered_refs=()):
     owned = {(o['artifact_id'], o['revision']) for o in outputs}
     canonical = {(h['artifact_id'], h['revision']) for h, _, _ in catalog(project)}
     required = {ref_key(r)[:2] for r in assignment['scope'].get('artifact_refs', [])}
+    required.update(ref_key(r)[:2] for r in covered_refs)
     for output in outputs:
         document = read(inside(project, output['location']))
         required.update(ref_key(link)[:2] for link in document['header']['traceability']
@@ -678,8 +808,11 @@ def advance(project, work_item, *, cancel_reason=None, reasoning=None):
             report['unfinished'] = missing
             save(folder / 'report.yaml', report, 'report')
             return {'action': 'human_gate', 'gates': gates, 'missing': missing}
-        mapping = AGENTS['knowledge'].index(project, assignment)
+        continuations = continuation_findings(project, assignment)
+        selected_refs = [r for _, _, f in continuations for r in f['source_refs']] if continuations else None
+        mapping = AGENTS['knowledge'].index(project, assignment, selected_refs=selected_refs)
         state = next(w for w in mapping['work_items'] if w['work_item'] == work_item)
+        continuation_findings(project, assignment, mapping)
         if state['unavailable'] or state['unsupported']:
             report['unfinished'] = ['Source intake incomplete: unavailable/unsupported input; see processing map.']
             save(folder / 'report.yaml', report, 'report')
@@ -688,6 +821,8 @@ def advance(project, work_item, *, cancel_reason=None, reasoning=None):
         pending_questions = []
         # A supplied answer must be processed by the original owner. No history is rewritten.
         for finding in report['findings']:
+            if finding.get('kind') == 'deferred_work':
+                continue
             if finding['resolution']['status'] != 'open' or finding.get('kind', 'defect' if finding['target_refs'] else 'source_gap') == 'defect':
                 continue
             if finding['affected_operations'] and assignment['operation'] not in finding['affected_operations']:
@@ -712,7 +847,8 @@ def advance(project, work_item, *, cancel_reason=None, reasoning=None):
                 inspected = None
                 if finding['owner'] == 'verification':
                     ids = {d['header']['artifact_id'] for d in original['model_input']['candidates']}
-                    inspected = [o for o in report.get('approval_candidates', latest_outputs(report)) if o['artifact_id'] in ids]
+                    inspected = [o for o in report.get('approval_candidates', latest_outputs(report)) +
+                                 coverage_outputs(project, coverage_claims(mapping, work_item)) if o['artifact_id'] in ids]
                 return AGENTS[finding['owner']].start(AgentTask(project, folder, config, assignment, references, report, mapping,
                     finding['source_refs'], finding.get('group_id'), correction={'context_request': finding['id']},
                     decisions=original['model_input']['records'].get('decisions', []), candidate_outputs=inspected,
@@ -735,7 +871,8 @@ def advance(project, work_item, *, cancel_reason=None, reasoning=None):
             if owner == 'verification':
                 original = next(r for r, _ in previous if r['id'] == finding.get('request_id'))
                 ids = {d['header']['artifact_id'] for d in original['model_input']['candidates']}
-                inspected = [o for o in report.get('approval_candidates', latest_outputs(report)) if o['artifact_id'] in ids]
+                inspected = [o for o in report.get('approval_candidates', latest_outputs(report)) +
+                             coverage_outputs(project, coverage_claims(mapping, work_item)) if o['artifact_id'] in ids]
             return AGENTS[owner].start(AgentTask(project, folder, config, assignment, references, report, mapping,
                 finding['source_refs'], finding.get('group_id'), correction={'finding_id': finding['id']},
                 decisions=[answer], candidate_outputs=inspected), reasoning, before_apply)
@@ -755,9 +892,10 @@ def advance(project, work_item, *, cancel_reason=None, reasoning=None):
                 processed.setdefault(request['model_input']['group_id'], set()).update(
                     ref_key(r) for r in response['payload']['processed'])
         assigned_scope = {ref_key(r) for r in state['analysis_scope']}
+        excluded = {ref_key(h['source_ref']) for h in state['handling'] if h.get('exclusion')}
         unrouted = []
         for group in sorted(mapping['groups'], key=lambda g: (g['pod'] != 'product-strategy', g['id'])):
-            members = [r for r in group['members'] if ref_key(r) in assigned_scope]
+            members = [r for r in group['members'] if ref_key(r) in assigned_scope - excluded]
             remaining = [r for r in members if ref_key(r) not in processed.get(group['id'], set())]
             if not remaining:
                 continue
@@ -793,7 +931,15 @@ def advance(project, work_item, *, cancel_reason=None, reasoning=None):
                 request['model_input']['scope'], request['model_input']['group_id'],
                 correction={'context_applicability': [dict(artifact_id=i, revision=v) for i, v in sorted(expected_context - selected_context)]}),
                 reasoning, before_apply)
-        if not latest_outputs(report):
+        claims = coverage_claims(mapping, work_item)
+        reused = coverage_outputs(project, claims)
+        # A claim is based on inspected immutable bytes, not just a still-resolving ID.
+        for request, response in previous:
+            if request['role'] in PRODUCERS.values() and response['status'] == 'completed' and any(
+                    h in claims for h in response['payload']['handling']):
+                for reference in request['model_input']['records']['canonical_pins']:
+                    resolve_pin(project, reference)
+        if not latest_outputs(report) and not reused:
             report['unfinished'] = unrouted + ['No document candidate returned; findings/handling do not constitute conversion.']
             save(folder / 'report.yaml', report, 'report')
             return {'action': 'blocked', 'reason': report['unfinished']}
@@ -813,14 +959,26 @@ def advance(project, work_item, *, cancel_reason=None, reasoning=None):
                                                         request['model_input']['scope'], request['model_input']['group_id'],
                                                         {'evidence': [read(resolve_pin(project, r)) for r in failed['evidence_refs']]},
                                                         list(identities)), reasoning, before_apply)
-        require_l4 = assignment['operation'] != 'draft_conversion' or policy['require_l4']
+        coverage_review = bool(claims) or any(r['role'] == 'verification' and
+            r['model_input']['records'].get('coverage_claims') for r, _ in previous)
+        require_l4 = (assignment['operation'] != 'draft_conversion' or policy['require_l4'] or coverage_review
+                      or bool(assignment.get('resumes_deferrals')))
         review_outputs = latest_outputs(report)
-        if assignment['operation'] == 'specification_acceptance':
+        if assignment['operation'] == 'specification_acceptance' and review_outputs:
             review_outputs = prepare_approval(project, folder, policy, report)
             staged_results, staged_evidence = AGENTS['requirements'].check(project, folder, report, review_outputs)
             results.extend(staged_results)
             evidence.extend(staged_evidence)
-        current_candidates = {(o['artifact_id'], o['revision']) for o in review_outputs}
+        reused_results, reused_evidence = AGENTS['requirements'].check(project, folder, report, reused)
+        results.extend(reused_results)
+        evidence.extend(reused_evidence)
+        evidence.extend(check_coverage(project, folder, report, mapping, claims))
+        if set(reused_results) - {'pass', 'review'}:
+            report['unfinished'] = ['Existing coverage targets failed required checks; they remain read-only.']
+            save(folder / 'report.yaml', report, 'report')
+            return {'action': 'blocked', 'reason': report['unfinished'][0], 'evidence': reused_evidence}
+        comparison_outputs = list({ref_key(o)[:2]: o for o in review_outputs + reused}.values())
+        current_candidates = {(o['artifact_id'], o['revision']) for o in comparison_outputs}
         coverage = {}
         for request, response in previous:
             if request['role'] in PRODUCERS.values() and response['status'] == 'completed':
@@ -832,12 +990,17 @@ def advance(project, work_item, *, cancel_reason=None, reasoning=None):
                 for source in state['analysis_scope']:
                     if ref_key(link)[:2] == ref_key(source)[:2] and (not link.get('element_id') or link['element_id'] == source.get('element_id')):
                         coverage.setdefault(ref_key(source), set()).add(output['artifact_id'])
+        for claim in claims:
+            coverage.setdefault(ref_key(claim['source_ref']), set()).update(t['artifact_id'] for t in claim['covered_by'])
         reviewed = set()
         semantic_results = []
         for request, response in previous:
             if request['role'] != 'verification' or response['status'] != 'completed':
                 continue
             payload = response['payload']
+            expected_claims = coverage_claims(mapping, work_item, payload['examined'])
+            if request['model_input']['records'].get('coverage_claims', []) != expected_claims:
+                continue
             inspected = {(r['artifact_id'], r['revision']) for r in payload['candidate_refs']}
             if not inspected <= current_candidates or any(not coverage.get(ref_key(source), set()) <= {r[0] for r in inspected}
                                                          for source in payload['examined']):
@@ -867,7 +1030,7 @@ def advance(project, work_item, *, cancel_reason=None, reasoning=None):
                     return {'action': 'blocked', 'reason': report['unfinished'][0]}
                 portion = remaining[:size]
                 identities = set().union(*(coverage.get(ref_key(r), set()) for r in portion))
-                subset = [o for o in review_outputs if o['artifact_id'] in identities]
+                subset = [o for o in comparison_outputs if o['artifact_id'] in identities]
                 return AGENTS['verification'].start(AgentTask(project, folder, config, assignment, references, report, mapping,
                                                        portion, candidate_ids=list(identities), candidate_outputs=subset), reasoning, before_apply)
             results.extend(semantic_results)
@@ -878,8 +1041,10 @@ def advance(project, work_item, *, cancel_reason=None, reasoning=None):
                                   and s['status'] == 'completed' and s['payload']['result'] == 'error')
                     targets = {t['artifact_id'] for f in report['findings'] if f['resolution']['status'] == 'open' and f.get('kind', 'defect') == 'defect'
                                for t in f['target_refs']}
-                    producer = next(r for r, s in reversed(previous) if r['role'] in PRODUCERS.values()
-                                    and s['status'] == 'completed' and targets & {c['artifact_id'] for c in s['payload']['candidates']})
+                    producer = next(r for r, s in reversed(previous) if any(
+                        produces_target(r, s, t, review[1]['payload']['examined'])
+                        for f in report['findings'] if f['resolution']['status'] == 'open' and f.get('kind', 'defect') == 'defect'
+                        for t in f['target_refs']))
                     own = [c['artifact_id'] for r, s in previous if r['role'] == producer['role'] and s['status'] == 'completed'
                            and r['model_input']['group_id'] == producer['model_input']['group_id']
                            for c in s['payload']['candidates'] if c['artifact_id'] in targets]
@@ -887,7 +1052,7 @@ def advance(project, work_item, *, cancel_reason=None, reasoning=None):
                                                             producer['model_input']['scope'], producer['model_input']['group_id'],
                                                             correction={'L4': review[1]['payload']}, candidate_ids=own), reasoning, before_apply)
         review_gates, review_missing = [], []
-        review_items = pending_reviews(project, report, review_outputs)
+        review_items = pending_reviews(project, report, comparison_outputs)
         draft_review_allowed = assignment['operation'] == 'draft_conversion' and 'review' in assignment['acceptance_criteria']['allow_limitations'] and 'review' in policy['draft_limitations']
         if draft_review_allowed:
             review_items = []
@@ -913,6 +1078,9 @@ def advance(project, work_item, *, cancel_reason=None, reasoning=None):
             limitations.add('incomplete')
         allowed = set(assignment['acceptance_criteria']['allow_limitations']) & set(policy['draft_limitations'])
         can_return = not limitations or (assignment['operation'] == 'draft_conversion' and limitations <= allowed)
+        # Draft allowances cannot turn an unverified coverage assertion into completed reuse.
+        if (claims or assignment.get('resumes_deferrals')) and (not require_l4 or set(semantic_results) != {'pass'}):
+            can_return = False
         # L0/L1 cannot be waived, even by draft limitations.
         for reference in evidence:
             result = read(resolve_pin(project, reference))
@@ -927,7 +1095,8 @@ def advance(project, work_item, *, cancel_reason=None, reasoning=None):
         report['unfinished'] = sorted(limitations) + unrouted + missing
         report['unfinished'].extend('Post-return audit: ' + reason for reason in audit_pending)
         if assignment['operation'] == 'specification_acceptance':
-            missing_dependencies = require_accepted_dependencies(project, assignment, review_outputs)
+            missing_dependencies = require_accepted_dependencies(project, assignment, review_outputs,
+                [t for h in claims for t in h['covered_by']])
             dependency_gaps = ['Canonical dependency has no current acceptance evidence: ' + identity + '@' + revision
                                for identity, revision in sorted(missing_dependencies)]
             current = {o['artifact_id']: o['revision'] for o in latest_outputs(report)}
@@ -950,12 +1119,17 @@ def advance(project, work_item, *, cancel_reason=None, reasoning=None):
                 report['unfinished'].append('Adoption policy does not enforce a PO specification decision; acceptance is unavailable.')
                 can_return = False
             if can_return and not missing:
-                handoff_readiness = architecture_readiness(project, assignment, report, previous, review_outputs) if minimum_requested(assignment) else None
+                handoff_readiness = architecture_readiness(project, assignment, report, previous, comparison_outputs) if minimum_requested(assignment) else None
                 if handoff_readiness is not None and handoff_readiness['status'] != 'ready':
                     report['readiness'] = handoff_readiness
                     report['unfinished'].extend(report['readiness']['blockers'])
                     save(folder / 'report.yaml', report, 'report')
                     return {'action': 'blocked', 'readiness': report['readiness']}
+                if not review_outputs:
+                    save(folder / 'report.yaml', report, 'report')
+                    return {'action': 'completed', 'outcome': 'specification_acceptance', 'outputs': [],
+                            'reused_refs': [t for h in claims for t in h['covered_by']],
+                            'limitations': report['unfinished'], 'l4': 'required'}
                 if not report.get('content_commit'):
                     save(folder / 'report.yaml', report, 'report')
                     return {'action': 'await_content_commit', 'reason': 'Record a Git commit containing the exact staged approval files before publication.', 'outputs': review_outputs}
@@ -969,6 +1143,7 @@ def advance(project, work_item, *, cancel_reason=None, reasoning=None):
         return {'action': 'completed' if can_return and not missing else 'human_gate' if missing else 'blocked',
                 'outcome': assignment['operation'], 'limitations': report['unfinished'],
                 'outputs': latest_outputs(report), 'gates': gates + review_gates + final_gates + audit_gates,
+                'reused_refs': [t for h in claims for t in h['covered_by']] if can_return and not missing else [],
                 'execution_mode': 'test' if used_test_executor else 'agent_runtime',
                 'l4': 'required' if require_l4 else 'not performed; draft-only operation'}
 
@@ -984,8 +1159,11 @@ def run(project, work_item, *, reasoning=None, cancel_reason=None):
         result = advance(project, work_item, cancel_reason=cancel_reason, reasoning=reasoning)
         cancel_reason = None
         if result['action'] == 'completed':
+            with project_lock(Path(project)):
+                result['resolved_deferrals'] = settle_deferrals(Path(project), work_item, result)
             result['projection'] = rebuild_projection(project)['manifest']
         if result['action'] != 'response_applied':
+            result['deferred_work'] = deferred_work(project)
             return result
 
 
@@ -1047,7 +1225,8 @@ def add_assignment(project, work_item, assignment_path, sources_dir=None, exclus
         assignment['scope']['sources'] = [{k: entry[k] for k in ('location', 'digest')} for entry in discovery['files']]
         assignment['scope']['exclusions'].extend(discovery['excluded'])
     risk_path = project / 'workspace/risks/risk-register.yaml'
-    assignment = prepare_assignment(assignment, assignment_path.resolve().parent, risk_path.read_text(encoding='utf-8'))
+    assignment = prepare_assignment(assignment, assignment_path.resolve().parent, risk_path.read_text(encoding='utf-8'),
+                                    retained_sources=bool(assignment.get('resumes_deferrals')))
     validate('assignment', assignment)
     folder, path, _ = work_paths(project, work_item)
     content = record_text(assignment)
@@ -1090,11 +1269,13 @@ def main():
             raise RecordError('--content-repository requires --content-commit.')
         if args.status:
             folder, _, path = work_paths(args.project, args.work_item)
-            result = {'action': 'status', 'report': load('report', path) if path.exists() else None}
+            result = {'action': 'status', 'report': load('report', path) if path.exists() else None,
+                      'deferred_work': deferred_work(args.project)}
         elif args.add_assignment or args.record_decision or args.content_commit:
             with project_lock(args.project):
                 if args.add_assignment:
                     result = add_assignment(args.project, args.work_item, args.add_assignment, args.sources_dir, args.exclude)
+                    result['deferred_work'] = deferred_work(args.project)
                 elif args.record_decision:
                     result = register_decision(args.project, args.work_item, read(args.record_decision))
                 else:

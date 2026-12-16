@@ -1988,5 +1988,612 @@ class AuditRegressionTests(unittest.TestCase):
             run(self.root, consumer)
 
 
+
+class ExistingCoverageTests(unittest.TestCase):
+    setUp = FileOrchestrationTests.setUp
+    persist_assignment = FileOrchestrationTests.persist_assignment
+    persist_policy = FileOrchestrationTests.persist_policy
+    pending = FileOrchestrationTests.pending
+    reply = FileOrchestrationTests.reply
+    knowledge = FileOrchestrationTests.knowledge
+    candidate = FileOrchestrationTests.candidate
+    requirements = FileOrchestrationTests.requirements
+
+    def existing(self, identity='UC-EXISTING-001', attach=True):
+        doc = read(FRAMEWORK / 'templates/use-case/examples/valid-reservation.yaml')
+        doc['header'].update(artifact_id=identity, product=self.config['product'], traceability=[])
+        path = self.root / 'workspace/artifacts/use-case' / (identity.lower() + '.yaml')
+        save(path, doc)
+        ref = {k: doc['header'][k] for k in ('artifact_id', 'revision')}
+        target = {**ref, 'element_id': doc['use_case']['main_flow']['steps'][0]['id']}
+        if attach:
+            self.assignment['scope'].setdefault('artifact_refs', []).append(ref)
+        self.persist_assignment()
+        return path, target
+
+    def coverage_payload(self, data, targets):
+        return {'processed': data['scope'], 'candidates': [], 'findings': [],
+                'handling': [{'source_ref': r, 'covered_by': targets} for r in data['scope']],
+                'ownership': 'Synthetic existing-owner comparison.', 'context_selection': []}
+
+    def verifier_payload(self, data, result='pass', observations=None):
+        return {'examined': data['scope'], 'candidate_refs': [
+                    {k: d['header'][k] for k in ('artifact_id', 'revision')} for d in data['candidates']],
+                'result': result, 'independence': 'independent', 'observations': observations or [],
+                'evidence': 'Synthetic control-flow response; not a model-quality claim.'}
+
+    def fixture(self, targets, calls):
+        owner = self
+        class Fixture:
+            def respond(inner, data, executor, exchange):
+                role = data['output_contract']['payload']['$ref'].split('_')[-1]
+                calls.append(role)
+                if role == 'knowledge':
+                    payload = owner.knowledge({'model_input': data})
+                elif role == 'requirements':
+                    payload = owner.coverage_payload(data, targets)
+                else:
+                    owner.assertTrue(data['records']['coverage_claims'])
+                    payload = owner.verifier_payload(data)
+                return {'status': 'completed', 'message': 'Synthetic coverage fixture.', 'payload': payload}
+        return Fixture()
+
+    def producer_request(self):
+        path, req = self.pending(); self.reply(path, req, self.knowledge(req))
+        path, req = self.pending()
+        self.assertEqual(req['role'], 'requirements')
+        return path, req
+
+    def test_many_to_many_reuse_creates_no_revision_and_resume_reuses_checks(self):
+        first, a = self.existing(); second, b = self.existing('UC-EXISTING-002')
+        original = {p: p.read_bytes() for p in (first, second)}
+        another = self.root / 'second.txt'; another.write_text('The same existing behavior.', encoding='utf-8')
+        self.assignment['scope']['sources'].append({'location': str(another), 'digest': digest(another.read_bytes())})
+        self.persist_assignment()
+        calls = []; fixture = self.fixture([a, b], calls)
+        result = run(self.root, WI, reasoning=fixture)
+        self.assertEqual(result['action'], 'completed', result)
+        self.assertEqual(result['outputs'], [])
+        self.assertEqual(len(list((self.root / 'workspace/artifacts/use-case').glob('*.yaml'))), 2)
+        for path, data in original.items(): self.assertEqual(path.read_bytes(), data)
+        traces = read(self.root / 'projection/trace-catalog.yaml')
+        self.assertEqual(len(traces['coverage']), 2)
+        self.assertTrue(all(c['covered_by'] == [a, b] for c in traces['coverage']))
+        self.assertTrue(all(not a['links'] for a in traces['artifacts']))
+        self.assertTrue(any(c['check'] == 'L4' for c in read(self.folder / 'report.yaml')['checks']))
+        before = list(calls)
+        self.assertEqual(run(self.root, WI, reasoning=fixture)['action'], 'completed')
+        self.assertEqual(calls, before)
+
+    def test_coverage_rejects_unread_or_wrong_version_or_missing_element(self):
+        _, target = self.existing(); _, unread = self.existing('UC-EXISTING-002', attach=False)
+        path, req = self.producer_request()
+        for invalid in (unread, {**target, 'revision': '999'}, {**target, 'element_id': 'MISSING'}):
+            with self.subTest(target=invalid), self.assertRaisesRegex(RecordError, 'inspected exact target'):
+                self.reply(path, req, self.coverage_payload(req['model_input'], [invalid]))
+        self.assertFalse(any(h.get('covered_by') for h in read(self.root / MAP)['work_items'][0]['handling']))
+
+    def test_coverage_needs_l4_and_does_not_accept_incomplete_as_draft(self):
+        self.existing(); target = self.existing('UC-EXISTING-002')[1]
+        self.policy['draft_limitations'] = ['incomplete']; self.persist_policy()
+        self.assignment['acceptance_criteria']['allow_limitations'] = ['incomplete']; self.persist_assignment()
+        path, req = self.producer_request()
+        self.reply(path, req, self.coverage_payload(req['model_input'], [target]))
+        path, req = self.pending(); self.assertEqual(req['role'], 'verification')
+        self.reply(path, req, self.verifier_payload(req['model_input'], 'incomplete'))
+        result = advance(self.root, WI)
+        self.assertEqual(result['action'], 'blocked', result)
+        self.assertIn('incomplete', result['limitations'])
+
+    def test_coverage_target_tampering_is_not_silently_reinterpreted(self):
+        target_path, target = self.existing()
+        path, req = self.producer_request()
+        self.reply(path, req, self.coverage_payload(req['model_input'], [target]))
+        doc = read(target_path); doc['header']['description'] += ' tampered'; save(target_path, doc)
+        with self.assertRaises(RecordError): advance(self.root, WI)
+
+    def test_changed_coverage_is_rechecked_and_old_claim_is_not_counted(self):
+        first, a = self.existing(); second, b = self.existing('UC-EXISTING-002')
+        original = {p: p.read_bytes() for p in (first, second)}
+        path, req = self.producer_request()
+        self.reply(path, req, self.coverage_payload(req['model_input'], [a]))
+        path, req = self.pending()
+        observation = {'kind': 'defect', 'issue': 'Synthetic wrong coverage target.', 'source_refs': req['model_input']['scope'],
+                       'target_refs': [a], 'affected_operations': ['draft_conversion']}
+        self.reply(path, req, self.verifier_payload(req['model_input'], 'error', [observation]))
+        path, req = self.pending(); self.assertEqual(req['role'], 'requirements')
+        self.reply(path, req, self.coverage_payload(req['model_input'], [b]))
+        path, req = self.pending(); self.assertEqual(req['role'], 'verification')
+        self.assertEqual(req['model_input']['records']['coverage_claims'][0]['covered_by'], [b])
+        payload = self.verifier_payload(req['model_input'])
+        payload['resolved_findings'] = [f['id'] for f in read(self.folder / 'report.yaml')['findings'] if f['kind'] == 'defect']
+        self.reply(path, req, payload)
+        result = advance(self.root, WI); self.assertEqual(result['action'], 'completed', result)
+        self.assertEqual(read(self.root / MAP)['work_items'][0]['handling'][0]['covered_by'], [b])
+        for path, data in original.items(): self.assertEqual(path.read_bytes(), data)
+
+
+
+    def test_existing_owner_can_be_retrieved_before_coverage(self):
+        _, target = self.existing(attach=False)
+        path, req = self.producer_request()
+        ref = {k: target[k] for k in ('artifact_id', 'revision')}
+        save(path.parent / 'model-output.json', {'status': 'needs_input', 'message': 'Inspect the existing owner.',
+             'payload': {'kind': 'context', 'refs': [ref]}}, 'reasoning_result')
+        self.assertEqual(advance(self.root, WI)['action'], 'response_applied')
+        path, req = self.pending()
+        self.assertTrue(any(d.get('header', {}).get('artifact_id') == target['artifact_id'] for d in req['model_input']['dependencies']))
+        self.reply(path, req, self.coverage_payload(req['model_input'], [target]))
+        path, req = self.pending(); self.reply(path, req, self.verifier_payload(req['model_input']))
+        self.assertEqual(advance(self.root, WI)['action'], 'completed')
+
+    def test_missing_verifier_blocks_even_with_zero_new_candidates(self):
+        _, target = self.existing()
+        self.assignment['executors']['verification'] = None; self.persist_assignment()
+        result = run(self.root, WI, reasoning=self.fixture([target], []))
+        self.assertEqual(result['action'], 'blocked')
+        self.assertIn('L4 executor', result['reason'])
+        report = read(self.folder / 'report.yaml')
+        self.assertFalse(any(c['check'] == 'L4' for c in report['checks']))
+        rebuild_projection(self.root)
+        edge = read(self.root / 'projection/trace-catalog.yaml')['coverage'][0]
+        self.assertEqual(edge['report'], pin(self.root, self.folder / 'report.yaml'))
+
+    def test_l4_rejects_proposer_self_review_of_an_older_document(self):
+        _, target = self.existing()
+        self.assignment['executors']['verification']['id'] = self.assignment['executors']['requirements']['id']
+        self.persist_assignment()
+        with self.assertRaisesRegex(RecordError, 'self-review'):
+            run(self.root, WI, reasoning=self.fixture([target], []))
+
+    def test_readonly_source_gap_returns_to_its_proposer_and_human_gate(self):
+        _, target = self.existing()
+        path, req = self.producer_request(); self.reply(path, req, self.coverage_payload(req['model_input'], [target]))
+        path, req = self.pending()
+        observation = {'kind': 'source_gap', 'issue': 'Confirm the source condition.', 'source_refs': req['model_input']['scope'],
+                       'target_refs': [target], 'affected_operations': ['draft_conversion']}
+        self.reply(path, req, self.verifier_payload(req['model_input'], 'incomplete', [observation]))
+        result = advance(self.root, WI)
+        self.assertEqual(result['action'], 'human_gate', result)
+        finding = read(self.folder / 'report.yaml')['findings'][0]
+        self.assertEqual(finding['owner'], 'requirements')
+        self.assertIsNotNone(finding['group_id'])
+
+    def test_mixed_new_candidate_and_existing_coverage_share_the_verifier(self):
+        target_path, target = self.existing(); original = target_path.read_bytes()
+        path, req = self.producer_request()
+        payload = self.requirements(req)
+        payload['handling'] = self.coverage_payload(req['model_input'], [target])['handling']
+        self.reply(path, req, payload)
+        path, req = self.pending()
+        self.assertEqual(len(req['model_input']['candidates']), 2)
+        self.reply(path, req, self.verifier_payload(req['model_input']))
+        result = advance(self.root, WI)
+        self.assertEqual(result['action'], 'completed', result)
+        self.assertEqual(len(result['outputs']), 1)
+        self.assertEqual(target_path.read_bytes(), original)
+
+    def test_coverage_cannot_approve_an_unaccepted_target(self):
+        _, target = self.existing()
+        self.assignment['operation'] = 'specification_acceptance'
+        ProductStrategyTests.file_executors(self)
+        result = run(self.root, WI, reasoning=self.fixture([target], []))
+        self.assertNotEqual(result['action'], 'completed')
+        report = read(self.folder / 'report.yaml')
+        self.assertTrue(any('no current acceptance evidence' in reason for reason in report['unfinished']))
+        self.assertNotIn('accepted', report)
+
+    def test_accepted_target_reuse_keeps_its_revision_and_requires_the_new_gate(self):
+        from orchestrate import register_decision
+        self.assignment['operation'] = 'specification_acceptance'
+        ProductStrategyTests.file_executors(self)
+        fixture = FileOrchestrationTests.reasoning_fixture(self, [])
+        result = run(self.root, WI, reasoning=fixture)
+        self.assertEqual(result['action'], 'human_gate', result)
+        for gate in result['gates']:
+            if gate['enforced']: ProductStrategyTests.approve(self, gate)
+        result = run(self.root, WI, reasoning=fixture)
+        self.assertEqual(result['action'], 'completed', result)
+        document = read(self.root / result['outputs'][0]['location'])
+        target = {k: document['header'][k] for k in ('artifact_id', 'revision')}
+        target['element_id'] = document['use_case']['main_flow']['steps'][0]['id']
+        original = {p: p.read_bytes() for p in (self.root / 'workspace/artifacts').rglob('*.yaml')}
+        other = 'WI-002-reuse'; self.folder = self.root / 'workspace/work-items' / other
+        self.assignment['work_item'] = other; self.assignment['scope']['artifact_refs'] = [target]
+        risk_path = self.root / 'workspace/risks/risk-register.yaml'; risk = read(risk_path)
+        risk['decisions'].append({**risk['decisions'][0], 'id': 'DEC-SECOND', 'work_item': other})
+        save(risk_path, risk)
+        self.assignment.update(risk_ref=pin(self.root, risk_path), risk_decision='DEC-SECOND')
+        self.persist_assignment()
+        fixture = self.fixture([target], [])
+        result = run(self.root, other, reasoning=fixture)
+        self.assertEqual(result['action'], 'human_gate', result)
+        self.assertEqual(result['reused_refs'], [])
+        for gate in result['gates']:
+            if not gate['enforced']: continue
+            for role in gate['roles']:
+                register_decision(self.root, other, {'id': 'DEC-' + role, 'gate': gate['id'],
+                    'operation': self.assignment['operation'], 'boundary': gate['boundary'],
+                    'basis_digest': gate['basis_digest'], 'reviewer': self.policy['reviewers'][role], 'role': role,
+                    'decided_at': datetime.now(timezone.utc).isoformat(), 'outcome': 'approve',
+                    'reason': 'Synthetic reuse decision.', 'conditions': [], 'evidence_refs': []})
+        result = run(self.root, other, reasoning=fixture)
+        self.assertEqual(result['action'], 'completed', result)
+        self.assertEqual(result['outputs'], [])
+        self.assertEqual(result['reused_refs'], [target])
+        self.assertEqual(original, {p: p.read_bytes() for p in (self.root / 'workspace/artifacts').rglob('*.yaml')})
+
+    def test_partial_coverage_cannot_claim_a_passing_review(self):
+        _, target = self.existing()
+        path, req = self.producer_request()
+        payload = self.coverage_payload(req['model_input'], [target])
+        payload['handling'][0]['deferral'] = {'reason': 'Only part is represented.', 'revisit': 'Supply the missing condition.'}
+        self.reply(path, req, payload)
+        path, req = self.pending()
+        with self.assertRaisesRegex(RecordError, 'partial existing coverage'):
+            self.reply(path, req, self.verifier_payload(req['model_input']))
+
+    def test_new_source_revision_requires_its_own_comparison(self):
+        _, target = self.existing()
+        calls = []; fixture = self.fixture([target], calls)
+        self.assertEqual(run(self.root, WI, reasoning=fixture)['action'], 'completed')
+        first = deepcopy(read(self.root / MAP)['work_items'][0]['handling'][0]['source_ref'])
+        other = 'WI-002-new-source'
+        self.folder = self.root / 'workspace/work-items' / other
+        self.assignment['work_item'] = other
+        source = self.root / 'input.txt'; source.write_text('Reserve an item with a changed condition.', encoding='utf-8')
+        self.assignment['scope']['sources'][0]['digest'] = digest(source.read_bytes())
+        risk_path = self.root / 'workspace/risks/risk-register.yaml'; risk = read(risk_path)
+        risk['decisions'].append({**risk['decisions'][0], 'id': 'DEC-SECOND', 'work_item': other})
+        self.assignment['risk_decision'] = 'DEC-SECOND'
+        save(risk_path, risk); self.assignment['risk_ref'] = pin(self.root, risk_path); self.persist_assignment()
+        calls.clear()
+        self.assertEqual(run(self.root, other, reasoning=fixture)['action'], 'completed')
+        self.assertIn('verification', calls)
+        work = next(w for w in read(self.root / MAP)['work_items'] if w['work_item'] == other)
+        second = work['handling'][0]['source_ref']
+        self.assertEqual(first['artifact_id'], second['artifact_id'])
+        self.assertNotEqual(first['revision'], second['revision'])
+        self.assertNotEqual(first['element_id'], second['element_id'])
+
+    def test_unrelated_coverage_change_cannot_close_a_defect(self):
+        _, a = self.existing(); _, b = self.existing('UC-EXISTING-002')
+        self.assignment['limits'].update(fragment_lines=1, fragments_per_call=2)
+        self.persist_assignment()
+        path, req = self.producer_request()
+        self.reply(path, req, self.coverage_payload(req['model_input'], [a]))
+        path, req = self.pending()
+        observation = {'kind': 'defect', 'issue': 'First fragment is not covered.',
+                       'source_refs': [req['model_input']['scope'][0]], 'target_refs': [a],
+                       'affected_operations': ['draft_conversion']}
+        self.reply(path, req, self.verifier_payload(req['model_input'], 'error', [observation]))
+        path, req = self.pending()
+        payload = self.coverage_payload(req['model_input'], [a])
+        payload['handling'][1]['covered_by'] = [b]
+        self.reply(path, req, payload)
+        path, req = self.pending()
+        payload = self.verifier_payload(req['model_input'])
+        payload['resolved_findings'] = [f['id'] for f in read(self.folder / 'report.yaml')['findings'] if f['kind'] == 'defect']
+        with self.assertRaisesRegex(RecordError, 'changed candidates or coverage'):
+            self.reply(path, req, payload)
+
+    def test_false_coverage_replaced_by_a_new_candidate_still_requires_l4(self):
+        target_path, target = self.existing(); original = target_path.read_bytes()
+        path, req = self.producer_request()
+        self.reply(path, req, self.coverage_payload(req['model_input'], [target]))
+        path, req = self.pending()
+        observation = {'kind': 'defect', 'issue': 'Existing content does not cover this source.',
+                       'source_refs': req['model_input']['scope'], 'target_refs': [target],
+                       'affected_operations': ['draft_conversion']}
+        self.reply(path, req, self.verifier_payload(req['model_input'], 'error', [observation]))
+        path, req = self.pending(); self.reply(path, req, self.requirements(req))
+        path, req = self.pending()
+        self.assertEqual(req['role'], 'verification')
+        self.assertEqual(req['model_input']['records']['coverage_claims'], [])
+        payload = self.verifier_payload(req['model_input'])
+        payload['resolved_findings'] = [f['id'] for f in read(self.folder / 'report.yaml')['findings'] if f['kind'] == 'defect']
+        self.reply(path, req, payload)
+        result = advance(self.root, WI)
+        self.assertEqual(result['action'], 'completed', result)
+        self.assertEqual(result['l4'], 'required')
+        self.assertEqual(len(result['outputs']), 1)
+        self.assertEqual(result['reused_refs'], [])
+        self.assertEqual(target_path.read_bytes(), original)
+
+    def test_coverage_cannot_hide_partial_handling_in_another_entry(self):
+        _, target = self.existing()
+        path, req = self.producer_request()
+        payload = self.coverage_payload(req['model_input'], [target])
+        payload['handling'].append({'source_ref': req['model_input']['scope'][0],
+            'deferral': {'reason': 'Only part is represented.', 'revisit': 'Supply the missing condition.'}})
+        with self.assertRaisesRegex(RecordError, 'one handling entry'):
+            self.reply(path, req, payload)
+
+    def test_candidate_source_gap_without_source_ref_keeps_existing_route(self):
+        self.policy['require_l4'] = True; self.persist_policy()
+        path, req = self.producer_request(); self.reply(path, req, self.requirements(req))
+        path, req = self.pending()
+        observation = {'kind': 'source_gap', 'issue': 'The governing source is missing.',
+                       'source_refs': [], 'affected_operations': ['draft_conversion']}
+        self.reply(path, req, self.verifier_payload(req['model_input'], 'incomplete', [observation]))
+        result = advance(self.root, WI)
+        self.assertEqual(result['action'], 'human_gate', result)
+        self.assertEqual(read(self.folder / 'report.yaml')['findings'][0]['owner'], 'requirements')
+
+
+class DeferredWorkTests(unittest.TestCase):
+    setUp = FileOrchestrationTests.setUp
+    persist_assignment = FileOrchestrationTests.persist_assignment
+    persist_policy = FileOrchestrationTests.persist_policy
+    pending = FileOrchestrationTests.pending
+    reply = FileOrchestrationTests.reply
+    knowledge = FileOrchestrationTests.knowledge
+    candidate = FileOrchestrationTests.candidate
+    requirements = FileOrchestrationTests.requirements
+    reasoning_fixture = FileOrchestrationTests.reasoning_fixture
+
+    def defer(self):
+        path, req = self.pending()
+        payload = {'processed': req['model_input']['scope'], 'groups': [], 'findings': [],
+                   'handling': [{'source_ref': r, 'deferral': {
+                       'reason': 'This material needs a separately assigned conversion.',
+                       'revisit': 'An authorized continuation includes these exact source fragments.'}}
+                       for r in req['model_input']['scope']]}
+        self.reply(path, req, payload)
+        result = run(self.root, WI)
+        self.assertEqual(result['action'], 'blocked', result)
+        self.assertFalse(read(self.folder / 'report.yaml')['gate_requirements'])
+        return result['deferred_work'][0]
+
+    def continuation(self, entry, *, link=True, other_sources=None):
+        from orchestrate import add_assignment
+        other = 'WI-002-continue'
+        risk_path = self.root / 'workspace/risks/risk-register.yaml'
+        register = read(risk_path)
+        register['decisions'].append({**register['decisions'][0], 'id': 'DEC-CONTINUE', 'work_item': other})
+        save(risk_path, register, 'risk_register')
+        assignment = deepcopy(self.assignment)
+        assignment.update(work_item=other, risk_decision='DEC-CONTINUE', baseline={'repository': str(FRAMEWORK)})
+        assignment.pop('risk_ref')
+        if link:
+            assignment['resumes_deferrals'] = [{k: entry[k] for k in ('work_item', 'finding_id')}]
+        if other_sources is not None:
+            assignment['scope']['sources'] = other_sources
+        path = self.root / 'continue.yaml'; save(path, assignment)
+        add_assignment(self.root, other, path)
+        return other
+
+    def test_deferral_survives_cli_restart_without_human_gate(self):
+        entry = self.defer()
+        self.assertEqual(entry['owner'], 'knowledge')
+        source_map = read(self.root / MAP)
+        self.assertIn(WI + '/' + entry['finding_id'], source_map['work_items'][0]['handling'][0]['finding_refs'])
+        result = subprocess.run([sys.executable, str(FRAMEWORK / 'tooling/orchestrate.py'), str(self.root), WI, '--status'],
+                                text=True, capture_output=True, encoding='utf-8')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(json.loads(result.stdout)['deferred_work'], [entry])
+        repeated = run(self.root, WI)
+        self.assertEqual(repeated['deferred_work'], [entry])
+        self.assertEqual(len(read(self.folder / 'report.yaml')['findings']), 1)
+
+    def test_continuation_closes_only_after_l4_and_retries_without_reasoning(self):
+        from orchestrate import deferred_work
+        entry = self.defer(); other = self.continuation(entry)
+        self.assertEqual(deferred_work(self.root)[0]['continuations'], [other])
+        self.assertEqual(read(self.folder / 'report.yaml')['findings'][0]['resolution']['status'], 'open')
+        calls = []
+        result = run(self.root, other, reasoning=self.reasoning_fixture(calls))
+        self.assertEqual(result['action'], 'completed', result)
+        self.assertEqual(calls, ['knowledge', 'requirements', 'verification'])
+        self.assertEqual(result['resolved_deferrals'], [WI + '/' + entry['finding_id']])
+        self.assertEqual(result['deferred_work'], [])
+        finding = read(self.folder / 'report.yaml')['findings'][0]
+        self.assertEqual(finding['resolution']['status'], 'resolved')
+        for ref in finding['resolution']['evidence_refs']: resolve_pin(self.root, ref)
+        retry = run(self.root, other, reasoning=self.reasoning_fixture(calls))
+        self.assertEqual(retry['action'], 'completed', retry)
+        self.assertEqual(calls, ['knowledge', 'requirements', 'verification'])
+        self.assertEqual(retry['resolved_deferrals'], [])
+
+    def test_same_source_without_explicit_continuation_does_not_close(self):
+        entry = self.defer(); other = self.continuation(entry, link=False)
+        result = run(self.root, other, reasoning=self.reasoning_fixture([]))
+        self.assertEqual(result['action'], 'completed', result)
+        self.assertEqual(len(result['deferred_work']), 1)
+
+    def test_existing_coverage_can_close_without_creating_a_document(self):
+        entry = self.defer()
+        _, target = ExistingCoverageTests.existing(self, attach=False)
+        self.assignment['scope']['artifact_refs'] = [target]
+        other = self.continuation(entry)
+        base = self.reasoning_fixture([])
+        fixture = self
+        class Coverage:
+            def respond(inner, data, executor, exchange):
+                if 'payload_requirements' in data['output_contract']['payload']['$ref']:
+                    return {'status': 'completed', 'message': 'Synthetic coverage.',
+                            'payload': ExistingCoverageTests.coverage_payload(fixture, data, [target])}
+                return base.respond(data, executor, exchange)
+        result = run(self.root, other, reasoning=Coverage())
+        self.assertEqual(result['action'], 'completed', result)
+        self.assertEqual(result['outputs'], [])
+        self.assertEqual(result['reused_refs'], [target])
+        self.assertEqual(result['resolved_deferrals'], [WI + '/' + entry['finding_id']])
+
+    def test_continuation_rejects_another_source_identity_before_reasoning(self):
+        entry = self.defer()
+        other = self.root / 'different-origin.txt'
+        other.write_bytes((self.root / 'input.txt').read_bytes())
+        with self.assertRaisesRegex(RecordError, 'outside its authorized source scope'):
+            self.continuation(entry, other_sources=[{'location': str(other), 'digest': digest(other.read_bytes())}])
+        self.assertFalse((self.root / 'workspace/work-items/WI-002-continue/description.yaml').exists())
+
+    def test_continuation_rejects_changed_source_version(self):
+        entry = self.defer()
+        source = self.root / 'input.txt'; source.write_text('Changed requirement.\n', encoding='utf-8')
+        with self.assertRaisesRegex(RecordError, 'outside its authorized source scope'):
+            self.continuation(entry, other_sources=[{'location': str(source), 'digest': digest(source.read_bytes())}])
+
+    def test_continuation_reads_retained_version_after_original_changes(self):
+        entry = self.defer()
+        (self.root / 'input.txt').write_text('Unassigned new content.\n', encoding='utf-8')
+        other = self.continuation(entry)
+        step = run(self.root, other)
+        self.assertIn('Reserve an item.', read(step['request'])['model_input']['sources'][0]['text'])
+        result = run(self.root, other, reasoning=self.reasoning_fixture([]))
+        self.assertEqual(result['action'], 'completed', result)
+        self.assertEqual(result['resolved_deferrals'], [WI + '/' + entry['finding_id']])
+
+    def test_continuation_does_not_require_the_original_file(self):
+        entry = self.defer()
+        (self.root / 'input.txt').rename(self.root / 'moved-original.txt')
+        other = self.continuation(entry)
+        result = run(self.root, other, reasoning=self.reasoning_fixture([]))
+        self.assertEqual(result['action'], 'completed', result)
+        self.assertEqual(result['resolved_deferrals'], [WI + '/' + entry['finding_id']])
+
+    def test_incomplete_review_cannot_close_even_when_draft_allows_it(self):
+        entry = self.defer()
+        self.policy['draft_limitations'] = ['incomplete']; self.persist_policy()
+        self.assignment['acceptance_criteria']['allow_limitations'] = ['incomplete']
+        other = self.continuation(entry)
+        base = self.reasoning_fixture([])
+        class Incomplete:
+            def respond(inner, data, executor, exchange):
+                result = base.respond(data, executor, exchange)
+                if 'payload_verification' in data['output_contract']['payload']['$ref']:
+                    result['payload']['result'] = 'incomplete'
+                return result
+        result = run(self.root, other, reasoning=Incomplete())
+        self.assertEqual(result['action'], 'blocked', result)
+        self.assertEqual(len(result['deferred_work']), 1)
+
+    def test_deferred_conditions_are_bounded_and_do_not_leak_other_work(self):
+        entry = self.defer(); other = self.continuation(entry)
+        step = run(self.root, other)
+        data = read(step['request'])['model_input']
+        relevant = [d for d in data['dependencies'] if d.get('source_refs')]
+        self.assertEqual(len(relevant), 1)
+        self.assertEqual(relevant[0]['source_refs'], entry['source_refs'])
+        self.assertIn('separately assigned', relevant[0]['text'])
+        self.assertEqual(data['records']['findings'], [])
+
+    def test_continuation_processes_only_linked_fragments_with_neighbor_retrieval(self):
+        self.assignment['limits'].update(fragment_lines=1, fragments_per_call=2)
+        self.persist_assignment()
+        entry = self.defer(); other = self.continuation(entry)
+        step = run(self.root, other)
+        request = read(step['request']); data = request['model_input']
+        self.assertEqual(data['scope'], entry['source_refs'])
+        self.assertEqual(len(data['sources']), 1)
+        neighbor = next(r for r in data['records']['available_context'] if r['artifact_id'] == entry['source_refs'][0]['artifact_id'])
+        save(Path(step['reply_to']), {'status': 'needs_input', 'message': 'Need the adjacent condition.',
+                                     'payload': {'kind': 'context', 'refs': [neighbor]}})
+        step = run(self.root, other)
+        data = read(step['request'])['model_input']
+        self.assertEqual(data['scope'], entry['source_refs'])
+        self.assertEqual(len(data['sources']), 2)
+        self.assertEqual(len([d for d in data['dependencies'] if d.get('source_refs')]), 1)
+        result = run(self.root, other, reasoning=self.reasoning_fixture([]))
+        self.assertEqual(result['action'], 'completed', result)
+        self.assertEqual(result['resolved_deferrals'], [WI + '/' + entry['finding_id']])
+        self.assertEqual(len(result['deferred_work']), 1)
+        self.assertNotEqual(result['deferred_work'][0]['source_refs'], entry['source_refs'])
+
+    def test_interruption_before_closing_is_recoverable(self):
+        entry = self.defer(); other = self.continuation(entry)
+        real_save = save
+        def interrupted(path, content, kind=None):
+            if Path(path) == self.folder / 'report.yaml' and any(
+                    f['resolution']['status'] == 'resolved' for f in content.get('findings', [])):
+                raise OSError('Interrupted closing origin')
+            return real_save(path, content, kind)
+        calls = []
+        with patch('orchestrate.save', side_effect=interrupted):
+            with self.assertRaisesRegex(OSError, 'Interrupted closing origin'):
+                run(self.root, other, reasoning=self.reasoning_fixture(calls))
+        self.assertEqual(read(self.folder / 'report.yaml')['findings'][0]['resolution']['status'], 'open')
+        result = run(self.root, other, reasoning=self.reasoning_fixture(calls))
+        self.assertEqual(result['resolved_deferrals'], [WI + '/' + entry['finding_id']])
+        self.assertEqual(calls, ['knowledge', 'requirements', 'verification'])
+
+    def test_checked_bytes_are_revalidated_before_closing(self):
+        from orchestrate import settle_deferrals
+        entry = self.defer(); other = self.continuation(entry)
+        def tampered(project, work_item, result):
+            path = project / result['outputs'][0]['location']
+            document = read(path); document['header']['description'] += ' Unreviewed edit.'
+            save(path, document)
+            return settle_deferrals(project, work_item, result)
+        with patch('orchestrate.settle_deferrals', side_effect=tampered):
+            with self.assertRaisesRegex(RecordError, 'verified representation|changed pin'):
+                run(self.root, other, reasoning=self.reasoning_fixture([]))
+        self.assertEqual(read(self.folder / 'report.yaml')['findings'][0]['resolution']['status'], 'open')
+
+    def test_status_reports_changed_closure_evidence(self):
+        from orchestrate import deferred_work
+        entry = self.defer(); other = self.continuation(entry)
+        result = run(self.root, other, reasoning=self.reasoning_fixture([]))
+        path = self.root / result['outputs'][0]['location']
+        document = read(path); document['header']['description'] += ' Unreviewed edit.'
+        save(path, document)
+        with self.assertRaisesRegex(RecordError, 'closure evidence'):
+            deferred_work(self.root)
+
+    def test_legacy_deferral_remains_visible_without_lifecycle_link(self):
+        from orchestrate import deferred_work
+        self.defer()
+        report = read(self.folder / 'report.yaml'); report['findings'] = []
+        save(self.folder / 'report.yaml', report, 'report')
+        entries = deferred_work(self.root)
+        self.assertEqual(len(entries), 1)
+        self.assertIsNone(entries[0]['finding_id'])
+        self.assertIn('Reconcile', entries[0]['required_action'])
+
+    def test_deferral_does_not_stop_unrelated_group_and_model_cannot_close_it(self):
+        self.assignment['limits']['fragment_lines'] = 1
+        self.assignment['acceptance_criteria']['allow_limitations'] = ['incomplete']
+        self.policy['draft_limitations'] = ['incomplete']
+        self.persist_assignment(); self.persist_policy()
+        path, req = self.pending()
+        self.reply(path, req, {'processed': req['model_input']['scope'], 'groups': [], 'findings': [],
+            'handling': [{'source_ref': req['model_input']['scope'][0],
+                          'deferral': {'reason': 'Deferred first part.', 'revisit': 'Explicit follow-up.'}}]})
+        path, req = self.pending()
+        payload = self.knowledge(req); payload['resolved_findings'] = ['F-0001']
+        with self.assertRaisesRegex(RecordError, 'owned question with its authorized answer'):
+            self.reply(path, req, payload)
+        # Rejecting an invented closure does not prevent valid work on the other part.
+        self.reply(path, req, self.knowledge(req))
+        result = run(self.root, WI, reasoning=self.reasoning_fixture([]))
+        self.assertEqual(result['action'], 'completed', result)
+        self.assertIn('incomplete', result['limitations'])
+        self.assertEqual(len(result['deferred_work']), 1)
+        self.assertFalse(read(self.folder / 'report.yaml')['gate_requirements'])
+
+    def test_continuation_cannot_target_an_unknown_finding(self):
+        entry = self.defer(); entry['finding_id'] = 'F-9999'
+        with self.assertRaisesRegex(RecordError, 'existing deferred_work finding'):
+            self.continuation(entry)
+
+    def test_exclusion_requires_declared_purpose_and_project_scope(self):
+        path, req = self.pending()
+        payload = {'processed': req['model_input']['scope'], 'groups': [], 'findings': [],
+                   'handling': [{'source_ref': req['model_input']['scope'][0], 'exclusion': {'reason': 'Off topic.'}}]}
+        with self.assertRaisesRegex(RecordError, 'purpose and project_scope'):
+            self.reply(path, req, payload)
+        self.assertTrue(read(self.root / MAP)['work_items'][0]['unexamined'])
+
+    def test_excluded_fragment_cannot_be_returned_in_a_group(self):
+        self.assignment['scope'].update(purpose='Prepare reservation requirements.', project_scope='Item reservations.')
+        self.persist_assignment()
+        path, req = self.pending()
+        self.assertEqual(req['model_input']['records']['assignment']['scope']['project_scope'], 'Item reservations.')
+        payload = self.knowledge(req)
+        payload['handling'] = [{'source_ref': req['model_input']['scope'][0], 'exclusion': {'reason': 'Outside the project.'}}]
+        with self.assertRaisesRegex(RecordError, 'excluded fragment cannot also be routed'):
+            self.reply(path, req, payload)
+
+
 if __name__ == '__main__':
     unittest.main()

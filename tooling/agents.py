@@ -9,7 +9,7 @@ import subprocess
 import sys
 
 from source_intake import MAP, excerpt, intake, next_id, ref_key
-from trace_catalog import catalog, decision_sources, element_ids
+from trace_catalog import catalog, decision_sources, element_ids, coverage_claims, coverage_outputs
 from agent_tools import latest_outputs, local_ids, next_revision, now, run_checks, transaction
 from reasoning import reason
 from business_logic import (prepare_companions, representations, companion_bytes,
@@ -61,6 +61,54 @@ def finding_key(finding):
             frozenset(ref_key(r) for r in finding['source_refs']),
             frozenset(ref_key(r) for r in finding['target_refs']),
             frozenset(finding['affected_operations']))
+
+
+def produces_target(request, response, target, sources):
+    if request['role'] not in PRODUCERS.values() or response['status'] != 'completed':
+        return False
+    payload = response['payload']
+    return (any(c['artifact_id'] == target['artifact_id'] for c in payload['candidates']) or
+            any(ref_key(h['source_ref']) in {ref_key(r) for r in sources} and
+                any(ref_key(t)[:2] == ref_key(target)[:2] for t in h.get('covered_by', []))
+                for h in payload['handling']))
+
+
+def target_routes(project, report, target, sources):
+    routes, seen = set(), {}
+    for handoff in reversed(report['handoffs']):
+        req, res = read(resolve_pin(project, handoff['request'])), read(resolve_pin(project, handoff['response']))
+        if req['role'] not in PRODUCERS.values() or res['status'] != 'completed':
+            continue
+        route = (req['role'], req['model_input']['group_id'])
+        if not sources and produces_target(req, res, target, []):
+            return {route}
+        shared = [r for r in sources if r in res['payload']['processed'] and ref_key(r) not in seen.get(route, set())]
+        seen.setdefault(route, set()).update(ref_key(r) for r in shared)
+        if shared and produces_target(req, res, target, shared):
+            routes.add(route)
+    return routes
+
+
+def replace_coverage(project, report, state, request, response):
+    """Keep the latest proposal per producer/group/fragment; history stays in CRPs."""
+    active = {}
+    pairs = [(read(resolve_pin(project, h['request'])), read(resolve_pin(project, h['response'])))
+             for h in report['handoffs']] + [(request, response)]
+    for req, res in pairs:
+        if req['role'] not in PRODUCERS.values() or res['status'] != 'completed':
+            continue
+        for ref in res['payload']['processed']:
+            active[(req['role'], req['model_input']['group_id'], ref_key(ref))] = [
+                h for h in res['payload']['handling'] if h.get('covered_by') and ref_key(h['source_ref']) == ref_key(ref)]
+    # Deferred work outlives replacement of a coverage proposal; keep its lifecycle link.
+    deferred = [{k: v for k, v in h.items() if k != 'covered_by'} for h in state['handling']
+                if h.get('covered_by') and h.get('deferral')]
+    state['handling'] = [h for h in state['handling'] if not h.get('covered_by')]
+    state['handling'].extend(h for h in deferred if h not in state['handling'])
+    for entries in active.values():
+        for entry in entries:
+            if entry not in state['handling']:
+                state['handling'].append(entry)
 
 
 class DocumentationAgent:
@@ -139,8 +187,13 @@ class DocumentationAgent:
                     text = '\n\n'.join(markdown_section(text, heading) for heading in sections[name])
                 instructions.append({'ref': reference, 'text': text})
         selected = list(scope)
+        claims = coverage_claims(mapping, work_item, scope) if role == 'verification' else []
         retrieved = task.retrieval_refs or []
-        source_keys = {ref_key(r) for w in mapping["work_items"] if w["work_item"] == work_item for r in w["analysis_scope"]}
+        # Whole source versions are authorized for retrieval; processing still uses
+        # the request's bounded scope (only linked fragments in a continuation).
+        source_versions = {(s['location'], s['digest']) for s in assignment['scope']['sources']}
+        source_keys = {(s['artifact_id'], s['revision'], f['element_id']) for s in mapping['sources']
+                       if (s.get('origin'), s['digest']) in source_versions for f in s['fragments']}
         selected.extend(r for r in retrieved if ref_key(r) in source_keys and r not in selected)
         candidates = []
         headers = {}
@@ -299,6 +352,18 @@ class DocumentationAgent:
         findings = [f for f in report['findings'] if not f['source_refs'] or
                     any(ref_key(r) in scope_keys for r in f['source_refs']) or
                     any(r['artifact_id'] in own_ids for r in f['target_refs'])]
+        # Supply only the linked deferrals intersecting this portion, pinned to their
+        # immutable producer return rather than the mutable origin report.
+        for link in assignment.get('resumes_deferrals', []):
+            origin = load('report', inside(project, 'workspace/work-items/' + link['work_item'] + '/report.yaml'))
+            finding = next(f for f in origin['findings'] if f['id'] == link['finding_id'])
+            if not any(ref_key(r) in scope_keys for r in finding['source_refs']):
+                continue
+            handoff = next(h for h in origin['handoffs'] if read(resolve_pin(project, h['request']))['id'] == finding['request_id'])
+            resolve_pin(project, handoff['response'])
+            input_refs.append(handoff['response'])
+            dependencies.append({'ref': handoff['response'], 'text': finding['issue'],
+                                 'source_refs': finding['source_refs']})
         # Group summaries retain ownership cues, not every source member of unrelated groups.
         groups = [g for g in mapping['groups'] if g['id'] == group_id] if group_id else [
             {**g, 'members': []} for g in mapping['groups']]
@@ -324,12 +389,15 @@ class DocumentationAgent:
                        'sources': sources, 'records': {'assignment': {k: assignment[k] for k in
                        ('work_item', 'operation', 'acceptance_criteria', 'permitted_actions')}, 'groups': groups,
                        'findings': findings, 'canonical_index': index, 'decisions': decisions,
+                       'coverage_claims': claims,
                        'canonical_pins': canonical_pins, 'editable_refs': editable,
                        'available_context': available, 'context_candidates': [
                            {k: h[k] for k in ('artifact_id', 'revision')} for h in eligible_context] if role == 'requirements' else [],
                        'package': package_content}, 'output_contract': {
                            'result': narrow_contract('reasoning_result'), 'payload': narrow_contract('payload_' + role)},
                        'headers': headers, 'candidates': candidates, 'dependencies': dependencies, 'correction': correction}
+        model_input['records']['assignment']['scope'] = {
+            key: assignment['scope'].get(key) for key in ('purpose', 'project_scope')}
         budget = {'status': 'incomplete', 'count': None, 'limit': executor['input_token_limit'],
                   'reason': 'Executor limit, compatible counter and complete input overhead must be configured.'}
         if executor['input_token_limit'] is not None and executor['counter'] is not None and executor['overhead_tokens'] is not None:
@@ -405,42 +473,77 @@ class DocumentationAgent:
                 if not {ref_key(r) for r in issue['source_refs']} <= scope:
                     raise RecordError('Finding cites sources outside the request scope.')
                 targets = observation.get('target_refs', payload['candidate_refs']) if role == 'verification' else []
-                if targets and not {ref_key(r) for r in targets} <= {ref_key(r) for r in payload['candidate_refs']}:
+                allowed_targets = {ref_key(r) for r in payload.get('candidate_refs', [])}
+                allowed_targets.update(ref_key(t) for h in request['model_input']['records'].get('coverage_claims', [])
+                                       for t in h['covered_by'])
+                if targets and not {ref_key(r) for r in targets} <= allowed_targets:
                     raise RecordError('L4 observation target lies outside inspected candidates.')
                 owner, finding_group = role, request['model_input']['group_id']
                 if role == 'verification' and observation['kind'] == 'source_gap' and request['model_input']['candidates']:
                     routes = set()
                     for target in targets:
-                        doc = next(d for d in request['model_input']['candidates'] if ref_key(d['header'])[:2] == ref_key(target)[:2])
-                        target_owner = PRODUCERS[doc['header']['artifact_type']]
-                        for handoff in reversed(report['handoffs']):
-                            prior_request = read(resolve_pin(project, handoff['request']))
-                            prior_response = read(resolve_pin(project, handoff['response']))
-                            if prior_request['role'] == target_owner and prior_response['status'] == 'completed' and any(
-                                    c['artifact_id'] == target['artifact_id'] for c in prior_response['payload']['candidates']):
-                                routes.add((target_owner, prior_request['model_input']['group_id']))
-                                break
-                        else:
+                        target_owners = target_routes(project, report, target, issue['source_refs'])
+                        if not target_owners:
                             raise RecordError('L4 source-gap target has no retained producing handoff.')
+                        routes.update(target_owners)
                     if len(routes) != 1:
                         raise RecordError('Split a source-gap observation by producing pod and source group.')
                     owner, finding_group = next(iter(routes))
                 finding = {**issue, 'target_refs': targets, 'owner': owner,
                            'kind': observation.get('kind', 'source_gap'), 'group_id': finding_group,
+                           'request_id': request['id'],
                            'resolution': {'status': 'open', 'evidence_refs': []}}
                 if not any(f['resolution']['status'] == 'open' and finding_key(f) == finding_key(finding)
                            for f in report['findings']):
                     report['findings'].append({'id': next_id('F-', {f['id'] for f in report['findings']}), **finding})
             handled = set()
             for handling in payload.get('handling', []):
+                handling = deepcopy(handling)
                 if ref_key(handling['source_ref']) not in {ref_key(r) for r in processed}:
                     raise RecordError('Handling lies outside processed scope.')
-                if not any(handling.get(k) for k in ('finding_refs', 'deferral', 'exclusion')):
-                    raise RecordError('Handling needs a finding, deferral or exclusion.')
+                if not any(handling.get(k) for k in ('finding_refs', 'deferral', 'exclusion', 'covered_by')):
+                    raise RecordError('Handling needs coverage, a finding, deferral or exclusion.')
+                if handling.get('covered_by'):
+                    if role not in PRODUCERS.values():
+                        raise RecordError('Only a producing pod may propose existing coverage.')
+                    if sum(h['source_ref'] == handling['source_ref'] for h in payload['handling']) != 1:
+                        raise RecordError('Combine coverage and partial handling for a fragment in one handling entry.')
+                    loaded = request['model_input']['candidates'] + request['model_input']['dependencies']
+                    for target in handling['covered_by']:
+                        matches = [d for d in loaded if 'header' in d and ref_key(d['header'])[:2] == ref_key(target)[:2]]
+                        if len(matches) != 1 or list(element_ids(matches[0])).count(target['element_id']) != 1:
+                            raise RecordError('Coverage requires an inspected exact target element; retrieve it first.')
+                        if target['artifact_id'] in {c['artifact_id'] for c in payload['candidates']}:
+                            raise RecordError('Do not return the same artifact as a candidate and existing coverage.')
+                    coverage_outputs(project, [handling])
                 if handling.get('finding_refs'):
                     allowed = {assignment['work_item'] + '/' + f['id'] for f in report['findings']}
                     if not set(handling['finding_refs']) <= allowed:
                         raise RecordError('Unknown finding reference.')
+                if handling.get('exclusion'):
+                    if not all(assignment['scope'].get(k) for k in ('purpose', 'project_scope')):
+                        raise RecordError('Exclusion requires explicit assignment purpose and project_scope; request clarification.')
+                    grouped = [r for g in payload.get('groups', []) for r in g['members']]
+                    traced = [r for c in payload.get('candidates', []) for r in c['traceability']
+                              if r['relation'] == 'derived_from']
+                    if (handling.get('deferral') or handling.get('covered_by') or
+                            any(ref_key(r) == ref_key(handling['source_ref']) for r in grouped + traced)):
+                        raise RecordError('An excluded fragment cannot also be routed or represented; refine mixed content first.')
+                if handling.get('deferral'):
+                    if role == 'verification':
+                        raise RecordError('Verification reports gaps; it cannot defer source processing.')
+                    deferred = {'source_refs': [handling['source_ref']], 'target_refs': [],
+                                'issue': handling['deferral']['reason'] + ' Revisit: ' + handling['deferral']['revisit'],
+                                'affected_operations': [assignment['operation']], 'owner': role,
+                                'kind': 'deferred_work', 'group_id': request['model_input']['group_id'],
+                                'request_id': request['id'], 'resolution': {'status': 'open', 'evidence_refs': []}}
+                    finding = next((f for f in report['findings'] if f['resolution']['status'] == 'open'
+                                    and finding_key(f) == finding_key(deferred)), None)
+                    if finding is None:
+                        finding = {**deferred, 'id': next_id('F-', {f['id'] for f in report['findings']})}
+                        report['findings'].append(finding)
+                    reference = assignment['work_item'] + '/' + finding['id']
+                    handling['finding_refs'] = sorted(set(handling.get('finding_refs', []) + [reference]))
                 if handling not in state['handling']:
                     state['handling'].append(handling)
                 handled.add(ref_key(handling['source_ref']))
@@ -449,6 +552,8 @@ class DocumentationAgent:
                                payload, processed, scope, handled, writes)
             if not {ref_key(r) for r in processed} <= handled:
                 raise RecordError('Processed scope has no group, candidate trace or explicit handling/finding.')
+            if role in PRODUCERS.values():
+                replace_coverage(project, report, state, request, response)
         response_pin = {'root': 'project', 'location': retained.relative_to(project).as_posix(),
                         'digest': digest(response_text.encode('utf-8'))}
         if request['model_input']['correction']:
@@ -484,11 +589,32 @@ class DocumentationAgent:
                 if finding and finding.get('kind') == 'source_gap' and finding['resolution']['status'] == 'resolved':
                     continue
                 current = {(r['artifact_id'], r['revision']) for r in payload['candidate_refs']}
+                previous_claims = []
+                if finding and finding.get('request_id'):
+                    for handoff in report['handoffs']:
+                        old_request = read(resolve_pin(project, handoff['request']))
+                        if old_request['id'] == finding['request_id']:
+                            previous_claims = old_request['model_input']['records'].get('coverage_claims', [])
+                affected = []
+                if finding:
+                    affected = [h for h in previous_claims if
+                        (not finding['source_refs'] or h['source_ref'] in finding['source_refs']) and
+                        any(ref_key(t)[:2] == ref_key(target)[:2] and
+                            (not target.get('element_id') or t['element_id'] == target['element_id'])
+                            for t in h['covered_by'] for target in finding['target_refs'])]
+                current_claims = request['model_input']['records'].get('coverage_claims', [])
+                changed_coverage = (bool(affected) and all(
+                    {ref_key(t) for h in previous_claims if ref_key(h['source_ref']) == source for t in h['covered_by']} !=
+                    {ref_key(t) for h in current_claims if ref_key(h['source_ref']) == source for t in h['covered_by']}
+                    for source in {ref_key(h['source_ref']) for h in affected}) and
+                    all(any(ref_key(t)[:2] == ref_key(target)[:2] and
+                            (not target.get('element_id') or t['element_id'] == target['element_id'])
+                            for h in affected for t in h['covered_by']) for target in finding['target_refs']))
                 if (finding is None or finding.get('kind', 'defect') != 'defect' or not finding['target_refs'] or payload['result'] != 'pass' or
                         not {ref_key(r) for r in finding['source_refs']} <= {ref_key(r) for r in payload['examined']} or
-                        any((r['artifact_id'], r['revision']) in current for r in finding['target_refs']) or
-                        not {r['artifact_id'] for r in finding['target_refs']} <= {r[0] for r in current}):
-                    raise RecordError('Only rechecked L4 defects on changed candidates can be resolved by this return.')
+                        (not changed_coverage and (any((r['artifact_id'], r['revision']) in current for r in finding['target_refs']) or
+                         not {r['artifact_id'] for r in finding['target_refs']} <= {r[0] for r in current}))):
+                    raise RecordError('Only rechecked L4 defects on changed candidates or coverage can be resolved by this return.')
                 finding['resolution'] = {'status': 'resolved', 'evidence_refs': [response_pin]}
         report['handoffs'].append({'request': pin(project, request_path), 'response': response_pin})
         report['pending_request'] = None
@@ -656,9 +782,22 @@ class VerifierAgent(DocumentationAgent):
         has_defect = any(o['kind'] == 'defect' for o in payload['observations'])
         if (payload['result'] == 'error') != has_defect:
             raise RecordError('L4 error requires a defect observation; a reported defect cannot pass.')
+        claims = request['model_input']['records'].get('coverage_claims', [])
+        claimed_sources = {ref_key(h['source_ref']) for h in claims}
+        pending = [f for f in request['model_input']['records']['findings'] if f['resolution']['status'] == 'open']
+        pending += payload['observations']
+        if payload['result'] == 'pass' and (any(h.get('deferral') or h.get('exclusion') for h in claims) or
+                any(f.get('kind') == 'source_gap' and any(ref_key(r) in claimed_sources for r in f['source_refs'])
+                    for f in pending)):
+            raise RecordError('Unresolved or partial existing coverage cannot pass L4.')
         if {(r['artifact_id'], r['revision']) for r in payload['candidate_refs']} != expected:
             raise RecordError('L4 did not identify the exact candidate set.')
         producers = {d['header']['producer'] for d in request['model_input']['candidates']}
+        for handoff in report['handoffs']:
+            prior_request, prior_response = read(resolve_pin(project, handoff['request'])), read(resolve_pin(project, handoff['response']))
+            if any(produces_target(prior_request, prior_response, target, [h['source_ref']])
+                   for h in request['model_input']['records'].get('coverage_claims', []) for target in h['covered_by']):
+                producers.add(prior_request['executor']['id'])
         if payload['independence'] == 'independent' and response['executor'] in producers:
             raise RecordError('Producer switching roles is self-review, not independent L4.')
         if {ref_key(r) for r in processed} != scope:

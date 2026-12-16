@@ -16,7 +16,7 @@ Prepare the existing documentation route for a controlled run: retain incoming s
 
 - Knowledge, Product Strategy, Requirements and Verifier use the existing file-based reasoning interface and persisted handoffs; Orchestration controls continuation, corrections and gates. Provider integration is not configured.
 - [Template registry](templates/TEMPLATE-RULES.md#template-registry) owns package versions and implemented producing routes: 25 packages, 10 types supported by producers. Availability of the other packages does not imply an implemented producer.
-- The current shared record profile is 0.8.0. Scope, validation, risk/gates, Git evidence and project layout follow their existing governing files; this plan does not override them.
+- The current shared record profile is 0.10.0. Scope, validation, risk/gates, Git evidence and project layout follow their existing governing files; this plan does not override them.
 - Optional S-FEEL/DMN is implemented within the bounded [Business Logic](templates/BUSINESS-LOGIC.md) profile. Unsupported semantics remain incomplete.
 - Current input extraction is local UTF-8 text. PDF/DOCX/code extraction and automatic historical-package resolution are not implemented. See [Tooling limits](tooling/README.md).
 
@@ -29,6 +29,24 @@ Prepare the existing documentation route for a controlled run: retain incoming s
 5. This file now contains one current plan. Earlier session states remain in the existing changelog and Git history of this file.
 
 Validation: six new runtime regression tests reproduced the failures on the preceding code and now pass. Full suite: 167 tests passed, including registry/route/version consistency and all package preflights. Python AST, 417 local Markdown links/anchors and git diff --check passed. No real project/model run; temporary test fixtures were cleaned up.
+
+## Existing coverage: 2026-12-16
+
+Implemented exact `covered_by` proposals in the existing processing map and separate derived trace-catalog entries with pinned reports. Producers inspect targets first; code resolves pins/elements and records L3 evidence; independent L4 is required before completed reuse. Coverage-only returns create no artifact revision, while specification acceptance still requires existing target acceptance and the current gates.
+
+Corrections replace the affected proposals and preserve CRP history. Partial handling stays with its claim; changing an unrelated claim cannot close a defect. Replacing rejected coverage with a new candidate retains L4. No new agent, framework file or external dependency.
+
+Validation: all 167 pre-existing tests passed in the full run. After self-review fixes, all 18 new coverage regressions and eight affected existing L4/ownership regressions passed. Python AST (17 files), 28 JSON schemas, 424 local Markdown links/anchors and git diff --check passed. Synthetic fixtures were cleaned up; no real project/model run.
+
+## Intake relevance and deferred processing: 2026-12-16
+
+Implemented `deferred_work` findings linked from existing handling records; run/status returns derive the open project list without a second registry. A new assignment explicitly names `resumes_deferrals`; intake processes only those exact fragments and retrieves neighboring text separately. Closure requires a completed conversion without limitations, actual representation and independent L4. Registration, model-authored closure and processing the same source without a continuation link cannot close the original finding. Interruptions retain open work and closure retries reuse evidence.
+
+Knowledge now distinguishes relevance from novelty, uncertainty and deferred processing. Optional assignment purpose/project boundaries reach reasoning; exclusion requires both and cannot simultaneously route the same fragment. Mixed-content semantic splitting, inferred revisit scheduling, abandonment decisions and changed-source reconciliation are not automated. Existing legacy deferrals remain visible for reconciliation.
+
+Validation: the full suite passed 199 tests before the final two audit fixes. Two additional regressions reproduced changed-output closure and live-original dependency failures. After those fixes, all 19 deferred-processing tests and 13 initialization/registration tests passed. Python AST (17 files), 52 JSON schemas, 429 local Markdown links/anchors and git diff --check passed. No real project/model run.
+
+Continuations read pinned retained snapshots even when the original moves or changes. Closing revalidates comparison inputs/output hashes; changed closure evidence produces an explicit status error. Completed tests cleaned up their fixtures. Automatic approval review blocked removal of the interrupted fixture `C:/Users/motio/AppData/Local/Temp/aipdlc-test-ijwjv0u1` with only `blocked by policy`; no temporary framework files were created.
 
 ## Remaining work, in order
 

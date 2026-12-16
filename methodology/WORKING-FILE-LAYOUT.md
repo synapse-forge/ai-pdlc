@@ -175,7 +175,7 @@ Other rows name the responsible writer and the event requiring a write. These ar
 | `authority.yaml` | root | Local named human roles installed by the initializer and pinned by project.yaml. | init |
 | `projection/manifest.yaml` | projection | Pinned input versions/digests, schema and generator/configuration versions. | mirror |
 | `projection/artifacts.yaml` | projection | Source records and canonical artifact references/statuses, with pins to originals and exact generated copies. | mirror |
-| `projection/trace-catalog.yaml` | projection | Canonical artifact references with their exact recorded links; supports lookup in either direction without changing link validity. | mirror |
+| `projection/trace-catalog.yaml` | projection | Canonical artifact links plus separate processing-map coverage proposals and pinned work-item reports; supports lookup without granting verification or approval. | mirror |
 | `projection/architecture/index.md` | projection | Distilled architecture index. | mirror |
 | `projection/decisions/ADR-NNNN.md` | projection | Mirrored architecture decision records. | mirror |
 | `projection/planning/` | projection | Projected planning surface. | mirror |
