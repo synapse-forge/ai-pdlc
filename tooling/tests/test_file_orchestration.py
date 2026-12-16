@@ -14,7 +14,7 @@ from unittest.mock import patch
 from checks_preflight import ConfigurationError
 from orchestrate import advance, collect_configuration, required_gates, require_accepted_dependencies, run
 from init_project import initialize
-from agent_tools import transaction
+from agent_tools import transaction, run_checks, cached_check
 from agents import AGENTS
 from reasoning import FileReasoning, reason
 from source_intake import MAP, excerpt, intake
@@ -1499,6 +1499,133 @@ class AuditRegressionTests(unittest.TestCase):
     file_executors = ProductStrategyTests.file_executors
     context = ProductStrategyTests.context
     adapter = ProductStrategyTests.adapter
+
+    def mixed_review(self, separate_groups=False):
+        self.assignment['packages'].append({'artifact_type': 'scoped_specification', 'template_version': '0.3.0'})
+        self.persist_assignment()
+        self.policy['require_l4'] = True
+        self.persist_policy()
+        path, request = self.pending()
+        payload = self.knowledge(request)
+        if separate_groups:
+            payload['groups'].append({**payload['groups'][0], 'subject': 'Separate rule scope'})
+        self.reply(path, request, payload)
+        for portion in range(2 if separate_groups else 1):
+            path, request = self.pending()
+            self.assertEqual(request['role'], 'requirements')
+            data = request['model_input']
+            identities = {kind: next(i for i, h in data['headers'].items() if h['artifact_type'] == kind)
+                          for kind in ('use_case', 'scoped_specification')}
+            body = deepcopy(read(FRAMEWORK / 'templates/scoped-specification/examples/valid.yaml')['scoped_specification'])
+            body['requirements'][0]['id'] = 'new:retention'
+            spec = {'artifact_id': identities['scoped_specification'], 'title': 'Retention',
+                    'description': 'Synthetic rule.', 'scoped_specification': body,
+                    'traceability': [{'from': 'new:retention', 'relation': 'derived_from', **r} for r in data['scope']]}
+            candidates = [self.candidate(request, identities['use_case']), spec]
+            payload = self.requirements(request)
+            payload['candidates'] = [candidates[portion]] if separate_groups else candidates
+            self.reply(path, request, payload)
+        path, request = self.pending()
+        self.assertEqual(request['role'], 'verification')
+        refs = [{k: d['header'][k] for k in ('artifact_id', 'revision')} for d in request['model_input']['candidates']]
+        self.assertEqual(len(refs), 2)
+        observation = {'kind': 'source_gap', 'issue': 'Confirm the retention boundary.',
+                       'source_refs': request['model_input']['scope'], 'target_refs': refs,
+                       'affected_operations': ['draft_conversion']}
+        payload = {'result': 'incomplete', 'observations': [], 'examined': request['model_input']['scope'],
+                   'candidate_refs': refs, 'independence': 'independent', 'evidence': 'Synthetic routing regression.'}
+        return path, request, payload, observation
+
+    def test_l4_preserves_distinct_targets_and_deduplicates_exact_repeats(self):
+        path, request, payload, observation = self.mixed_review()
+        first, second = [{**observation, 'target_refs': [ref]} for ref in observation['target_refs']]
+        payload['observations'] = [first, second, deepcopy(first)]
+        self.reply(path, request, payload)
+        findings = read(self.folder / 'report.yaml')['findings']
+        self.assertEqual(len(findings), 2)
+        self.assertEqual([f['target_refs'] for f in findings], [first['target_refs'], second['target_refs']])
+
+    def test_l4_common_gap_uses_pod_owner_across_artifact_types(self):
+        path, request, payload, observation = self.mixed_review()
+        payload['observations'] = [observation]
+        self.reply(path, request, payload)
+        finding, = read(self.folder / 'report.yaml')['findings']
+        self.assertEqual(finding['owner'], 'requirements')
+        self.assertEqual(finding['target_refs'], observation['target_refs'])
+        self.assertIsNotNone(finding['group_id'])
+        self.assertEqual(advance(self.root, WI)['action'], 'human_gate')
+
+    def test_l4_common_gap_cannot_silently_choose_one_of_two_groups(self):
+        path, request, payload, observation = self.mixed_review(separate_groups=True)
+        payload['observations'] = [observation]
+        with self.assertRaisesRegex(RecordError, 'producing pod and source group'):
+            self.reply(path, request, payload)
+
+    def test_l4_resolved_finding_does_not_hide_reobserved_gap(self):
+        path, request, payload, observation = self.mixed_review()
+        observation['target_refs'] = observation['target_refs'][:1]
+        report = read(self.folder / 'report.yaml')
+        previous = read(resolve_pin(self.root, report['handoffs'][-1]['request']))
+        report['findings'].append({'id': 'F-0001', **observation, 'owner': 'requirements',
+                                  'group_id': previous['model_input']['group_id'],
+                                  'resolution': {'status': 'resolved', 'evidence_refs': [pin(self.root, self.root / 'input.txt')]}})
+        save(self.folder / 'report.yaml', report, 'report')
+        payload['observations'] = [observation]
+        self.reply(path, request, payload)
+        findings = read(self.folder / 'report.yaml')['findings']
+        self.assertEqual([f['resolution']['status'] for f in findings], ['resolved', 'open'])
+
+    def test_l4_duplicate_text_cannot_bypass_target_validation(self):
+        path, request, payload, observation = self.mixed_review()
+        first = {**observation, 'target_refs': observation['target_refs'][:1]}
+        payload['observations'] = [first, {**first, 'target_refs': [{'artifact_id': 'ART-9999', 'revision': '1'}]}]
+        with self.assertRaisesRegex(RecordError, 'outside inspected candidates'):
+            self.reply(path, request, payload)
+
+    def test_l3_cache_tracks_target_package_rules(self):
+        # All mutations are confined to a disposable framework copy.
+        from contextlib import ExitStack
+        import agent_tools, business_logic, trace_catalog, validate_artifact, validate_records
+        copy = self.root / 'framework'
+        for name in ('templates', 'schemas', 'methodology'):
+            shutil.copytree(FRAMEWORK / name, copy / name)
+        (copy / 'tooling').mkdir()
+        for source in (FRAMEWORK / 'tooling').glob('*.py'):
+            shutil.copyfile(source, copy / 'tooling' / source.name)
+        self.project_once = FileOrchestrationTests.project_once.__get__(self)
+        self.project_once()
+        report = read(self.folder / 'report.yaml')
+        output = report['outputs'][0]
+        path = self.root / output['location']
+        value = read(path)
+        target = read(FRAMEWORK / 'templates/glossary/examples/valid.yaml')
+        target['header'].update(artifact_id='ART-9000', product=self.config['product'])
+        target_path = self.root / 'workspace/artifacts/glossary/art-9000-r1.yaml'
+        save(target_path, target)
+        value['header']['traceability'].append({'from': value['use_case']['main_flow']['steps'][0]['id'],
+            'relation': 'uses', 'artifact_id': 'ART-9000', 'revision': '1', 'element_id': target['glossary']['terms'][0]['id']})
+        save(path, value)
+        output['digest'] = digest(path.read_bytes())
+        report['checks'] = []
+        with ExitStack() as stack:
+            for module in (agent_tools, trace_catalog, validate_records):
+                stack.enter_context(patch.object(module, 'FRAMEWORK', copy))
+            for module in (trace_catalog, validate_artifact):
+                stack.enter_context(patch.object(module, '__file__', str(copy / 'tooling' / Path(module.__file__).name)))
+            stack.enter_context(patch.object(business_logic, 'SCHEMA', copy / 'schemas/business-logic.schema.json'))
+            self.assertEqual(run_checks(self.root, self.folder, report)[0], ['pass', 'pass'])
+            self.assertIsNotNone(cached_check(self.root, report, 'L3', output))
+            meta_path = copy / 'templates/glossary/checks-schema.json'
+            meta_path.write_text(meta_path.read_text(encoding='utf-8') + '\n', encoding='utf-8')
+            self.assertIsNone(cached_check(self.root, report, 'L3', output))
+            run_checks(self.root, self.folder, report)
+            checks_path = copy / 'templates/glossary/checks.yaml'
+            checks = read(checks_path)
+            checks['collections']['statement_ids'].append('$.header.artifact_id')
+            save(checks_path, checks)
+            self.assertEqual(validate_artifact.validate_artifact(checks_path.parent, target_path)['local_result'], 'error')
+            self.assertIsNone(cached_check(self.root, report, 'L3', output))
+            self.assertEqual(run_checks(self.root, self.folder, report)[0], ['pass', 'error'])
 
     def enable_context(self):
         self.assignment['packages'].append({'artifact_type': 'project_context', 'template_version': '0.1.0'})

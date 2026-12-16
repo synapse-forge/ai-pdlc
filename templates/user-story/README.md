@@ -23,6 +23,6 @@ Examples: `valid.yaml` expects local pass; `valid-draft.yaml` expects incomplete
 
 See [Template Rules](../TEMPLATE-RULES.md) and [Traceability](../../methodology/traceability.md).
 
-L3 also requires each `acceptance_criteria` element to link to `invokes` -> `use_case`, `constrained_by` -> `scoped_specification`. Missing targets remain incomplete; a known wrong target type is an error.
+L3 also requires each `acceptance_criteria` element to have at least one applicable canonical link: `invokes` -> `use_case` or `constrained_by` -> `scoped_specification`. Both may be used when applicable. Missing targets remain incomplete; a known wrong target type is an error.
 
 The schema also permits `uses` links to the listed nested definition IDs; refer to `x-ai-pdlc-targets` for the exact collections.

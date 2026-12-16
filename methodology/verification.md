@@ -28,7 +28,7 @@ L4 uses the existing [source-to-target comparison](traceability.md#source-to-tar
 - Return inspected scope, exact versions, result, observations and supporting evidence; do not correct the candidate or approve it. Missing context is incomplete verification. Producer corrections require deterministic rechecks and affected L4 comparisons.
 - Independent verification requires an actual separate executor outside the producing pod. A different role label or an `independent` string alone does not establish separation. The file adapter checks declared identities; trusted operator assignment remains responsible for actual independence.
 - A later verifier may close a recorded L4 defect only against a changed candidate, re-examined scope and retained evidence. Source conflicts still require unambiguous source/precedence evidence or an authorized human decision.
-- L4 receives candidates relevant to its assigned source portion, including both producing pods for mixed content. Identify observation targets explicitly when several producing pods are inspected; corrections return to their actual owner. A source gap follows the question-decision route and is not an automatic correction instruction.
+- L4 receives candidates relevant to its assigned source portion, including both producing pods for mixed content. Identify observation targets explicitly when several candidates are inspected; corrections return to their actual owner. A source gap follows the question-decision route under the [CRP reasoning contract](../artifacts/crp/README.md#reasoning-contract) and is not an automatic correction instruction.
 
 ## Results and actions
 

@@ -56,6 +56,13 @@ def markdown_section(text, heading):
     return marker + text.split(marker, 1)[1].split('\n## ', 1)[0].strip()
 
 
+def finding_key(finding):
+    return (finding['issue'], finding.get('kind', 'source_gap'), finding['owner'], finding.get('group_id'),
+            frozenset(ref_key(r) for r in finding['source_refs']),
+            frozenset(ref_key(r) for r in finding['target_refs']),
+            frozenset(finding['affected_operations']))
+
+
 class DocumentationAgent:
     """Prepare -> tool/budget checks -> reasoning -> validate/apply -> durable return.
 
@@ -392,38 +399,38 @@ class DocumentationAgent:
             issues = payload.get('findings', payload.get('observations', []))
             for observation in issues:
                 if (role == 'verification' and not observation.get('target_refs')
-                        and len({d['header']['artifact_type'] for d in request['model_input']['candidates']}) > 1):
-                    raise RecordError('L4 must identify exact observation targets when inspecting multiple producing pods.')
+                        and len(request['model_input']['candidates']) > 1):
+                    raise RecordError('L4 must identify exact observation targets when inspecting multiple candidates.')
                 issue = {k: v for k, v in observation.items() if k not in ('kind', 'target_refs')}
                 if not {ref_key(r) for r in issue['source_refs']} <= scope:
                     raise RecordError('Finding cites sources outside the request scope.')
-                same = next((f for f in report['findings'] if f['issue'] == issue['issue'] and f['source_refs'] == issue['source_refs']), None)
-                if not same:
-                    identity = next_id('F-', {f['id'] for f in report['findings']})
-                    targets = observation.get('target_refs', payload['candidate_refs']) if role == 'verification' else []
-                    if targets and not {ref_key(r) for r in targets} <= {ref_key(r) for r in payload['candidate_refs']}:
-                        raise RecordError('L4 observation target lies outside inspected candidates.')
-                    owner = role
-                    finding_group = request['model_input']['group_id']
-                    if role == 'verification' and observation['kind'] == 'source_gap' and request['model_input']['candidates']:
-                        owners = {d['header']['artifact_type'] for d in request['model_input']['candidates']
-                                  if d['header']['artifact_id'] in {r['artifact_id'] for r in targets}}
-                        if len(owners) != 1:
-                            raise RecordError('Split a source-gap observation by producing pod so each question has one owner.')
-                        target = observation.get('target_refs', payload['candidate_refs'])[0]
-                        doc = next(d for d in request['model_input']['candidates'] if d['header']['artifact_id'] == target['artifact_id'])
-                        owner = PRODUCERS[doc['header']['artifact_type']]
+                targets = observation.get('target_refs', payload['candidate_refs']) if role == 'verification' else []
+                if targets and not {ref_key(r) for r in targets} <= {ref_key(r) for r in payload['candidate_refs']}:
+                    raise RecordError('L4 observation target lies outside inspected candidates.')
+                owner, finding_group = role, request['model_input']['group_id']
+                if role == 'verification' and observation['kind'] == 'source_gap' and request['model_input']['candidates']:
+                    routes = set()
+                    for target in targets:
+                        doc = next(d for d in request['model_input']['candidates'] if ref_key(d['header'])[:2] == ref_key(target)[:2])
+                        target_owner = PRODUCERS[doc['header']['artifact_type']]
                         for handoff in reversed(report['handoffs']):
                             prior_request = read(resolve_pin(project, handoff['request']))
                             prior_response = read(resolve_pin(project, handoff['response']))
-                            if prior_request['role'] == owner and prior_response['status'] == 'completed' and any(
+                            if prior_request['role'] == target_owner and prior_response['status'] == 'completed' and any(
                                     c['artifact_id'] == target['artifact_id'] for c in prior_response['payload']['candidates']):
-                                finding_group = prior_request['model_input']['group_id']
+                                routes.add((target_owner, prior_request['model_input']['group_id']))
                                 break
-                    report['findings'].append({'id': identity, **issue, 'target_refs': targets, 'owner': owner,
-                                              'kind': observation.get('kind', 'source_gap'),
-                                              'group_id': finding_group,
-                                              'resolution': {'status': 'open', 'evidence_refs': []}})
+                        else:
+                            raise RecordError('L4 source-gap target has no retained producing handoff.')
+                    if len(routes) != 1:
+                        raise RecordError('Split a source-gap observation by producing pod and source group.')
+                    owner, finding_group = next(iter(routes))
+                finding = {**issue, 'target_refs': targets, 'owner': owner,
+                           'kind': observation.get('kind', 'source_gap'), 'group_id': finding_group,
+                           'resolution': {'status': 'open', 'evidence_refs': []}}
+                if not any(f['resolution']['status'] == 'open' and finding_key(f) == finding_key(finding)
+                           for f in report['findings']):
+                    report['findings'].append({'id': next_id('F-', {f['id'] for f in report['findings']}), **finding})
             handled = set()
             for handling in payload.get('handling', []):
                 if ref_key(handling['source_ref']) not in {ref_key(r) for r in processed}:

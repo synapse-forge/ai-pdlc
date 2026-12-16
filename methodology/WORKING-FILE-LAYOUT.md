@@ -188,7 +188,7 @@ Other rows name the responsible writer and the event requiring a write. These ar
 | `projection/specifications/index.md` | projection | Specification index. | mirror |
 | `projection/specifications/<artifact-type>/` | projection | Rendered or copied canonical specifications; retain their IDs and revisions. | mirror |
 | `projection/tests/` | projection | Projected tests. | mirror |
-| `workspace/artifacts/<artifact-type>/` | workspace | Canonical template artifacts, including approved definitions; format follows the package. | Producing pod / retaining a candidate revision; currently Product Strategy for Project Context and Requirements for Use Case. |
+| `workspace/artifacts/<artifact-type>/` | workspace | Canonical template artifacts, including approved definitions; format follows the package. | Producing pod / retaining a candidate revision; implemented routes are listed in the [Template registry](../templates/TEMPLATE-RULES.md#template-registry). |
 | `workspace/context-packs/distilled/` | workspace | Distilled context artifacts (context-budget controlled). | Knowledge / retaining prepared context. |
 | `workspace/context-packs/maps/` | workspace | Context maps, including the source index and processing records in `source-processing.yaml`; see Traceability. | Knowledge / recording source identities, fragments or processing progress. |
 | `workspace/evaluations/benchmarks/` | workspace | Evaluation benchmarks. | Assigned evaluation executor / retaining the benchmark used for an evaluation. |

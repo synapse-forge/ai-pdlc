@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 import json
+import re
 import unittest
 
 from checks_preflight import preflight, validate_configuration, ConfigurationError
@@ -27,6 +28,26 @@ def local(kind, value):
 
 
 class PackageTests(unittest.TestCase):
+    def test_registry_routes_and_assignment_versions_match_packages(self):
+        text = (FRAMEWORK / 'templates/TEMPLATE-RULES.md').read_text(encoding='utf-8')
+        rows = re.findall(r'^\| \[[^\]]+\]\(([^/]+)/[^)]+\) ([\d.]+) \| `([^`]+)` \| ([^|]+) \|$', text, re.M)
+        registry = {folder: (version, family, route.strip()) for folder, version, family, route in rows}
+        self.assertEqual(len(rows), len(registry))
+        self.assertEqual(set(registry), set(PACKAGES.values()))
+        versions = {}
+        for kind, folder in PACKAGES.items():
+            header = read(package_for(kind) / 'schema.json')['$defs']['header']['properties']
+            version, family, route = registry[folder]
+            self.assertEqual((version, family), (header['template_version']['const'], header['family']['const']))
+            if kind in PRODUCERS:
+                self.assertEqual(route, PRODUCERS[kind])
+                versions[kind] = version
+            else:
+                self.assertTrue(route.startswith('Producer not implemented'))
+        alternatives = read(FRAMEWORK / 'schemas/records.schema.json')['$defs']['assignment']['properties']['packages']['items']['oneOf']
+        assigned = {a['properties']['artifact_type']['const']: a['properties']['template_version']['const'] for a in alternatives}
+        self.assertEqual(assigned, versions)
+
     def test_examples_and_declared_target_rules(self):
         for kind in NEW:
             with self.subTest(kind=kind):

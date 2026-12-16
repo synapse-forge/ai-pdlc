@@ -18,8 +18,8 @@ A template package lives at `templates/<artifact-type>/`:
 
 - `template.yaml` | `template.md` — seed instance; the only file copied into a project.
 - `schema.json` — contract (required).
-- `checks.yaml` — deterministic rules beyond schema (optional).
-- `checks-schema.json` — meta-schema validating `checks.yaml` (required when `checks.yaml` is present).
+- `checks.yaml` — deterministic rules beyond schema; required by the current executable profile.
+- `checks-schema.json` — meta-schema validating `checks.yaml`; required by the current executable profile.
 - `examples/` — valid and invalid specimens with expected results; required as specified under [Package validation](#package-validation).
 
 ## Schema
@@ -114,7 +114,7 @@ Requirement `text` may use the optional shared FEEL/DMN representation described
 
 ## Package validation
 
-- Include `checks.yaml` only for consistency rules beyond schema. Require valid and invalid examples for new or changed validation rules, artifacts gating R2 or R3 work, or where a defect would have wide blast radius. Assess both the risk of governed artifacts and the blast radius of a package or shared-validator defect.
+- Use `checks.yaml` for consistency rules beyond schema; do not duplicate schema constraints. The current executor requires both checks files. Require valid and invalid examples for new or changed validation rules, artifacts gating R2 or R3 work, or where a defect would have wide blast radius. Assess both the risk of governed artifacts and the blast radius of a package or shared-validator defect.
 - For a new or changed package, validate schemas against their dialect and check configuration. Check seed fields and required slots against the schema, and package version/reference consistency; use instantiated examples for placeholder values. Run examples at their declared levels against expected outcomes.
 - Family membership must be unconditional: the schema requires an object `header` and its `family`, fixed by one supported `const`. Direct declarations, local `$ref` and `allOf` are supported; a declaration only inside an optional alternative is insufficient. The current YAML preflight requires `template.yaml` to use the matching explicit marker, such as `family: '{{scenario}}'`. Markdown seed validation is not implemented.
 - For a changed shared validator, verify packages using affected functionality; if that set is unknown, include all supported packages.

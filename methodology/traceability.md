@@ -62,7 +62,7 @@ After correction, repeat affected comparisons. Retain earlier comparison evidenc
 
 Persistent records and rebuild inputs are defined in [Working File Layout](WORKING-FILE-LAYOUT.md#projection-vs-workspace). The bounded source-map contract is in [shared schemas](../schemas/README.md); intake and L3 execution are in [tooling](../tooling/README.md).
 
-For Scoped Specification `0.2.0`, `constrained_by` resolves to an exact stable requirement/rule element. Raw source and human-answer provenance still use `derived_from`. L3 checks target identity, version, package and element; L4 checks applicability and faithful meaning. The implemented package does not execute formulas or decision tables.
+For Scoped Specification `0.3.0`, `constrained_by` resolves to a stable requirement ID or a bound DMN decision/rule ID. Raw source and human-answer provenance still use `derived_from`. L3 checks target identity, version, package and element; L4 checks applicability and faithful meaning. Optional formula and decision-table execution follows the bounded profiles in [Business Logic](../templates/BUSINESS-LOGIC.md).
 
 ### Native business-logic evidence
 

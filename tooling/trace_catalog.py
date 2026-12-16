@@ -98,7 +98,9 @@ def validate_links(project, artifact, mapping=None, local_report=None):
             if not any(Path(r['location']).resolve() == artifact for r in local['input_refs']):
                 raise RecordError('Local check evidence belongs to another artifact.')
         first = {c['check']: c['result'] for c in local['checks']}
-        report['local_executor'] = local['executor']
+        report['local_executor'] = dict(local['executor'])
+        for reference in local['executor']['source_refs'] + local['rule_refs']:
+            report['rule_refs'].append(pin(FRAMEWORK, Path(reference['location']), 'framework'))
         for reference in local['input_refs']:
             path = Path(reference['location']).resolve()
             if path != artifact:
@@ -176,8 +178,8 @@ def validate_links(project, artifact, mapping=None, local_report=None):
                                     report['input_refs'].append(pin(project, native_path))
                             if target_local['executor'].get('business_logic') is not None:
                                 report['local_executor']['business_logic'] = target_local['executor']['business_logic']
-                                for reference in target_local['executor']['source_refs'] + target_local['rule_refs']:
-                                    report['rule_refs'].append(pin(FRAMEWORK, Path(reference['location']), 'framework'))
+                            for reference in target_local['executor']['source_refs'] + target_local['rule_refs']:
+                                report['rule_refs'].append(pin(FRAMEWORK, Path(reference['location']), 'framework'))
                             target_checks = {c['check']: c['result'] for c in target_local['checks']}
                             if target_local['execution'] != 'completed' or target_checks.get('L1') != 'pass':
                                 result, reason = 'incomplete', 'Target structure could not be verified.'
@@ -235,8 +237,9 @@ def validate_links(project, artifact, mapping=None, local_report=None):
         report['execution'] = 'tool_error'
         report['message'] = str(exc)
     # Stable deduplication retains all evidence without repeating whole pins.
-    report['input_refs'] = [json.loads(value) for value in dict.fromkeys(
-        json.dumps(reference, sort_keys=True) for reference in report['input_refs'])]
+    for field in ('input_refs', 'rule_refs'):
+        report[field] = [json.loads(value) for value in dict.fromkeys(
+            json.dumps(reference, sort_keys=True) for reference in report[field])]
     return report
 
 
