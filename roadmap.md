@@ -36,3 +36,27 @@
 ## Coverage still to define
 
 - **Coverage contracts (Data, external interfaces/integrations, quality, i18n/l10n, analysis models)** — Define required content and document forms for the remaining areas, keyed to Domain Model, Data Schema, Interface Contract, and scoped specifications. *Value:* remaining domain surfaces get defined, with gaps explicitly tracked.
+
+## Governance workflow
+
+1. **Separate responsibilities** — Split Governance into Policy & Gates, Workflow Runtime, and Intake & Coordination; delegate domain work to pods.
+2. **Persist work-item state** — Define transitions, waits, recovery, bounded retries, cancellation, and idempotent actions.
+3. **Separate intake from planning** — Assess initial risk, prepare context, confirm specification readiness, then finalize the plan.
+4. **Enforce gates in code** — Bind decisions to artifact versions and authorized reviewers; account for risk and adoption stage.
+5. **Check input changes continuously** — Revalidate dependencies at execution boundaries and reopen affected decisions on drift.
+6. **Model Knowledge dependencies** — Link required outputs and versions to waiting steps; bound consultation depth and detect cycles.
+7. **Define state ownership and completion** — Control shared writes, specify completion criteria, and distinguish initialization from recovery.
+
+### Component separation
+
+```mermaid
+flowchart LR
+    A["Command or event"] --> B["Request intake"]
+    B --> C["Governance: state and transitions"]
+    P["Versioned policies"] --> C
+    H["Authorized human decisions"] --> C
+    C --> D["Run specialized pods"]
+    D --> E["Results and independent checks"]
+    E --> C
+    C <--> S["State, decisions, evidence"]
+```
