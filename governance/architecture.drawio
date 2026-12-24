@@ -1,323 +1,317 @@
 <mxfile host="app.diagrams.net">
   <diagram id="7hCa-TFL1rRvcOrni5Jr" name="Page-1">
-    <mxGraphModel dx="2536" dy="1372" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="2240" pageHeight="1520" math="0" shadow="0" adaptiveColors="auto">
+    <mxGraphModel dx="3066" dy="1658" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="2240" pageHeight="1740" math="0" shadow="0" adaptiveColors="auto">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="diagram-title" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontColor=#263238;fontSize=24;fontStyle=1;" value="General Work Item Workflow Matrix" vertex="1">
-          <mxGeometry height="44" width="2040" x="360" y="88" as="geometry" />
+          <mxGeometry height="44" width="1840" x="360" y="88" as="geometry" />
         </mxCell>
-        <mxCell id="prepare-command" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=13;fontColor=#263238;align=left;verticalAlign=middle;spacing=10;strokeWidth=1.2;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=16;" value="&lt;b&gt;Prepare Command&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Read project.yaml&lt;br&gt;Define Work Item State and Profile&lt;br&gt;&lt;/font&gt;" vertex="1">
-          <mxGeometry height="124" width="250" x="40" y="650" as="geometry" />
+        <mxCell id="prepare-command" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=13;fontColor=#263238;align=left;verticalAlign=middle;spacing=10;strokeWidth=1.2;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=16;" value="&lt;b&gt;Prepare Command&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Read project.yaml&lt;br&gt;Define Work Item State and Profile in workspace/work-items/WI-NNN-&lt;slug&gt;/state.yaml&lt;br&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="124" width="250" x="0" y="728" as="geometry" />
         </mxCell>
         <mxCell id="workflow-matrix" parent="1" style="shape=table;childLayout=tableLayout;startSize=0;collapsible=0;container=1;html=1;fillColor=none;strokeColor=#CFD8DC;" value="" vertex="1">
-          <mxGeometry height="1260" width="2040" x="360" y="160" as="geometry" />
+          <mxGeometry height="1260" width="1840" x="360" y="160" as="geometry" />
         </mxCell>
         <mxCell id="matrix-header" parent="workflow-matrix" style="shape=tableRow;horizontal=0;startSize=0;collapsible=0;html=1;fillColor=none;strokeColor=none;" value="" vertex="1">
-          <mxGeometry height="60" width="2040" as="geometry" />
-        </mxCell>
-        <mxCell id="header-0" parent="matrix-header" style="html=1;whiteSpace=wrap;container=1;collapsible=0;strokeColor=#DCE3EA;fillColor=none;fillColor=#E9EEF4;fontFamily=Helvetica;fontSize=14;fontStyle=1;align=center;verticalAlign=middle;" value="Work Item Profile" vertex="1">
-          <mxGeometry height="60" width="200" as="geometry">
-            <mxRectangle height="60" width="200" as="alternateBounds" />
-          </mxGeometry>
+          <mxGeometry height="60" width="1840" as="geometry" />
         </mxCell>
         <mxCell id="header-1" parent="matrix-header" style="html=1;whiteSpace=wrap;container=1;collapsible=0;strokeColor=#DCE3EA;fillColor=none;fillColor=#E9EEF4;fontFamily=Helvetica;fontSize=14;fontStyle=1;align=center;verticalAlign=middle;" value="Work Item Planning" vertex="1">
-          <mxGeometry height="60" width="260" x="200" as="geometry">
+          <mxGeometry height="60" width="260" x="0" as="geometry">
             <mxRectangle height="60" width="260" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="header-2" parent="matrix-header" style="html=1;whiteSpace=wrap;container=1;collapsible=0;strokeColor=#DCE3EA;fillColor=none;fillColor=#E9EEF4;fontFamily=Helvetica;fontSize=14;fontStyle=1;align=center;verticalAlign=middle;" value="Project Preparation" vertex="1">
-          <mxGeometry height="60" width="260" x="460" as="geometry">
+          <mxGeometry height="60" width="260" x="260" as="geometry">
             <mxRectangle height="60" width="260" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="header-3" parent="matrix-header" style="html=1;whiteSpace=wrap;container=1;collapsible=0;strokeColor=#DCE3EA;fillColor=none;fillColor=#E9EEF4;fontFamily=Helvetica;fontSize=14;fontStyle=1;align=center;verticalAlign=middle;" value="Context Preparation" vertex="1">
-          <mxGeometry height="60" width="260" x="720" as="geometry">
+          <mxGeometry height="60" width="260" x="520" as="geometry">
             <mxRectangle height="60" width="260" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="header-4" parent="matrix-header" style="html=1;whiteSpace=wrap;container=1;collapsible=0;strokeColor=#DCE3EA;fillColor=none;fillColor=#E9EEF4;fontFamily=Helvetica;fontSize=14;fontStyle=1;align=center;verticalAlign=middle;" value="Solution" vertex="1">
-          <mxGeometry height="60" width="260" x="980" as="geometry">
+          <mxGeometry height="60" width="260" x="780" as="geometry">
             <mxRectangle height="60" width="260" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="header-execution" parent="matrix-header" style="html=1;whiteSpace=wrap;container=1;collapsible=0;strokeColor=#DCE3EA;fillColor=none;fillColor=#E9EEF4;fontFamily=Helvetica;fontSize=14;fontStyle=1;align=center;verticalAlign=middle;" value="Execution" vertex="1">
-          <mxGeometry height="60" width="260" x="1240" as="geometry">
+          <mxGeometry height="60" width="260" x="1040" as="geometry">
             <mxRectangle height="60" width="260" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="header-5" parent="matrix-header" style="html=1;whiteSpace=wrap;container=1;collapsible=0;strokeColor=#DCE3EA;fillColor=none;fillColor=#E9EEF4;fontFamily=Helvetica;fontSize=14;fontStyle=1;align=center;verticalAlign=middle;" value="Verification" vertex="1">
-          <mxGeometry height="60" width="280" x="1500" as="geometry">
+          <mxGeometry height="60" width="280" x="1300" as="geometry">
             <mxRectangle height="60" width="280" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="header-6" parent="matrix-header" style="html=1;whiteSpace=wrap;container=1;collapsible=0;strokeColor=#DCE3EA;fillColor=none;fillColor=#E9EEF4;fontFamily=Helvetica;fontSize=14;fontStyle=1;align=center;verticalAlign=middle;" value="Finalization" vertex="1">
-          <mxGeometry height="60" width="260" x="1780" as="geometry">
+          <mxGeometry height="60" width="260" x="1580" as="geometry">
             <mxRectangle height="60" width="260" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="row-reinit" parent="workflow-matrix" style="shape=tableRow;horizontal=0;startSize=0;collapsible=0;html=1;fillColor=none;strokeColor=none;" value="" vertex="1">
-          <mxGeometry height="400" width="2040" y="60" as="geometry" />
-        </mxCell>
-        <mxCell id="reinit-cell-0" parent="row-reinit" style="html=1;whiteSpace=wrap;container=1;collapsible=0;strokeColor=#DCE3EA;fillColor=none;fillColor=#FFF7F2;" value="&lt;b&gt;&lt;font style=&quot;font-size: 18px;&quot;&gt;Framework M&lt;/font&gt;&lt;/b&gt;&lt;span style=&quot;font-size: 18px;&quot;&gt;&lt;b&gt;aintenance&lt;/b&gt;&lt;/span&gt;&lt;div&gt;&lt;br style=&quot;color: rgb(188, 198, 203); font-size: 15px;&quot;&gt;&lt;/div&gt;" vertex="1">
-          <mxGeometry height="400" width="200" as="geometry">
-            <mxRectangle height="400" width="200" as="alternateBounds" />
-          </mxGeometry>
+          <mxGeometry height="400" width="1840" y="60" as="geometry" />
         </mxCell>
         <mxCell id="reinit-cell-1" parent="row-reinit" style="html=1;whiteSpace=wrap;container=1;collapsible=0;strokeColor=#DCE3EA;fillColor=none;fillColor=#FFF7F2;" value="" vertex="1">
-          <mxGeometry height="400" width="260" x="200" as="geometry">
+          <mxGeometry height="400" width="260" x="0" as="geometry">
             <mxRectangle height="400" width="260" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="r-plan" parent="reinit-cell-1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=13;fontColor=#263238;align=left;verticalAlign=middle;spacing=10;strokeWidth=1.2;fillColor=#FFFFFF;strokeColor=#D79B71;" value="&lt;b&gt;Plan Work Item&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Record maintenance work item and risk class&lt;br&gt;Scope and acceptance criteria&lt;br&gt;Set required gates before agent work&lt;br&gt;Record plan and required decisions&lt;/font&gt;" vertex="1">
-          <mxGeometry height="110" width="200" x="30" y="40" as="geometry" />
+          <mxGeometry height="110" width="200" x="30" y="145" as="geometry" />
         </mxCell>
         <mxCell id="reinit-cell-2" parent="row-reinit" style="html=1;whiteSpace=wrap;container=1;collapsible=0;strokeColor=#DCE3EA;fillColor=none;fillColor=#FFF7F2;" value="" vertex="1">
-          <mxGeometry height="400" width="260" x="460" as="geometry">
+          <mxGeometry height="400" width="260" x="260" as="geometry">
             <mxRectangle height="400" width="260" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="r-files" parent="reinit-cell-2" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=13;fontColor=#263238;align=left;verticalAlign=middle;spacing=10;strokeWidth=1.2;fillColor=#FFFFFF;strokeColor=#D79B71;" value="&lt;b&gt;Validate Framework Files&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Check project configuration&lt;br&gt;Validate structure and versions&lt;br&gt;Verify framework file references&lt;br&gt;Record findings&lt;/font&gt;" vertex="1">
-          <mxGeometry height="110" width="200" x="30" y="40" as="geometry" />
+          <mxGeometry height="110" width="200" x="30" y="145" as="geometry" />
         </mxCell>
         <mxCell id="reinit-cell-3" parent="row-reinit" style="html=1;whiteSpace=wrap;container=1;collapsible=0;strokeColor=#DCE3EA;fillColor=none;fillColor=#FFF7F2;" value="" vertex="1">
-          <mxGeometry height="400" width="260" x="720" as="geometry">
+          <mxGeometry height="400" width="260" x="520" as="geometry">
             <mxRectangle height="400" width="260" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="reinit-cell-4" parent="row-reinit" style="html=1;whiteSpace=wrap;container=1;collapsible=0;strokeColor=#DCE3EA;fillColor=none;fillColor=#FFF7F2;" value="" vertex="1">
-          <mxGeometry height="400" width="260" x="980" as="geometry">
+          <mxGeometry height="400" width="260" x="780" as="geometry">
             <mxRectangle height="400" width="260" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="pwrAqFAmVZMkquLWKElX-1" parent="reinit-cell-4" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=13;fontColor=#263238;align=left;verticalAlign=middle;spacing=10;strokeWidth=1.2;fillColor=#FFFFFF;strokeColor=#D79B71;" value="&lt;b&gt;Determine Required Changes&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Compare current vs expected framework state&lt;br&gt;Define target structure and versions&lt;br&gt;Record change set and decisions&lt;/font&gt;" vertex="1">
-          <mxGeometry height="90" width="200" x="30" y="50" as="geometry" />
+          <mxGeometry height="90" width="200" x="30" y="155" as="geometry" />
         </mxCell>
         <mxCell id="reinit-cell-execution" parent="row-reinit" style="html=1;whiteSpace=wrap;container=1;collapsible=0;strokeColor=#DCE3EA;fillColor=none;fillColor=#FFF7F2;" value="" vertex="1">
-          <mxGeometry height="400" width="260" x="1240" as="geometry">
+          <mxGeometry height="400" width="260" x="1040" as="geometry">
             <mxRectangle height="400" width="260" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="r-init" parent="reinit-cell-execution" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=13;fontColor=#263238;align=left;verticalAlign=middle;spacing=10;strokeWidth=1.2;fillColor=#FFFFFF;strokeColor=#D79B71;" value="&lt;b&gt;Initialize / Reinitialize&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Create missing project structure&lt;br&gt;Apply scoped changes&lt;br&gt;Preserve persistent workspace state&lt;/font&gt;" vertex="1">
-          <mxGeometry height="90" width="200" x="30" y="40" as="geometry" />
+          <mxGeometry height="90" width="200" x="30" y="155" as="geometry" />
         </mxCell>
         <mxCell id="reinit-cell-5" parent="row-reinit" style="html=1;whiteSpace=wrap;container=1;collapsible=0;strokeColor=#DCE3EA;fillColor=none;fillColor=#FFF7F2;" value="" vertex="1">
-          <mxGeometry height="400" width="280" x="1500" as="geometry">
+          <mxGeometry height="400" width="280" x="1300" as="geometry">
             <mxRectangle height="400" width="280" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="r-verify" parent="reinit-cell-5" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=13;fontColor=#263238;align=left;verticalAlign=middle;spacing=10;strokeWidth=1.2;fillColor=#FFFFFF;strokeColor=#D79B71;" value="&lt;b&gt;Verify Outputs&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Check scope and acceptance&lt;br&gt;Independent checks and evidence&lt;br&gt;Required reviews at their boundaries&lt;/font&gt;" vertex="1">
-          <mxGeometry height="90" width="200" x="30" y="40" as="geometry" />
+          <mxGeometry height="90" width="200" x="40" y="155" as="geometry" />
         </mxCell>
         <mxCell id="reinit-cell-6" parent="row-reinit" style="html=1;whiteSpace=wrap;container=1;collapsible=0;strokeColor=#DCE3EA;fillColor=none;fillColor=#FFF7F2;" value="" vertex="1">
-          <mxGeometry height="400" width="260" x="1780" as="geometry">
+          <mxGeometry height="400" width="260" x="1580" as="geometry">
             <mxRectangle height="400" width="260" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="r-complete" parent="reinit-cell-6" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=13;fontColor=#263238;align=left;verticalAlign=middle;spacing=10;strokeWidth=1.2;fillColor=#D5E8D4;strokeColor=#82B366;" value="&lt;b&gt;Complete Work Item&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Record results and final state&lt;br&gt;Persist decisions and evidence&lt;br&gt;Confirm required gates are satisfied&lt;/font&gt;" vertex="1">
-          <mxGeometry height="90" width="200" x="30" y="40" as="geometry" />
+          <mxGeometry height="90" width="200" x="30" y="155" as="geometry" />
         </mxCell>
         <mxCell id="row-knowledge" parent="workflow-matrix" style="shape=tableRow;horizontal=0;startSize=0;collapsible=0;html=1;fillColor=none;strokeColor=none;" value="" vertex="1">
-          <mxGeometry height="400" width="2040" y="460" as="geometry" />
-        </mxCell>
-        <mxCell id="knowledge-cell-0" parent="row-knowledge" style="html=1;whiteSpace=wrap;container=1;collapsible=0;strokeColor=#DCE3EA;fillColor=none;fillColor=#F4F0FA;" value="&lt;b&gt;&lt;font style=&quot;font-size: 18px;&quot;&gt;Knowledge Job&lt;/font&gt;&lt;/b&gt;&lt;div&gt;&lt;br style=&quot;color: rgb(188, 198, 203); font-size: 15px;&quot;&gt;&lt;/div&gt;" vertex="1">
-          <mxGeometry height="400" width="200" as="geometry">
-            <mxRectangle height="400" width="200" as="alternateBounds" />
-          </mxGeometry>
+          <mxGeometry height="400" width="1840" y="460" as="geometry" />
         </mxCell>
         <mxCell id="knowledge-cell-1" parent="row-knowledge" style="html=1;whiteSpace=wrap;container=1;collapsible=0;strokeColor=#DCE3EA;fillColor=none;fillColor=#F4F0FA;" value="" vertex="1">
-          <mxGeometry height="400" width="260" x="200" as="geometry">
+          <mxGeometry height="400" width="260" x="0" as="geometry">
             <mxRectangle height="400" width="260" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="k-plan" parent="knowledge-cell-1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=13;fontColor=#263238;align=left;verticalAlign=middle;spacing=10;strokeWidth=1.2;fillColor=#FFFFFF;strokeColor=#9673A6;" value="&lt;b&gt;Plan Work Item&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Record work item and initial risk class&lt;br&gt;Scope and acceptance criteria&lt;br&gt;Set required gates before agent work&lt;br&gt;Required consultations and inputs&lt;br&gt;Select pods to do the work&lt;br&gt;Record plan and required decisions&lt;/font&gt;" vertex="1">
-          <mxGeometry height="150" width="200" x="30" y="120" as="geometry" />
+          <mxGeometry height="150" width="200" x="30" y="125" as="geometry" />
         </mxCell>
         <mxCell id="knowledge-cell-2" parent="row-knowledge" style="html=1;whiteSpace=wrap;container=1;collapsible=0;strokeColor=#DCE3EA;fillColor=none;fillColor=#F4F0FA;" value="" vertex="1">
-          <mxGeometry height="400" width="260" x="460" as="geometry">
+          <mxGeometry height="400" width="260" x="260" as="geometry">
             <mxRectangle height="400" width="260" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="k-files" parent="knowledge-cell-2" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=13;fontColor=#263238;align=left;verticalAlign=middle;spacing=10;strokeWidth=1.2;fillColor=#FFFFFF;strokeColor=#9673A6;" value="&lt;b&gt;Validate Framework Files&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Validate relevant project files&lt;br&gt;Check artifact contracts&lt;br&gt;Record findings&lt;/font&gt;" vertex="1">
-          <mxGeometry height="90" width="200" x="30" y="154" as="geometry" />
+          <mxGeometry height="90" width="200" x="30" y="155" as="geometry" />
         </mxCell>
         <mxCell id="knowledge-cell-3" parent="row-knowledge" style="html=1;whiteSpace=wrap;container=1;collapsible=0;strokeColor=#DCE3EA;fillColor=none;fillColor=#F4F0FA;" value="" vertex="1">
-          <mxGeometry height="400" width="260" x="720" as="geometry">
+          <mxGeometry height="400" width="260" x="520" as="geometry">
             <mxRectangle height="400" width="260" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="k-traces" parent="knowledge-cell-3" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=13;fontColor=#263238;align=left;verticalAlign=middle;spacing=10;strokeWidth=1.2;fillColor=#FFFFFF;strokeColor=#9673A6;" value="&lt;b&gt;Validate Source Links&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Projection-to-source references&lt;br&gt;Check relevant revisions&lt;br&gt;Record stale or missing inputs&lt;br&gt;Build context Graph&lt;br&gt;&lt;br&gt;&lt;/font&gt;" vertex="1">
-          <mxGeometry height="150" width="200" x="30" y="124" as="geometry" />
+          <mxGeometry height="150" width="200" x="30" y="125" as="geometry" />
         </mxCell>
         <mxCell id="knowledge-cell-4" parent="row-knowledge" style="html=1;whiteSpace=wrap;container=1;collapsible=0;strokeColor=#DCE3EA;fillColor=none;fillColor=#F4F0FA;" value="" vertex="1">
-          <mxGeometry height="400" width="260" x="980" as="geometry">
+          <mxGeometry height="400" width="260" x="780" as="geometry">
             <mxRectangle height="400" width="260" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="r-graph" parent="knowledge-cell-4" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=13;fontColor=#263238;align=left;verticalAlign=middle;spacing=10;strokeWidth=1.2;fillColor=#FFFFFF;strokeColor=#9673A6;" value="&lt;b&gt;Determine Context Work&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Define projections and context scope&lt;br&gt;Select source revisions to include&lt;br&gt;Set context budget and format&lt;br&gt;Record required decisions&lt;/font&gt;" vertex="1">
-          <mxGeometry height="110" width="200" x="30" y="160" as="geometry" />
+          <mxGeometry height="110" width="200" x="30" y="145" as="geometry" />
         </mxCell>
         <mxCell id="knowledge-cell-execution" parent="row-knowledge" style="html=1;whiteSpace=wrap;container=1;collapsible=0;strokeColor=#DCE3EA;fillColor=none;fillColor=#F4F0FA;" value="" vertex="1">
-          <mxGeometry height="400" width="260" x="1240" as="geometry">
+          <mxGeometry height="400" width="260" x="1040" as="geometry">
             <mxRectangle height="400" width="260" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="r-distill" parent="knowledge-cell-execution" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=13;fontColor=#263238;align=left;verticalAlign=middle;spacing=10;strokeWidth=1.2;fillColor=#FFFFFF;strokeColor=#9673A6;" value="&lt;b&gt;Distill Context&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Produce versioned context packs&lt;br&gt;Pin source revisions and digests&lt;br&gt;Refresh only affected context&lt;br&gt;Enforce context budget&lt;/font&gt;" vertex="1">
-          <mxGeometry height="110" width="200" x="20" y="143" as="geometry" />
+          <mxGeometry height="110" width="200" x="30" y="145" as="geometry" />
         </mxCell>
         <mxCell id="knowledge-cell-5" parent="row-knowledge" style="html=1;whiteSpace=wrap;container=1;collapsible=0;strokeColor=#DCE3EA;fillColor=none;fillColor=#F4F0FA;" value="" vertex="1">
-          <mxGeometry height="400" width="280" x="1500" as="geometry">
+          <mxGeometry height="400" width="280" x="1300" as="geometry">
             <mxRectangle height="400" width="280" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="k-verify" parent="knowledge-cell-5" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=13;fontColor=#263238;align=left;verticalAlign=middle;spacing=10;strokeWidth=1.2;fillColor=#FFFFFF;strokeColor=#9673A6;" value="&lt;b&gt;Verify Outputs&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Check consistency and acceptance&lt;br&gt;Independent checks and evidence&lt;br&gt;Compare with pinned inputs&lt;br&gt;Required reviews at their boundaries&lt;/font&gt;" vertex="1">
-          <mxGeometry height="90" width="200" x="30" y="150" as="geometry" />
+          <mxGeometry height="90" width="200" x="40" y="155" as="geometry" />
         </mxCell>
         <mxCell id="knowledge-cell-6" parent="row-knowledge" style="html=1;whiteSpace=wrap;container=1;collapsible=0;strokeColor=#DCE3EA;fillColor=none;fillColor=#F4F0FA;" value="" vertex="1">
-          <mxGeometry height="400" width="260" x="1780" as="geometry">
+          <mxGeometry height="400" width="260" x="1580" as="geometry">
             <mxRectangle height="400" width="260" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="k-complete" parent="knowledge-cell-6" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=13;fontColor=#263238;align=left;verticalAlign=middle;spacing=10;strokeWidth=1.2;fillColor=#D5E8D4;strokeColor=#82B366;" value="&lt;b&gt;Complete Work Item&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Record prepared context versions&lt;br&gt;Persist results and evidence&lt;br&gt;Confirm required gates are satisfied&lt;/font&gt;" vertex="1">
-          <mxGeometry height="90" width="200" x="30" y="150" as="geometry" />
+          <mxGeometry height="90" width="200" x="30" y="155" as="geometry" />
         </mxCell>
         <mxCell id="row-implementation" parent="workflow-matrix" style="shape=tableRow;horizontal=0;startSize=0;collapsible=0;html=1;fillColor=none;strokeColor=none;" value="" vertex="1">
-          <mxGeometry height="400" width="2040" y="860" as="geometry" />
-        </mxCell>
-        <mxCell id="implementation-cell-0" parent="row-implementation" style="html=1;whiteSpace=wrap;container=1;collapsible=0;strokeColor=#DCE3EA;fillColor=none;fillColor=#F0F6FD;" value="&lt;span style=&quot;font-size: 18px;&quot;&gt;&lt;b&gt;Implementation&lt;/b&gt;&lt;/span&gt;" vertex="1">
-          <mxGeometry height="400" width="200" as="geometry">
-            <mxRectangle height="400" width="200" as="alternateBounds" />
-          </mxGeometry>
+          <mxGeometry height="400" width="1840" y="860" as="geometry" />
         </mxCell>
         <mxCell id="implementation-cell-1" parent="row-implementation" style="html=1;whiteSpace=wrap;container=1;collapsible=0;strokeColor=#DCE3EA;fillColor=none;fillColor=#F0F6FD;" value="" vertex="1">
-          <mxGeometry height="400" width="260" x="200" as="geometry">
+          <mxGeometry height="400" width="260" x="0" as="geometry">
             <mxRectangle height="400" width="260" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="i-plan" parent="implementation-cell-1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=13;fontColor=#263238;align=left;verticalAlign=middle;spacing=10;strokeWidth=1.2;fillColor=#FFFFFF;strokeColor=#6C8EBF;" value="&lt;b&gt;Plan Work Item&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Record work item and risk class&lt;br&gt;Scope and acceptance criteria&lt;br&gt;Set required gates before agent work&lt;br&gt;Select pods and sequence for early risk burn-down&lt;br&gt;Record plan and required decisions&lt;/font&gt;" vertex="1">
-          <mxGeometry height="124" width="200" x="20" y="160" as="geometry" />
+        <mxCell id="i-plan" parent="implementation-cell-1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=13;fontColor=#263238;align=left;verticalAlign=middle;spacing=10;strokeWidth=1.2;fillColor=#FFFFFF;strokeColor=#6C8EBF;" value="&lt;b&gt;Plan Work Item&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Record work item and risk class in state.yaml&lt;br&gt;Scope and acceptance criteria in description.yaml&lt;br&gt;Set required gates before agent work in state.yaml&lt;br&gt;Select pods and sequence for early risk burn-down&lt;br&gt;Record plan and required decisions in decisions-gates.yaml&lt;/font&gt;" vertex="1">
+          <mxGeometry height="170" width="200" x="30" y="115" as="geometry" />
         </mxCell>
         <mxCell id="implementation-cell-2" parent="row-implementation" style="html=1;whiteSpace=wrap;container=1;collapsible=0;strokeColor=#DCE3EA;fillColor=none;fillColor=#F0F6FD;" value="" vertex="1">
-          <mxGeometry height="400" width="260" x="460" as="geometry">
+          <mxGeometry height="400" width="260" x="260" as="geometry">
             <mxRectangle height="400" width="260" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="pwrAqFAmVZMkquLWKElX-2" parent="implementation-cell-2" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=13;fontColor=#263238;align=left;verticalAlign=middle;spacing=10;strokeWidth=1.2;fillColor=#FFFFFF;strokeColor=#6C8EBF;" value="&lt;b&gt;Validate Framework Files&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Validate relevant project files&lt;br&gt;Check artifact contracts&lt;br&gt;Record findings&lt;/font&gt;" vertex="1">
-          <mxGeometry height="90" width="200" x="30" y="160" as="geometry" />
+        <mxCell id="pwrAqFAmVZMkquLWKElX-2" parent="implementation-cell-2" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=13;fontColor=#263238;align=left;verticalAlign=middle;spacing=10;strokeWidth=1.2;fillColor=#FFFFFF;strokeColor=#6C8EBF;" value="&lt;b&gt;Validate Framework Files&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Validate relevant project files against state.yaml pins&lt;br&gt;Check artifact contracts&lt;br&gt;Record findings in state.yaml&lt;/font&gt;" vertex="1">
+          <mxGeometry height="90" width="200" x="30" y="155" as="geometry" />
         </mxCell>
         <mxCell id="implementation-cell-3" parent="row-implementation" style="html=1;whiteSpace=wrap;container=1;collapsible=0;strokeColor=#DCE3EA;fillColor=none;fillColor=#F0F6FD;" value="" vertex="1">
-          <mxGeometry height="400" width="260" x="720" as="geometry">
+          <mxGeometry height="400" width="260" x="520" as="geometry">
             <mxRectangle height="400" width="260" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="U5mNOOhPtJ_o-gBqqksn-1" parent="implementation-cell-3" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=13;fontColor=#263238;align=left;verticalAlign=middle;spacing=10;strokeWidth=1.2;fillColor=#FFFFFF;strokeColor=#6C8EBF;" value="&lt;b&gt;Prepare Context&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Validate source links and revisions&lt;br&gt;Resolve stale or missing inputs&lt;br&gt;Link gaps to a Knowledge work item&lt;/font&gt;" vertex="1">
-          <mxGeometry height="90" width="200" x="30" y="160" as="geometry" />
+        <mxCell id="U5mNOOhPtJ_o-gBqqksn-1" parent="implementation-cell-3" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=13;fontColor=#263238;align=left;verticalAlign=middle;spacing=10;strokeWidth=1.2;fillColor=#FFFFFF;strokeColor=#6C8EBF;" value="&lt;b&gt;Prepare Context&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Validate source links and revisions against state.yaml pins&lt;br&gt;Resolve stale or missing inputs; record blockers in state.yaml&lt;br&gt;Link gaps to a Knowledge work item (new WI state.yaml)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="110" width="200" x="30" y="145" as="geometry" />
         </mxCell>
         <mxCell id="implementation-cell-4" parent="row-implementation" style="html=1;whiteSpace=wrap;container=1;collapsible=0;strokeColor=#DCE3EA;fillColor=none;fillColor=#F0F6FD;" value="" vertex="1">
-          <mxGeometry height="400" width="260" x="980" as="geometry">
+          <mxGeometry height="400" width="260" x="780" as="geometry">
             <mxRectangle height="400" width="260" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="i-architecture" parent="implementation-cell-4" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=13;fontColor=#263238;align=left;verticalAlign=middle;spacing=10;strokeWidth=1.2;fillColor=#FFFFFF;strokeColor=#6C8EBF;" value="&lt;b&gt;Determine Architecture Work&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Reuse or revise the solution&lt;br&gt;Define necessary architecture work&lt;br&gt;Record required design decisions&lt;br&gt;Select pods and dependencies&lt;br&gt;Plan checks and applicable E2E&lt;br&gt;Record required plan decisions&lt;/font&gt;" vertex="1">
-          <mxGeometry height="124" width="200" x="30" y="143" as="geometry" />
+        <mxCell id="i-architecture" parent="implementation-cell-4" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=13;fontColor=#263238;align=left;verticalAlign=middle;spacing=10;strokeWidth=1.2;fillColor=#FFFFFF;strokeColor=#6C8EBF;" value="&lt;b&gt;Determine Architecture Work&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Reuse or revise the solution&lt;br&gt;Define necessary architecture work&lt;br&gt;Record required design decisions in decisions-gates.yaml&lt;br&gt;Select pods and dependencies in state.yaml&lt;br&gt;Plan checks and applicable E2E&lt;br&gt;Record required plan decisions in decisions-gates.yaml&lt;/font&gt;" vertex="1">
+          <mxGeometry height="170" width="200" x="30" y="115" as="geometry" />
         </mxCell>
         <mxCell id="implementation-cell-execution" parent="row-implementation" style="html=1;whiteSpace=wrap;container=1;collapsible=0;strokeColor=#DCE3EA;fillColor=none;fillColor=#F0F6FD;" value="" vertex="1">
-          <mxGeometry height="400" width="260" x="1240" as="geometry">
+          <mxGeometry height="400" width="260" x="1040" as="geometry">
             <mxRectangle height="400" width="260" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="i-execute" parent="implementation-cell-execution" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=13;fontColor=#263238;align=left;verticalAlign=middle;spacing=10;strokeWidth=1.2;fillColor=#FFFFFF;strokeColor=#6C8EBF;" value="&lt;b&gt;Implement with Pods&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Checks and evidence after each step&lt;br&gt;Handle blockers and reassess risk&lt;br&gt;Context gaps → linked Knowledge Base work&lt;/font&gt;" vertex="1">
-          <mxGeometry height="90" width="200" x="30" y="160" as="geometry" />
+        <mxCell id="i-execute" parent="implementation-cell-execution" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=13;fontColor=#263238;align=left;verticalAlign=middle;spacing=10;strokeWidth=1.2;fillColor=#FFFFFF;strokeColor=#6C8EBF;" value="&lt;b&gt;Implement with Pods&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Checks and evidence after each step → workspace/verification/&lt;br&gt;Handle blockers and reassess risk (state.yaml, risk-register.yaml)&lt;br&gt;Context gaps → linked Knowledge work item (state.yaml)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="110" width="200" x="30" y="145" as="geometry" />
         </mxCell>
         <mxCell id="implementation-cell-5" parent="row-implementation" style="html=1;whiteSpace=wrap;container=1;collapsible=0;strokeColor=#DCE3EA;fillColor=none;fillColor=#F0F6FD;" value="" vertex="1">
-          <mxGeometry height="400" width="280" x="1500" as="geometry">
+          <mxGeometry height="400" width="280" x="1300" as="geometry">
             <mxRectangle height="400" width="280" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="i-verify" parent="implementation-cell-5" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=13;fontColor=#263238;align=left;verticalAlign=middle;spacing=10;strokeWidth=1.2;fillColor=#FFFFFF;strokeColor=#6C8EBF;" value="&lt;b&gt;Verify Outputs&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Independent verification&lt;br&gt;Check acceptance and scope&lt;br&gt;Collect review evidence&lt;br&gt;Cover affected complete scenarios&lt;br&gt;Record results as evidence&lt;/font&gt;" vertex="1">
-          <mxGeometry height="90" width="200" x="30" y="160" as="geometry" />
+        <mxCell id="i-verify" parent="implementation-cell-5" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=13;fontColor=#263238;align=left;verticalAlign=middle;spacing=10;strokeWidth=1.2;fillColor=#FFFFFF;strokeColor=#6C8EBF;" value="&lt;b&gt;Verify Outputs&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Independent verification against state.yaml pins&lt;br&gt;Check acceptance and scope from description.yaml&lt;br&gt;Collect review evidence → workspace/verification/&lt;br&gt;Cover affected complete scenarios&lt;br&gt;Record results as evidence in report.yaml&lt;/font&gt;" vertex="1">
+          <mxGeometry height="170" width="200" x="40" y="115" as="geometry" />
         </mxCell>
         <mxCell id="implementation-cell-6" parent="row-implementation" style="html=1;whiteSpace=wrap;container=1;collapsible=0;strokeColor=#DCE3EA;fillColor=none;fillColor=#F0F6FD;" value="" vertex="1">
-          <mxGeometry height="400" width="260" x="1780" as="geometry">
+          <mxGeometry height="400" width="260" x="1580" as="geometry">
             <mxRectangle height="400" width="260" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="i-complete" parent="implementation-cell-6" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=13;fontColor=#263238;align=left;verticalAlign=middle;spacing=10;strokeWidth=1.2;fillColor=#D5E8D4;strokeColor=#82B366;" value="&lt;b&gt;Complete Work Item&lt;br&gt;&lt;/b&gt;&lt;span style=&quot;font-size: 11px;&quot;&gt;Detect unexpected input changes&lt;/span&gt;&lt;br style=&quot;font-size: 11px;&quot;&gt;&lt;span style=&quot;font-size: 11px;&quot;&gt;Compare pinned versions and intended diff&lt;/span&gt;&lt;br style=&quot;font-size: 11px;&quot;&gt;&lt;span style=&quot;font-size: 11px;&quot;&gt;Reopen affected decisions if inputs changed&lt;/span&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Record outcome, changes and evidence&lt;br&gt;Confirm required gates are satisfied&lt;br&gt;Mark affected context as stale&lt;/font&gt;" vertex="1">
-          <mxGeometry height="160" width="200" x="30" y="125" as="geometry" />
+        <mxCell id="i-complete" parent="implementation-cell-6" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=13;fontColor=#263238;align=left;verticalAlign=middle;spacing=10;strokeWidth=1.2;fillColor=#D5E8D4;strokeColor=#82B366;" value="&lt;b&gt;Complete Work Item&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Detect unexpected input changes vs state.yaml pins&lt;br&gt;Compare pinned versions and intended diff (state.yaml pins)&lt;br&gt;Reopen affected decisions if inputs changed (status: reopened)&lt;br&gt;Record outcome, changes and evidence in report.yaml&lt;br&gt;Confirm required gates are satisfied in decisions-gates.yaml (no auto-approve)&lt;br&gt;Mark affected context as stale (context packs)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="215" width="200" x="30" y="92" as="geometry" />
         </mxCell>
-      <mxCell id="e-entry-fw" value="Framework Maintenance" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#6C8EBF;strokeWidth=1.2;exitX=1;exitY=0.15;entryX=0;entryY=0.5;" edge="1" parent="1" source="prepare-command" target="r-plan">
+        <mxCell id="scenario-block" parent="1" style="rounded=0;whiteSpace=wrap;html=1;container=1;collapsible=0;strokeWidth=1.2;fillColor=#FFFFFF;strokeColor=#CFD8DC;" value="" vertex="1">
+          <mxGeometry height="300" width="260" x="360" y="1430" as="geometry" />
+        </mxCell>
+        <mxCell id="scenario-block-title" parent="scenario-block" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=14;fontStyle=1;fontColor=#263238;" value="Possible Scenarios" vertex="1">
+          <mxGeometry height="30" width="240" x="10" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="scenario-line-1" parent="scenario-block" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=14;fontColor=#263238;" value="Normal task — state.yaml transition log" vertex="1">
+          <mxGeometry height="40" width="240" x="10" y="62" as="geometry" />
+        </mxCell>
+        <mxCell id="scenario-line-2" parent="scenario-block" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=14;fontColor=#263238;" value="Repeat after interruption — resume from state.yaml transitions" vertex="1">
+          <mxGeometry height="40" width="240" x="10" y="102" as="geometry" />
+        </mxCell>
+        <mxCell id="scenario-line-3" parent="scenario-block" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=14;fontColor=#263238;" value="Change in source files — pins vs projection/manifest.yaml" vertex="1">
+          <mxGeometry height="40" width="240" x="10" y="142" as="geometry" />
+        </mxCell>
+        <mxCell id="scenario-line-4" parent="scenario-block" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=14;fontColor=#263238;" value="External failure — blockers and escalations in state.yaml" vertex="1">
+          <mxGeometry height="40" width="240" x="10" y="182" as="geometry" />
+        </mxCell>
+        <mxCell id="scenario-line-5" parent="scenario-block" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=14;fontColor=#263238;" value="Two parallel tasks — one state.yaml each, shared risk-register.yaml" vertex="1">
+          <mxGeometry height="40" width="240" x="10" y="222" as="geometry" />
+        </mxCell>
+        <mxCell id="e-entry-fw" edge="1" parent="1" source="prepare-command" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#6C8EBF;strokeWidth=1.2;exitX=0.5;exitY=0;entryX=0;entryY=0.5;" target="r-plan" value="Framework Maintenance">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="575" y="668" />
-              <mxPoint x="575" y="315" />
+              <mxPoint x="125" y="420" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e-entry-kn" value="Knowledge Job" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#6C8EBF;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="prepare-command" target="k-plan">
+        <mxCell id="e-entry-kn" edge="1" parent="1" source="prepare-command" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;whiteSpace=nowrap;endArrow=classic;strokeColor=#6C8EBF;strokeWidth=1.2;exitX=1;exitY=0.7419354838709677;entryX=0;entryY=0.5;" target="k-plan" value="Knowledge Job">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-entry-im" edge="1" parent="1" source="prepare-command" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#6C8EBF;strokeWidth=1.2;exitX=0.5;exitY=1;entryX=0;entryY=0.5;" target="i-plan" value="Implementation">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="575" y="712" />
-              <mxPoint x="575" y="815" />
+              <mxPoint x="125" y="1220" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e-entry-im" value="Implementation" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#6C8EBF;strokeWidth=1.2;exitX=1;exitY=0.85;entryX=0;entryY=0.5;" edge="1" parent="1" source="prepare-command" target="i-plan">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="575" y="755" />
-              <mxPoint x="575" y="1242" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e-fw-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#607D8B;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="r-plan" target="r-files">
+        <mxCell id="e-fw-1" edge="1" parent="1" source="r-plan" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#607D8B;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="r-files">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-fw-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#607D8B;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="r-files" target="pwrAqFAmVZMkquLWKElX-1">
+        <mxCell id="e-fw-2" edge="1" parent="1" source="r-files" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#607D8B;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="pwrAqFAmVZMkquLWKElX-1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-fw-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#607D8B;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="pwrAqFAmVZMkquLWKElX-1" target="r-init">
+        <mxCell id="e-fw-3" edge="1" parent="1" source="pwrAqFAmVZMkquLWKElX-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#607D8B;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="r-init">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-fw-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#607D8B;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="r-init" target="r-verify">
+        <mxCell id="e-fw-4" edge="1" parent="1" source="r-init" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#607D8B;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="r-verify">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-fw-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#607D8B;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="r-verify" target="r-complete">
+        <mxCell id="e-fw-5" edge="1" parent="1" source="r-verify" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#607D8B;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="r-complete">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-      <mxCell id="e-kn-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#607D8B;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="k-plan" target="k-files">
+        <mxCell id="e-kn-1" edge="1" parent="1" source="k-plan" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#607D8B;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="k-files">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-kn-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#607D8B;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="k-files" target="k-traces">
+        <mxCell id="e-kn-2" edge="1" parent="1" source="k-files" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#607D8B;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="k-traces">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-kn-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#607D8B;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="k-traces" target="r-graph">
+        <mxCell id="e-kn-3" edge="1" parent="1" source="k-traces" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#607D8B;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="r-graph">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-kn-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#607D8B;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="r-graph" target="r-distill">
+        <mxCell id="e-kn-4" edge="1" parent="1" source="r-graph" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#607D8B;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="r-distill">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-kn-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#607D8B;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="r-distill" target="k-verify">
+        <mxCell id="e-kn-5" edge="1" parent="1" source="r-distill" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#607D8B;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="k-verify">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-kn-6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#607D8B;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="k-verify" target="k-complete">
+        <mxCell id="e-kn-6" edge="1" parent="1" source="k-verify" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#607D8B;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="k-complete">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-im-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#607D8B;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="i-plan" target="pwrAqFAmVZMkquLWKElX-2">
+        <mxCell id="e-im-1" edge="1" parent="1" source="i-plan" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#607D8B;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="pwrAqFAmVZMkquLWKElX-2">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-im-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#607D8B;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="pwrAqFAmVZMkquLWKElX-2" target="U5mNOOhPtJ_o-gBqqksn-1">
+        <mxCell id="e-im-2" edge="1" parent="1" source="pwrAqFAmVZMkquLWKElX-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#607D8B;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="U5mNOOhPtJ_o-gBqqksn-1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-im-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#607D8B;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="U5mNOOhPtJ_o-gBqqksn-1" target="i-architecture">
+        <mxCell id="e-im-3" edge="1" parent="1" source="U5mNOOhPtJ_o-gBqqksn-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#607D8B;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="i-architecture">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-im-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#607D8B;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="i-architecture" target="i-execute">
+        <mxCell id="e-im-4" edge="1" parent="1" source="i-architecture" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#607D8B;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="i-execute">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-im-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#607D8B;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="i-execute" target="i-verify">
+        <mxCell id="e-im-5" edge="1" parent="1" source="i-execute" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#607D8B;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="i-verify">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-im-6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#607D8B;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="i-verify" target="i-complete">
+        <mxCell id="e-im-6" edge="1" parent="1" source="i-verify" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#607D8B;strokeWidth=1.2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="i-complete">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>

@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ai-pdlc:templates:work-item-state:0.1.0",
+  "title": "Work Item State 0.1.0",
+  "$comment": "YAML must produce JSON-compatible data with unique mapping keys and no aliases or custom tags. Enable format assertions. This is a workspace state file (like risk-register.yaml), not a reviewed document: it carries a version header instead of the document envelope, and status is workflow state, not document review state.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "work_item", "pins", "gates", "blockers", "escalations", "transitions", "links"],
+  "properties": {
+    "version": {"const": "0.1.0"},
+    "work_item": {"$ref": "#/$defs/work_item"},
+    "pins": {"type": "array", "items": {"$ref": "#/$defs/pin"}},
+    "gates": {"type": "array", "items": {"$ref": "#/$defs/gate"}},
+    "blockers": {"type": "array", "items": {"$ref": "#/$defs/blocker"}},
+    "escalations": {"type": "array", "items": {"$ref": "#/$defs/escalation"}},
+    "transitions": {"type": "array", "items": {"$ref": "#/$defs/transition"}},
+    "links": {"$ref": "#/$defs/links"}
+  },
+  "$defs": {
+    "text": {"type": "string", "minLength": 1, "pattern": "\\S"},
+    "id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9._:-]*$"},
+    "work_item_id": {
+      "type": "string",
+      "pattern": "^WI-[0-9]{3}-[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Work-item ID per WORKING-FILE-LAYOUT.md: WI-NNN-<slug>. Must equal the containing folder name."
+    },
+    "risk_class": {"enum": ["R0", "R1", "R2", "R3"]},
+    "decision_id": {
+      "type": "string",
+      "pattern": "^DEC-[0-9]{4}$",
+      "description": "Decision ID. Gate decisions resolve in decisions-gates.yaml; class decisions resolve in the risk register."
+    },
+    "timestamp": {"type": "string", "format": "date-time"},
+    "work_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "profile", "title", "purpose", "risk", "status", "phase", "step", "updated_at"],
+      "properties": {
+        "id": {"$ref": "#/$defs/work_item_id"},
+        "kind": {
+          "enum": ["implementation", "knowledge", "framework-maintenance"],
+          "description": "The workflow row from the architecture diagram."
+        },
+        "profile": {"$ref": "#/$defs/text", "description": "Adoption stage or policy profile from project.yaml."},
+        "title": {"$ref": "#/$defs/text"},
+        "purpose": {"$ref": "#/$defs/text", "description": "One-paragraph purpose; mirrors description.yaml."},
+        "risk": {"$ref": "#/$defs/risk"},
+        "status": {
+          "enum": ["planned", "in_progress", "blocked", "in_verification", "in_gate", "complete", "failed", "reopened"],
+          "description": "Workflow status. Must equal the status_to of the last transition."
+        },
+        "phase": {
+          "enum": ["planning", "project-preparation", "context-preparation", "solution", "execution", "verification", "finalization"],
+          "description": "The workflow matrix column."
+        },
+        "step": {"$ref": "#/$defs/step"},
+        "updated_at": {"$ref": "#/$defs/timestamp"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"kind": {"const": "implementation"}}},
+          "then": {"properties": {"step": {"enum": ["plan-work-item", "validate-framework-files", "prepare-context", "determine-architecture-work", "implement-with-pods", "verify-outputs", "complete-work-item"]}}}
+        },
+        {
+          "if": {"properties": {"kind": {"const": "knowledge"}}},
+          "then": {"properties": {"step": {"enum": ["plan-work-item", "validate-framework-files", "validate-source-links", "determine-context-work", "distill-context", "verify-outputs", "complete-work-item"]}}}
+        },
+        {
+          "if": {"properties": {"kind": {"const": "framework-maintenance"}}},
+          "then": {"properties": {"step": {"enum": ["plan-work-item", "validate-framework-files", "determine-required-changes", "initialize-reinitialize", "verify-outputs", "complete-work-item"]}}}
+        }
+      ]
+    },
+    "step": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "Step ID from the workflow matrix; constrained per kind on work_item.step."
+    },
+    "risk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["initial", "current", "changed_by", "decision_ref"],
+      "properties": {
+        "initial": {"$ref": "#/$defs/risk_class"},
+        "current": {"$ref": "#/$defs/risk_class"},
+        "changed_by": {
+          "enum": ["agent", "human", null],
+          "description": "Who changed the class; null when unchanged."
+        },
+        "decision_ref": {
+          "anyOf": [{"$ref": "#/$defs/decision_id"}, {"type": "null"}],
+          "description": "Required when current differs from initial."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "not": {
+              "anyOf": [
+                {"properties": {"current": {"const": "R0"}, "initial": {"const": "R0"}}},
+                {"properties": {"current": {"const": "R1"}, "initial": {"const": "R1"}}},
+                {"properties": {"current": {"const": "R2"}, "initial": {"const": "R2"}}},
+                {"properties": {"current": {"const": "R3"}, "initial": {"const": "R3"}}}
+              ]
+            }
+          },
+          "then": {
+            "properties": {
+              "changed_by": {"enum": ["agent", "human"]},
+              "decision_ref": {"$ref": "#/$defs/decision_id"}
+            }
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {"properties": {"initial": {"const": "R1"}, "current": {"const": "R0"}}},
+              {"properties": {"initial": {"const": "R2"}, "current": {"const": "R0"}}},
+              {"properties": {"initial": {"const": "R2"}, "current": {"const": "R1"}}},
+              {"properties": {"initial": {"const": "R3"}, "current": {"const": "R0"}}},
+              {"properties": {"initial": {"const": "R3"}, "current": {"const": "R1"}}},
+              {"properties": {"initial": {"const": "R3"}, "current": {"const": "R2"}}}
+            ]
+          },
+          "then": {"properties": {"changed_by": {"const": "human"}}}
+        }
+      ],
+      "description": "Risk class per the risk model. Raising is cheap and agent-initiated; lowering always requires a human decision (changed_by: human)."
+    },
+    "pin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "ref", "revision"],
+      "properties": {
+        "name": {"$ref": "#/$defs/id"},
+        "ref": {"$ref": "#/$defs/text", "description": "Artifact reference or workspace path."},
+        "revision": {"$ref": "#/$defs/text", "description": "Exact revision or content digest; drift detection compares this against the current source."}
+      }
+    },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gate", "roles", "status", "decision_ref"],
+      "properties": {
+        "gate": {"enum": ["strategy", "spec", "design", "plan", "merge", "release", "operations"]},
+        "roles": {
+          "type": "array",
+          "items": {"enum": ["PO", "TR", "RO", "RA"]},
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "Required roles per the risk class; a missing role fails the gate closed."
+        },
+        "status": {"enum": ["pending", "approved", "rejected", "reopened"]},
+        "decision_ref": {"anyOf": [{"$ref": "#/$defs/decision_id"}, {"type": "null"}]}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"status": {"enum": ["approved", "rejected"]}}},
+          "then": {"properties": {"decision_ref": {"$ref": "#/$defs/decision_id"}}}
+        },
+        {
+          "if": {"properties": {"status": {"const": "pending"}}},
+          "then": {"properties": {"decision_ref": {"const": null}}}
+        }
+      ],
+      "description": "A human gate. approved/rejected require a recorded decision in decisions-gates.yaml; there is no auto-approve."
+    },
+    "blocker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "reason"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "reason": {"$ref": "#/$defs/text"},
+        "linked_work_item": {
+          "$ref": "#/$defs/work_item_id",
+          "description": "Optional; e.g., a Knowledge work item resolving a context gap."
+        }
+      }
+    },
+    "escalation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "channel", "urgency", "reason", "recorded_at"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "channel": {"enum": ["RO", "RA"]},
+        "urgency": {"enum": ["async", "immediate"]},
+        "reason": {"$ref": "#/$defs/text"},
+        "recorded_at": {"$ref": "#/$defs/timestamp"}
+      }
+    },
+    "transition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "at", "status_from", "status_to", "phase", "step", "by", "reason"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "at": {"$ref": "#/$defs/timestamp"},
+        "status_from": {"enum": ["planned", "in_progress", "blocked", "in_verification", "in_gate", "complete", "failed", "reopened"]},
+        "status_to": {"enum": ["planned", "in_progress", "blocked", "in_verification", "in_gate", "complete", "failed", "reopened"]},
+        "phase": {"enum": ["planning", "project-preparation", "context-preparation", "solution", "execution", "verification", "finalization"]},
+        "step": {"$ref": "#/$defs/step"},
+        "by": {"$ref": "#/$defs/text", "description": "Actor: orchestrator, a pod, or a named human."},
+        "reason": {"$ref": "#/$defs/text"}
+      },
+      "allOf": [
+        {"if": {"properties": {"status_from": {"const": "planned"}}}, "then": {"properties": {"status_to": {"const": "in_progress"}}}},
+        {"if": {"properties": {"status_from": {"const": "in_progress"}}}, "then": {"properties": {"status_to": {"enum": ["in_progress", "blocked", "in_verification", "failed"]}}}},
+        {"if": {"properties": {"status_from": {"const": "blocked"}}}, "then": {"properties": {"status_to": {"const": "in_progress"}}}},
+        {"if": {"properties": {"status_from": {"const": "in_verification"}}}, "then": {"properties": {"status_to": {"enum": ["in_gate", "in_progress"]}}}},
+        {"if": {"properties": {"status_from": {"const": "in_gate"}}}, "then": {"properties": {"status_to": {"enum": ["complete", "in_progress", "reopened"]}}}},
+        {"if": {"properties": {"status_from": {"const": "complete"}}}, "then": {"properties": {"status_to": {"const": "reopened"}}}},
+        {"if": {"properties": {"status_from": {"const": "reopened"}}}, "then": {"properties": {"status_to": {"const": "in_progress"}}}},
+        {"if": {"properties": {"status_from": {"const": "failed"}}}, "then": {"properties": {"status_to": {"enum": ["reopened", "complete"]}}}}
+      ],
+      "description": "One state-machine edge. The last entry is the resume checkpoint; work_item.status must equal its status_to."
+    },
+    "links": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description", "report", "decisions_gates", "deltas"],
+      "properties": {
+        "description": {"const": "description.yaml"},
+        "report": {"const": "report.yaml"},
+        "decisions_gates": {"const": "decisions-gates.yaml"},
+        "deltas": {"const": "deltas/"}
+      },
+      "description": "Sibling files in the work-item folder."
+    }
+  }
+}

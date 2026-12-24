@@ -1,0 +1,65 @@
+format: ai-pdlc-checks/0.3
+schema_ref: urn:ai-pdlc:templates:work-item-state:0.1.0
+execution:
+  order: Run L0 parsing and L1 schema validation first; stop on failure.
+  selectors: Only $.field and [*] segments; wildcard visits array items in order. Missing optional fields select nothing; null anywhere along a path marks the selected collection incomplete.
+  results: Report check ID, status and affected element IDs. Precedence is error > incomplete > review > pass; retain all findings. review flags content that needs human attention before approval; it never invents behavior or rejects automatically. Unknown required operands never pass.
+  configuration: Reject unknown operations, parameters, selectors, or collection names before checking documents.
+  scope: These checks are L2. L3 must resolve pinned external targets (gate decision_refs in decisions-gates.yaml, blocker linked_work_item folders, pin revisions) and their types; unavailable dependencies are incomplete.
+operations:
+  unique: "values: collection name; all selected non-null scalar IDs must differ."
+  different: "left, right: scalar selectors; unequal when both known. Null right means no approval; the schema determines whether this is allowed."
+  references: "values, targets: collection names; each value must occur in targets or optional allow literals. Resolved values pass despite unrelated unknown targets. Unknown values or unresolved values with incomplete targets are incomplete; other unresolved values are errors."
+  unique_links: "records: selector; reject duplicate tuples (from, relation, artifact_id, revision, element_id), treating omitted element_id as null."
+  documented_unknowns: "root, root_id, issues: selectors. Recursively index objects by id; bind the root to root_id. Issue element_id must exist and optional field is a resolvable dotted property path within that element, without array indices. Each null requires an issue for its nearest owning ID and relative field path. Any null or open issue makes this check incomplete."
+  reachable_groups: >-
+    root, groups: object selectors; identifier, members, attachments, returns: relative paths.
+    Each known member has one owner. Attachments give edges from the member's owner to the attached group;
+    returns give edges to the target member's owner. Unknown links permit possible edges only where membership allows;
+    an unresolved ID can belong only to a group with unknown members. Starting at root, groups unreachable even
+    through possible edges are errors. Otherwise unknown operands make the result incomplete. Reachable cycles are allowed.
+  review_if_empty: "select: array selector; a known empty array returns review, a nonempty array passes, and null is incomplete. Passing this check does not establish coverage."
+collections:
+  transition_ids:
+    - $.transitions[*].id
+  gate_ids:
+    - $.gates[*].gate
+  pin_names:
+    - $.pins[*].name
+  escalation_ids:
+    - $.escalations[*].id
+  blocker_ids:
+    - $.blockers[*].id
+checks:
+  - id: WI-TRANSITION-IDS-UNIQUE
+    description: Keep every transition uniquely addressable in the audit log.
+    operation: unique
+    values: transition_ids
+  - id: WI-GATE-IDS-UNIQUE
+    description: Record each required gate only once.
+    operation: unique
+    values: gate_ids
+  - id: WI-PIN-NAMES-UNIQUE
+    description: Keep every pinned input uniquely named.
+    operation: unique
+    values: pin_names
+  - id: WI-ESCALATION-IDS-UNIQUE
+    description: Keep every escalation uniquely addressable.
+    operation: unique
+    values: escalation_ids
+  - id: WI-BLOCKER-IDS-UNIQUE
+    description: Keep every blocker uniquely addressable.
+    operation: unique
+    values: blocker_ids
+  - id: WI-GATES-REVIEW
+    description: No gates recorded; review whether the risk class requires human gates before agent work.
+    operation: review_if_empty
+    select: $.gates
+  - id: WI-PINS-REVIEW
+    description: No pinned inputs recorded; review whether the work item has versioned inputs to pin.
+    operation: review_if_empty
+    select: $.pins
+  - id: WI-TRANSITIONS-REVIEW
+    description: No transitions recorded; review whether the work item has started or the log is missing.
+    operation: review_if_empty
+    select: $.transitions

@@ -97,7 +97,8 @@ This document fixes exactly three things, and nothing else:
             ├── deltas/
             ├── decisions-gates.yaml
             ├── description.yaml
-            └── report.yaml
+            ├── report.yaml
+            └── state.yaml
 ```
 
 ## Projection vs. workspace
@@ -171,6 +172,7 @@ this column.
 | `workspace/verification/` | workspace | Verification evidence. | first-run |
 | `workspace/work-items/WI-NNN-<slug>/description.yaml` | workspace | Work-item scope, plan, and acceptance criteria. | per-item |
 | `workspace/work-items/WI-NNN-<slug>/report.yaml` | workspace | Work-item outcome and evidence. | per-item |
+| `workspace/work-items/WI-NNN-<slug>/state.yaml` | workspace | Work-item purpose, risk, status, gates, pins, blockers, escalations, and transition log. | per-item |
 | `workspace/work-items/WI-NNN-<slug>/decisions-gates.yaml` | workspace | Gate decisions and recorded sign-off. | per-item |
 | `workspace/work-items/WI-NNN-<slug>/deltas/` | workspace | Revision deltas of the change set. | per-item |
 

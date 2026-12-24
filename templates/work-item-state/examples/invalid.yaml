@@ -1,0 +1,166 @@
+# Invalid specimens for Work Item State 0.1.0. One YAML document per `---` separator.
+# Each document fails one primary rule; secondary findings may co-occur.
+# L3 external-reference resolution is out of scope for these synthetic specimens.
+
+---
+# INVALID-1 · L1 schema — work_item.id must match the WI-NNN-<slug> pattern.
+version: 0.1.0
+work_item:
+  id: WI-1-bad
+  kind: implementation
+  profile: stage-4-full-governance
+  title: Bad id
+  purpose: The id must match the WI-NNN-<slug> pattern.
+  risk:
+    initial: R1
+    current: R1
+    changed_by: null
+    decision_ref: null
+  status: planned
+  phase: planning
+  step: plan-work-item
+  updated_at: '2026-12-24T08:00:00Z'
+pins: []
+gates: []
+blockers: []
+escalations: []
+transitions: []
+links:
+  description: description.yaml
+  report: report.yaml
+  decisions_gates: decisions-gates.yaml
+  deltas: deltas/
+
+---
+# INVALID-2 · L1 schema — planned may only transition to in_progress.
+version: 0.1.0
+work_item:
+  id: WI-002-bad-transition
+  kind: implementation
+  profile: stage-4-full-governance
+  title: Illegal transition
+  purpose: The transition log must follow the legal state edges.
+  risk:
+    initial: R1
+    current: R1
+    changed_by: null
+    decision_ref: null
+  status: complete
+  phase: finalization
+  step: complete-work-item
+  updated_at: '2026-12-24T08:00:00Z'
+pins: []
+gates: []
+blockers: []
+escalations: []
+transitions:
+- id: TR-0001
+  at: '2026-12-24T08:00:00Z'
+  status_from: planned
+  status_to: complete
+  phase: finalization
+  step: complete-work-item
+  by: orchestrator
+  reason: Skipped everything.
+links:
+  description: description.yaml
+  report: report.yaml
+  decisions_gates: decisions-gates.yaml
+  deltas: deltas/
+
+---
+# INVALID-3 · L1 schema — an approved gate must record a decision; there is no auto-approve.
+version: 0.1.0
+work_item:
+  id: WI-003-bad-gate
+  kind: implementation
+  profile: stage-4-full-governance
+  title: Auto-approved gate
+  purpose: Approved gates must record a decision.
+  risk:
+    initial: R1
+    current: R1
+    changed_by: null
+    decision_ref: null
+  status: in_gate
+  phase: finalization
+  step: complete-work-item
+  updated_at: '2026-12-24T08:00:00Z'
+pins: []
+gates:
+- gate: merge
+  roles: [TR]
+  status: approved
+  decision_ref: null
+blockers: []
+escalations: []
+transitions: []
+links:
+  description: description.yaml
+  report: report.yaml
+  decisions_gates: decisions-gates.yaml
+  deltas: deltas/
+
+---
+# INVALID-4 · L1 schema — lowering a risk class requires a human decision.
+version: 0.1.0
+work_item:
+  id: WI-004-bad-lowering
+  kind: implementation
+  profile: stage-4-full-governance
+  title: Agent-lowered risk
+  purpose: Only a human may lower a risk class.
+  risk:
+    initial: R2
+    current: R1
+    changed_by: agent
+    decision_ref: DEC-0001
+  status: in_progress
+  phase: execution
+  step: implement-with-pods
+  updated_at: '2026-12-24T08:00:00Z'
+pins: []
+gates: []
+blockers: []
+escalations: []
+transitions: []
+links:
+  description: description.yaml
+  report: report.yaml
+  decisions_gates: decisions-gates.yaml
+  deltas: deltas/
+
+---
+# INVALID-5 · L2 WI-PIN-NAMES-UNIQUE — pinned inputs must be uniquely named.
+version: 0.1.0
+work_item:
+  id: WI-005-bad-pins
+  kind: implementation
+  profile: stage-4-full-governance
+  title: Duplicate pin names
+  purpose: Pinned inputs must be uniquely named.
+  risk:
+    initial: R1
+    current: R1
+    changed_by: null
+    decision_ref: null
+  status: in_progress
+  phase: execution
+  step: implement-with-pods
+  updated_at: '2026-12-24T08:00:00Z'
+pins:
+- name: spec
+  ref: urn:ai-pdlc:artifacts:spec:UC-ONE
+  revision: '1'
+- name: spec
+  ref: urn:ai-pdlc:artifacts:spec:UC-TWO
+  revision: '2'
+gates: []
+blockers: []
+escalations: []
+transitions: []
+links:
+  description: description.yaml
+  report: report.yaml
+  decisions_gates: decisions-gates.yaml
+  deltas: deltas/

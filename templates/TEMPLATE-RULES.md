@@ -11,6 +11,7 @@ Families classify templates by structural kind. Each family defines the shape an
 - **Catalog** (`catalog`) — A collection of independently identifiable records of one type with stable IDs and typed references.
 - **Scoped Specification** (`scoped_specification`) — Definition of business policies, calculations, functional or quality requirements, constraints, structures, interfaces.
 - **Context & Rationale** (`context_and_rationale`) — Explains purpose, scope, intent, and reasoning through overviews, guidelines, strategies, decisions, and research notes, with evidence and explicit uncertainty; references canonical definitions rather than redefining them.
+- **State** (`state`) — Machine-written runtime state of a work item: purpose, risk, status, gates, pinned inputs, blockers, escalations, and the transition log. Not a reviewed document; carries a version header instead of the document envelope.
 
 ## Package
 
@@ -93,5 +94,6 @@ Template list intentionally is not full, versions are initial.
 | Release / rollback record | catalog | `.yaml` | `workspace/releases/release-records/*`, `rollback-records/*` | 0.1.0 | — |
 | Architecture decision record | context_and_rationale | `.md` | `projection/decisions/ADR-NNNN.md` | 0.1.0 | — |
 | Work-item report | context_and_rationale | `.yaml` | `workspace/work-items/WI-NNN-<slug>/report.yaml` | 0.1.0 | — |
+| Work-item state | state | `.yaml` | `workspace/work-items/WI-NNN-<slug>/state.yaml` | 0.1.0 | — |
 | Artifact inventory | catalog | `.yaml` | `projection/artifacts.yaml` | 0.1.0 | — |
 | Specification index | catalog | `.md` | `projection/specifications/index.md` | 0.1.0 | — |

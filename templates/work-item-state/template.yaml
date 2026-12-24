@@ -1,0 +1,30 @@
+version: '{{0.1.0}}'
+work_item:
+  id: '{{WI-XXX-slug}}'
+  kind: '{{implementation_or_knowledge_or_framework-maintenance}}'
+  profile: '{{project_profile}}'
+  title: '{{work_item_title}}'
+  purpose: '{{work_item_purpose}}'
+  risk:
+    initial: '{{R0_or_R1_or_R2_or_R3}}'
+    current: '{{R0_or_R1_or_R2_or_R3}}'
+    changed_by: '{{agent_or_human_or_null}}'
+    decision_ref: '{{DEC-NNNN_or_null}}'
+  status: '{{planned}}'
+  phase: '{{planning}}'
+  step: '{{plan-work-item}}'
+  updated_at: '{{YYYY-MM-DDTHH:MM:SSZ}}'
+pins: []
+gates:
+- gate: '{{plan_or_merge_or_release_or_operations}}'
+  roles: ['{{TR}}']
+  status: '{{pending}}'
+  decision_ref: '{{DEC-NNNN_or_null}}'
+blockers: []
+escalations: []
+transitions: []
+links:
+  description: description.yaml
+  report: report.yaml
+  decisions_gates: decisions-gates.yaml
+  deltas: deltas/
